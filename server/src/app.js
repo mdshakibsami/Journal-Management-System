@@ -20,13 +20,19 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(helmet());
 app.use(morgan("dev"));
 
-// =========================== API ==========================
+// =========================== API Routes ==========================
 
 app.get("/", (req, res) => {
   res.send("Server is running....");
 });
 
-// 404 handler – forward to global error handler
+// =========================== Import Statements  and Routes========
+import authRouter from "./modules/auth/auth.routes.js";
+
+app.use("/api/v1/auth", authRouter);
+
+//======================= Custom 404 and error Middlewares ==========
+
 app.use((req, res, next) => {
   next(new ApiError(404, "Route not found"));
 });
