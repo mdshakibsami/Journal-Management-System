@@ -1,13 +1,18 @@
 import { User } from "../../models/user.model.js";
+import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { loginUserService, registerUserService } from "./auth.services.js";
+import {
+  loginUserService,
+  refreshAccessTokenService,
+  registerUserService,
+} from "./auth.services.js";
 
 export const registerUserController = asyncHandler(async (req, res) => {
   const newUser = await registerUserService(req.body);
   res
     .status(201)
-    .json(new ApiResponse(200, newUser, "User registered Successfully"));
+    .json(new ApiResponse(201, newUser, "User registered Successfully"));
 });
 
 export const loginUserController = asyncHandler(async (req, res) => {
@@ -52,5 +57,36 @@ export const logoutController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "User logged Out Successfully"));
 });
 
+export const refreshAccessTokenController = asyncHandler(async (req, res) => {
+  console.log("hit");
+  const incomingRefreshToken =
+    req.cookies?.refreshToken || req.body?.refreshToken;
+  console.log(req.body.refreshToken);
+  if (!incomingRefreshToken) {
+    throw new ApiError(401, "Unauthorized Request");
+  }
+  try {
+    const { accessToken, refreshToken: newRefreshToken } =
+      await refreshAccessTokenService(incomingRefreshToken);
 
+    const options = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    };
 
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken, options)
+      .cookie("refreshToken", newRefreshToken, options)
+      .json(
+        new ApiResponse(
+          200,
+          { accessToken, refreshToken: newRefreshToken },
+          "Access token refreshed"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(401, error?.message || "Invalid refresh token");
+  }
+});

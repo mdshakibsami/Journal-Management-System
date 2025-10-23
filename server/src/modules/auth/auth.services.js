@@ -1,12 +1,13 @@
 import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
+import jwt from "jsonwebtoken";
 
 // Shared Code
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
     const user = await User.findById(userId);
-    const accessToken = user.generateAccessToken();
-    const refreshToken = user.generateRefreshToken();
+    const accessToken = await user.generateAccessToken();
+    const refreshToken = await user.generateRefreshToken();
 
     // console.log("generated", accessToken, refreshToken);
 
@@ -80,4 +81,29 @@ export const loginUserService = async (credentials) => {
   );
 
   return { user: loggedInUser, tokens: { accessToken, refreshToken } };
+};
+
+export const refreshAccessTokenService = async (refreshToken) => {
+  try {
+    const decodedToken = jwt.verify(
+      refreshToken,
+      process.env.REFRESH_TOKEN_SECRET
+    );
+    const user = await User.findById(decodedToken?._id);
+
+    if (!user) throw new ApiError(401, "Invalid refresh token");
+
+    if (refreshToken !== user?.refreshToken) {
+      throw new ApiError(401, "Refresh token is expired or invalid");
+    }
+
+    const { accessToken, refreshToken: newRefreshToken } =
+      await generateAccessAndRefreshTokens(user._id);
+
+    return { accessToken, refreshToken: newRefreshToken };
+  } catch (err) {
+    if (err.name === "TokenExpiredError")
+      throw new ApiError(401, "Refresh token expired");
+    throw new ApiError(401, err.message || "Invalid refresh token");
+  }
 };
