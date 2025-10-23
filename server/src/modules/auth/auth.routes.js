@@ -1,13 +1,19 @@
 import express from "express";
-import { registerUserController } from "./auth.controllers.js";
+import {
+  loginUserController,
+  logoutController,
+  registerUserController,
+} from "./auth.controllers.js";
+import { verifyJWT } from "../../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
 router.post("/register", registerUserController);
 
-// router.post("/login", () => {
-//   console.log("login");
-// });
+router.post("/login", loginUserController);
+
+router.post("/logout", verifyJWT, logoutController);
+
 // router.post("/refresh-token", () => {
 //   console.log("refresh-token");
 // });

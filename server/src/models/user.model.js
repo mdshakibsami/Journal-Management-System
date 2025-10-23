@@ -35,7 +35,17 @@ const userSchema = new mongoose.Schema(
     // Basic Information
     name: { type: String, required: true, trim: true },
     username: { type: String, required: true, unique: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      match: [
+        /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
+        "Please enter a valid email address",
+      ],
+    },
+
     password: { type: String, required: true, select: false },
 
     // Academic / Profile Info
@@ -62,15 +72,18 @@ const userSchema = new mongoose.Schema(
     roleRequests: [roleRequestSchema],
     socialLinks: socialLinksSchema,
 
-    // Tracking
+    // Tracking and token
+    refreshToken: { type: String },
     lastLogin: { type: Date },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
 // Indexes for performance
-userSchema.index({ email: 1 });
-userSchema.index({ username: 1 });
+// userSchema.index({ email: 1 });
+// userSchema.index({ username: 1 });
 
 // before save hash password
 userSchema.pre("save", async function (next) {
@@ -83,10 +96,10 @@ userSchema.pre("save", async function (next) {
 // methods
 userSchema.methods.isPasswordCorrect = async function (password) {
   if (!this.password) return false;
-  return bcrypt.compare(password, this.password);
+  return await bcrypt.compare(password, this.password);
 };
 
-userSchema.methods.generateAccessToken = async function () {
+userSchema.methods.generateAccessToken = function () {
   return jwt.sign(
     { _id: this._id, username: this.username, email: this.email },
     process.env.ACCESS_TOKEN_SECRET,
@@ -95,7 +108,7 @@ userSchema.methods.generateAccessToken = async function () {
     }
   );
 };
-userSchema.methods.generateRefreshToken = async function () {
+userSchema.methods.generateRefreshToken = function () {
   return jwt.sign({ _id: this._id }, process.env.REFRESH_TOKEN_SECRET, {
     expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
   });

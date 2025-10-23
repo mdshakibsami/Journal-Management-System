@@ -4,6 +4,7 @@ import helmet from "helmet";
 import errorHandler from "./middlewares/errorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(helmet());
 app.use(morgan("dev"));
+app.use(cookieParser());
 
 // =========================== API Routes ==========================
 
