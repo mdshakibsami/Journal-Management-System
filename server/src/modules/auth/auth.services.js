@@ -107,3 +107,16 @@ export const refreshAccessTokenService = async (refreshToken) => {
     throw new ApiError(401, err.message || "Invalid refresh token");
   }
 };
+
+export const resetPasswordService = async (user, oldPassword, newPassword) => {
+  const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
+
+  if (!isPasswordCorrect) {
+    throw new ApiError(400, "Invalid old password");
+  }
+
+  user.password = newPassword;
+  await user.save({ validateBeforeSave: false });
+
+  return;
+};

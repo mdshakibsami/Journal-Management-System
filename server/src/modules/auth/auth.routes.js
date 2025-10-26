@@ -4,6 +4,7 @@ import {
   logoutController,
   refreshAccessTokenController,
   registerUserController,
+  resetPasswordController,
 } from "./auth.controllers.js";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
 
@@ -17,12 +18,10 @@ router.post("/logout", verifyJWT, logoutController);
 
 router.post("/refresh-token", refreshAccessTokenController);
 
-// router.post("/forget-password", () => {
-//   console.log("forget-password");
-// });
-// router.post("/reset-password", () => {
-//   console.log("reset-password");
-// });
+router.post("/reset-password", verifyJWT, resetPasswordController);
+
+// router.post("/forget-password", forgetPasswordController);
+
 
 // router.get("/user-info", () => {
 //   console.log("user-info");

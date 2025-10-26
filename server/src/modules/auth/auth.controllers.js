@@ -6,6 +6,7 @@ import {
   loginUserService,
   refreshAccessTokenService,
   registerUserService,
+  resetPasswordService,
 } from "./auth.services.js";
 
 export const registerUserController = asyncHandler(async (req, res) => {
@@ -88,5 +89,21 @@ export const refreshAccessTokenController = asyncHandler(async (req, res) => {
       );
   } catch (error) {
     throw new ApiError(401, error?.message || "Invalid refresh token");
+  }
+});
+
+export const resetPasswordController = asyncHandler(async (req, res) => {
+  try {
+    const { oldPassword, newPassword } = req.body;
+    const user = await User.findById(req.user?._id).select("+password");
+    if (!user) throw new ApiError(404, "User not found");
+
+    await resetPasswordService(user, oldPassword, newPassword);
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, {}, "Password changed successfully"));
+  } catch (error) {
+    throw new ApiError(401, error?.message || "Something went wrong");
   }
 });
