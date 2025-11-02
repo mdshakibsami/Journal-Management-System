@@ -1,6 +1,8 @@
 import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+import bcrypt from "bcrypt";
 
 // Shared Code
 const generateAccessAndRefreshTokens = async (userId) => {
@@ -25,12 +27,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 // All the services
 
-export const registerUserService = async (userInfo) => {
-  const { name, username, email, password } = userInfo;
-  if (!name || !username || !email || !password) {
-    throw new ApiError(400, "All fields are required");
-  }
-
+export const registerUserService = async (name, username, email, password) => {
   const existingUser = await User.findOne({ $or: [{ email }, { username }] });
   if (existingUser) {
     throw new ApiError(409, "User with this email or username already exists");
@@ -54,12 +51,7 @@ export const registerUserService = async (userInfo) => {
   return createdUser;
 };
 
-export const loginUserService = async (credentials) => {
-  const { email, username, password } = credentials;
-  if (!email && !username)
-    throw new ApiError(400, "Email or username is required");
-
-  // find by email or username
+export const loginUserService = async (email, username, password) => {
   const user = await User.findOne({ $or: [{ email }, { username }] }).select(
     "+password"
   );
@@ -121,3 +113,44 @@ export const resetPasswordService = async (user, oldPassword, newPassword) => {
   return;
 };
 
+export const forgotPasswordService = async (email) => {
+  const user = await User.findOne({ email: email.toLowerCase() });
+
+  if (!user) return null;
+
+  // create raw token and hashed version to store
+  const token = crypto.randomBytes(32).toString("hex");
+
+  const expireMinutes =
+    Number(process.env.RESET_PASSWORD_TOKEN_EXPIRE_MINUTES) || 15;
+  const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
+
+  user.resetPasswordToken = token;
+  user.resetPasswordExpires = expires;
+  await user.save({ validateBeforeSave: false });
+
+  return { token, expires, userId: user._id };
+};
+
+export const resetPasswordWithTokenService = async (token, password) => {
+  if (!token || !password)
+    throw new ApiError(400, "token and newPassword are required");
+
+  const user = await User.findOne({ resetPasswordToken: token });
+
+  if (
+    !user ||
+    !user.resetPasswordExpires ||
+    user.resetPasswordExpires.getTime() < Date.now()
+  ) {
+    throw new ApiError(400, "Invalid or expired reset token");
+  }
+  user.password = password;
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpires = undefined;
+  user.refreshToken = undefined; // invalidate refresh token(s)
+
+  await user.save({ validateBeforeSave: false });
+
+  return;
+};

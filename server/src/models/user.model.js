@@ -74,6 +74,9 @@ const userSchema = new mongoose.Schema(
 
     // Tracking and token
     refreshToken: { type: String },
+    // password reset token (hashed) and expiry for forgot-password flow
+    resetPasswordToken: { type: String },
+    resetPasswordExpires: { type: Date },
     lastLogin: { type: Date },
   },
   {
@@ -81,9 +84,6 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Indexes for performance
-// userSchema.index({ email: 1 });
-// userSchema.index({ username: 1 });
 
 // before save hash password
 userSchema.pre("save", async function (next) {
