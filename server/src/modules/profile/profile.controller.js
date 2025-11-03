@@ -1,0 +1,48 @@
+import { ApiError } from "../../utils/ApiError.js";
+import { ApiResponse } from "../../utils/ApiResponse.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import {
+  getUserProfileServices,
+  verifyAccountService,
+  verifyEmailSendService,
+} from "./profile.service.js";
+
+const getUserProfileController = asyncHandler(async (req, res) => {
+  const id = req.user._id;
+  if (!id) throw new ApiError(400, "User id is required");
+
+  const user = await getUserProfileServices(id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Found the user information"));
+});
+
+const verifyEmailSendController = asyncHandler(async (req, res) => {
+  const id = req.user._id;
+  if (!id) throw new ApiError(400, "User id is required");
+
+  await verifyEmailSendService(id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Verification token is send to your email"));
+});
+
+const verifyEmailController = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  const id = req.user._id;
+  if (!id || !token) throw new ApiError(400, "Invalid request");
+
+  await verifyAccountService(id, token);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Your account is verified"));
+});
+
+export {
+  getUserProfileController,
+  verifyEmailSendController,
+  verifyEmailController,
+};

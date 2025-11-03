@@ -1,4 +1,3 @@
-
 import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
@@ -14,7 +13,7 @@ import {
 } from "./auth.services.js";
 
 export const registerUserController = asyncHandler(async (req, res) => {
-  const { name, username, email, password } = userInfo;
+  const { name, username, email, password } = req.body;
   if (!name || !username || !email || !password) {
     throw new ApiError(400, "All fields are required");
   }
@@ -80,11 +79,11 @@ export const refreshAccessTokenController = asyncHandler(async (req, res) => {
   const incomingRefreshToken =
     req.cookies?.refreshToken ||
     req.body?.refreshToken ||
-    req.header("x-refresh-token") ||
     req.query?.refreshToken;
   if (!incomingRefreshToken) {
     throw new ApiError(401, "Unauthorized Request");
   }
+
   try {
     const { accessToken, refreshToken: newRefreshToken } =
       await refreshAccessTokenService(incomingRefreshToken);
@@ -135,6 +134,7 @@ export const forgotPasswordController = asyncHandler(async (req, res) => {
     if (!email) throw new ApiError(400, "Email is required");
 
     const result = await forgotPasswordService(email);
+    console.log(result)
 
     // Only send email if a user exists and a token was generated
     if (result && result.token) {

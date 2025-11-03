@@ -1,41 +1,33 @@
+import { token } from "morgan";
 import nodemailer from "nodemailer";
 
-const sendingEmail = async (options = {}) => {
+const sendingEmail = async (options) => {
   if (!options.email) throw new Error("Recipient email is required");
 
-  const port = Number(process.env.MAILTRAP_PORT) || 587;
   const transporter = nodemailer.createTransport({
     host: process.env.MAILTRAP_HOST,
-    port,
-    secure: port === 465 || process.env.NODE_ENV === "production",
+    port: process.env.MAILTRAP_PORT,
+    secure: false,
     auth: {
-      user: process.env.MAILTRAP_USERNAME || process.env.MAILTRAP_USER,
+      user: process.env.MAILTRAP_USERNAME,
       pass: process.env.MAILTRAP_PASSWORD,
     },
   });
-
-  // Build a frontend URL (not an API URL) so users land on a reset form
-  const frontend = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
-  const path = options.route || "reset-password";
-  const token = options.token || "";
-  const uid = options.userId ? `&uid=${encodeURIComponent(options.userId)}` : "";
-  const url = `${frontend}/${path}?token=${encodeURIComponent(token)}${uid}`;
 
   try {
     const info = await transporter.sendMail({
       from: process.env.MAILTRAP_FROM,
       to: options.email,
-      subject: options.subject || "",
-      text: `Please open the following link to reset your password: ${url}`,
+      subject: options.subject,
+      text: `http://localhost:3000/api/v1/auth/${options.route}/${options.token}`,
     });
-    return info;
   } catch (err) {
-    // throw a clear error for the caller
     throw new Error(`Failed to send email: ${err.message}`);
   }
 };
 
 export default sendingEmail;
+
 
 // const options = {
 //   email,

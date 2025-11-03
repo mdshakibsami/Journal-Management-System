@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 
+// ========================= Sub-schemas ========================= //
+
 const roleRequestSchema = new mongoose.Schema(
   {
     requestedRole: {
@@ -9,6 +11,7 @@ const roleRequestSchema = new mongoose.Schema(
       enum: ["reviewer", "editor"],
       required: true,
     },
+    reason: { type: String, trim: true }, 
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],
@@ -16,23 +19,26 @@ const roleRequestSchema = new mongoose.Schema(
     },
     requestedAt: { type: Date, default: Date.now },
     reviewedAt: { type: Date },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, 
   },
   { _id: false }
 );
 
 const socialLinksSchema = new mongoose.Schema(
   {
-    linkedin: { type: String },
-    googleScholar: { type: String },
-    researchGate: { type: String },
-    personalWebsite: { type: String },
+    linkedin: { type: String, default: "" },
+    googleScholar: { type: String, default: "" },
+    researchGate: { type: String, default: "" },
+    personalWebsite: { type: String, default: "" },
   },
   { _id: false }
 );
 
+// ========================= Main User Schema ========================= //
+
 const userSchema = new mongoose.Schema(
   {
-    // Basic Information
+    // ---------- Basic Information ----------
     name: { type: String, required: true, trim: true },
     username: { type: String, required: true, unique: true, trim: true },
     email: {
@@ -45,17 +51,16 @@ const userSchema = new mongoose.Schema(
         "Please enter a valid email address",
       ],
     },
-
     password: { type: String, required: true, select: false },
 
-    // Academic / Profile Info
-    organization: { type: String },
-    ORCID: { type: String },
-    expertise: [{ type: String }],
-    bio: { type: String },
-    profileImage: { type: String },
+    // ---------- Academic / Professional Info ----------
+    organization: { type: String, trim: true },
+    ORCID: { type: String, trim: true },
+    expertise: { type: [String], default: [] },
+    bio: { type: String, trim: true, maxlength: 1000 },
+    profileImage: { type: String, default: "" },
 
-    // Access Control
+    // ---------- Access Control ----------
     role: {
       type: String,
       enum: ["author", "reviewer", "editor", "admin"],
@@ -64,19 +69,21 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     isBanned: { type: Boolean, default: false },
 
-    // Email Verification
+    // ---------- Email Verification ----------
     emailVerified: { type: Boolean, default: false },
-    verificationToken: { type: String },
+    emailVerificationToken: { type: String },
+    emailVerificationTokenExpires: { type: Date },
 
-    // Requests and Social Profiles
-    roleRequests: [roleRequestSchema],
-    socialLinks: socialLinksSchema,
+    // ---------- Social & Requests ----------
+    roleRequests: { type: [roleRequestSchema], default: [] },
+    socialLinks: { type: socialLinksSchema, default: {} },
 
-    // Tracking and token
-    refreshToken: { type: String },
-    // password reset token (hashed) and expiry for forgot-password flow
-    resetPasswordToken: { type: String },
+    // ---------- Authentication Tokens ----------
+    refreshToken: { type: String, select: false },
+    resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date },
+
+    // ---------- Activity Tracking ----------
     lastLogin: { type: Date },
   },
   {
@@ -84,35 +91,35 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+// ========================= Middleware ========================= //
 
-// before save hash password
+// Hash password before saving
 userSchema.pre("save", async function (next) {
-  // Hash only if password was modified or is new
   if (!this.isModified("password")) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 
-// methods
+// ========================= Instance Methods ========================= //
+
 userSchema.methods.isPasswordCorrect = async function (password) {
   if (!this.password) return false;
-  return await bcrypt.compare(password, this.password);
+  return bcrypt.compare(password, this.password);
 };
 
 userSchema.methods.generateAccessToken = function () {
   return jwt.sign(
-    { _id: this._id, username: this.username, email: this.email },
+    { _id: this._id, username: this.username, email: this.email, role: this.role },
     process.env.ACCESS_TOKEN_SECRET,
-    {
-      expiresIn: process.env.ACCESS_TOKEN_EXPIRY,
-    }
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRY }
   );
 };
+
 userSchema.methods.generateRefreshToken = function () {
   return jwt.sign({ _id: this._id }, process.env.REFRESH_TOKEN_SECRET, {
     expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
   });
 };
 
-// Export model
+
 export const User = mongoose.model("User", userSchema);

@@ -2,8 +2,6 @@ import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import bcrypt from "bcrypt";
-
 // Shared Code
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -81,7 +79,8 @@ export const refreshAccessTokenService = async (refreshToken) => {
       refreshToken,
       process.env.REFRESH_TOKEN_SECRET
     );
-    const user = await User.findById(decodedToken?._id);
+
+    const user = await User.findById(decodedToken?._id).select("+refreshToken");
 
     if (!user) throw new ApiError(401, "Invalid refresh token");
 
@@ -94,10 +93,9 @@ export const refreshAccessTokenService = async (refreshToken) => {
 
     return { accessToken, refreshToken: newRefreshToken };
   } catch (err) {
-    if (err.name === "TokenExpiredError")
-      throw new ApiError(401, "Refresh token expired");
     throw new ApiError(401, err.message || "Invalid refresh token");
   }
+  
 };
 
 export const resetPasswordService = async (user, oldPassword, newPassword) => {

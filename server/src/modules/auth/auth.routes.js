@@ -25,15 +25,8 @@ router.post("/reset-password", verifyJWT, resetPasswordController);
 // forgot-password (public): accepts { email }
 router.post("/forgot-password", forgotPasswordController);
 
-// reset password using token (public): accepts { userId, token, newPassword }
+// reset password using token (public): accepts { token, newPassword }
 router.post("/reset-password/:token", resetPasswordWithTokenController);
 
-
-// router.post("/forget-password", forgetPasswordController);
-
-
-// router.get("/user-info", () => {
-//   console.log("user-info");
-// });
 
 export default router;
