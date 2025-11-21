@@ -1,4 +1,3 @@
-import { token } from "morgan";
 import nodemailer from "nodemailer";
 
 const sendingEmail = async (options) => {
@@ -27,7 +26,6 @@ const sendingEmail = async (options) => {
 };
 
 export default sendingEmail;
-
 
 // const options = {
 //   email,

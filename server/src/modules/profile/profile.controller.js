@@ -2,7 +2,9 @@ import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import {
+  deleteUserProfileService,
   getUserProfileServices,
+  updateUserProfileService,
   verifyAccountService,
   verifyEmailSendService,
 } from "./profile.service.js";
@@ -41,8 +43,30 @@ const verifyEmailController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "Your account is verified"));
 });
 
+const updateUserProfileController = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+  const updatedInfo = req.body;
+
+  await updateUserProfileService(userId, updatedInfo);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Profile updated successfully"));
+});
+
+const deleteUserController = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+  await deleteUserProfileService(userId);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "User deleted successfully"));
+});
+
 export {
   getUserProfileController,
   verifyEmailSendController,
   verifyEmailController,
+  updateUserProfileController,
+  deleteUserController,
 };

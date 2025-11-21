@@ -74,4 +74,53 @@ const verifyAccountService = async (id, token) => {
   }
 };
 
-export { getUserProfileServices, verifyEmailSendService, verifyAccountService };
+const updateUserProfileService = async (userId, updatedInfo) => {
+  const { name, username, bio, organization, ORCID, expertise, socialLinks } =
+    updatedInfo;
+
+  const existingUser = await User.findOne(userId);
+  if (existingUser.username === username) {
+    throw new ApiError(409, "User with this username already exists");
+  }
+
+  // Update object
+  const updateData = {};
+
+  if (name) updateData.name = name.trim();
+  if (username) updateData.username = username.trim();
+  if (bio) updateData.bio = bio.trim();
+  if (organization) updateData.organization = organization.trim();
+  if (ORCID) updateData.ORCID = ORCID.trim();
+  if (expertise && Array.isArray(expertise)) updateData.expertise = expertise;
+  if (
+    socialLinks &&
+    typeof socialLinks === "object" &&
+    !Array.isArray(socialLinks)
+  ) {
+    updateData.socialLinks = socialLinks;
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    { $set: updateData },
+    { new: true, runValidators: true }
+  ).select("emailVerificationToken");
+
+  if (!updatedUser)
+    throw new ApiError(400, "Something went wrong while updating");
+
+  return true;
+};
+
+const deleteUserProfileService = async (userId) => {
+  const deletedUser = await User.findByIdAndDelete(userId);
+  return true;
+};
+
+export {
+  getUserProfileServices,
+  verifyEmailSendService,
+  verifyAccountService,
+  updateUserProfileService,
+  deleteUserProfileService,
+};

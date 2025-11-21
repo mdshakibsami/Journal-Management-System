@@ -11,7 +11,7 @@ const roleRequestSchema = new mongoose.Schema(
       enum: ["reviewer", "editor"],
       required: true,
     },
-    reason: { type: String, trim: true }, 
+    reason: { type: String, trim: true },
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],
@@ -19,7 +19,7 @@ const roleRequestSchema = new mongoose.Schema(
     },
     requestedAt: { type: Date, default: Date.now },
     reviewedAt: { type: Date },
-    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, 
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { _id: false }
 );
@@ -71,8 +71,8 @@ const userSchema = new mongoose.Schema(
 
     // ---------- Email Verification ----------
     emailVerified: { type: Boolean, default: false },
-    emailVerificationToken: { type: String },
-    emailVerificationTokenExpires: { type: Date },
+    emailVerificationToken: { type: String, select: false },
+    emailVerificationTokenExpires: { type: Date, select: false },
 
     // ---------- Social & Requests ----------
     roleRequests: { type: [roleRequestSchema], default: [] },
@@ -109,7 +109,12 @@ userSchema.methods.isPasswordCorrect = async function (password) {
 
 userSchema.methods.generateAccessToken = function () {
   return jwt.sign(
-    { _id: this._id, username: this.username, email: this.email, role: this.role },
+    {
+      _id: this._id,
+      username: this.username,
+      email: this.email,
+      role: this.role,
+    },
     process.env.ACCESS_TOKEN_SECRET,
     { expiresIn: process.env.ACCESS_TOKEN_EXPIRY }
   );
@@ -120,6 +125,5 @@ userSchema.methods.generateRefreshToken = function () {
     expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
   });
 };
-
 
 export const User = mongoose.model("User", userSchema);
