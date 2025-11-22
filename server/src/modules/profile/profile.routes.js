@@ -1,9 +1,11 @@
 import express from "express";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
+import upload from "../../middlewares/multer.js";
 import {
   deleteUserController,
   getUserProfileController,
   updateUserProfileController,
+  uploadAvatarController,
   verifyEmailController,
   verifyEmailSendController,
 } from "./profile.controller.js";
@@ -20,10 +22,16 @@ router.put("/update", verifyJWT, updateUserProfileController);
 router.get("/verify-email-send", verifyJWT, verifyEmailSendController);
 router.get("/verify/:token", verifyJWT, verifyEmailController);
 
+// --------------------- Avatar / Profile Image ----------------------
+router.put(
+  "/avatar",
+  verifyJWT,
+  upload.single("avatar"),
+  uploadAvatarController
+);
+
 // ---------------------- Account Management --------------------------
 router.delete("/me", verifyJWT, deleteUserController);
-
-
 
 
 
@@ -36,13 +44,16 @@ router.delete("/me", verifyJWT, deleteUserController);
 // Update the logged-in user's email (will trigger email re-verification)
 // router.put("/profile/email", verifyJWT, updateEmailController);
 
-// -------- Avatar / Profile Image --------
-// Upload or update the user's profile image/avatar
-// router.post("/profile/avatar", verifyJWT, uploadAvatarController);
-
 // -------- Role Requests --------
 // Get all role upgrade requests submitted by this user (reviewer/editor)
 // router.get("/profile/role-requests", verifyJWT, getRoleRequestsController);
+
+
+
+
+
+
+
 
 // Submit a new role upgrade request (reviewer/editor)
 // router.post("/profile/role-requests", verifyJWT, requestRoleUpgradeController);

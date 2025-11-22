@@ -7,6 +7,7 @@ import {
   updateUserProfileService,
   verifyAccountService,
   verifyEmailSendService,
+  uploadAvatarService,
 } from "./profile.service.js";
 
 const getUserProfileController = asyncHandler(async (req, res) => {
@@ -54,6 +55,16 @@ const updateUserProfileController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "Profile updated successfully"));
 });
 
+const uploadAvatarController = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+  const file = req.file;
+  const result = await uploadAvatarService(userId, file);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "User avatar uploaded successfully"));
+});
+
 const deleteUserController = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   await deleteUserProfileService(userId);
@@ -68,5 +79,6 @@ export {
   verifyEmailSendController,
   verifyEmailController,
   updateUserProfileController,
+  uploadAvatarController,
   deleteUserController,
 };

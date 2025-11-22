@@ -2,6 +2,8 @@ import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import sendingEmail from "../../utils/sendingEmail.js";
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 
 const getUserProfileServices = async (id) => {
   try {
@@ -39,7 +41,6 @@ const verifyEmailSendService = async (id) => {
       //   userId: user._id,
     };
     await sendingEmail(options);
-    console.log(token, "send ");
 
     return;
   } catch (err) {
@@ -112,9 +113,42 @@ const updateUserProfileService = async (userId, updatedInfo) => {
   return true;
 };
 
+const uploadAvatarService = async (userId, file) => {
+  if (!file) throw new ApiError(400, "No avatar file uploaded");
+
+  const user = await User.findById(userId).select("profileImage");
+  if (!user) throw new ApiError(404, "User not found");
+
+  // Normalize stored path (relative to project root) to avoid absolute Windows paths leakage
+  const relativePath = path
+    .relative(process.cwd(), file.path)
+    .replace(/\\/g, "/");
+
+  if (user.profileImage && user.profileImage !== relativePath) {
+    const oldAbsPath = path.join(process.cwd(), user.profileImage);
+    if (fs.existsSync(oldAbsPath)) {
+      try {
+        fs.unlinkSync(oldAbsPath);
+      } catch (e) {}
+    }
+  }
+
+  try {
+    user.profileImage = relativePath;
+    await user.save({ validateBeforeSave: false });
+    return;
+  } catch (err) {
+    throw new ApiError(500, "Server error during uploading avatar");
+  }
+};
+
 const deleteUserProfileService = async (userId) => {
-  const deletedUser = await User.findByIdAndDelete(userId);
-  return true;
+  try {
+    const deletedUser = await User.findByIdAndDelete(userId);
+    return true;
+  } catch (err) {
+    throw new ApiError(500, "Server error while deleting account!");
+  }
 };
 
 export {
@@ -122,5 +156,6 @@ export {
   verifyEmailSendService,
   verifyAccountService,
   updateUserProfileService,
+  uploadAvatarService,
   deleteUserProfileService,
 };
