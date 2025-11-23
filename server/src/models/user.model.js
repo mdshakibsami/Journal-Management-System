@@ -70,18 +70,26 @@ const userSchema = new mongoose.Schema(
     isBanned: { type: Boolean, default: false },
 
     // ---------- Email Verification ----------
-    emailVerified: { type: Boolean, default: false },
-    emailVerificationToken: { type: String, select: false },
-    emailVerificationTokenExpires: { type: Date, select: false },
+    isVerified: { type: Boolean, default: false },
+    verificationToken: { type: String, select: false },
+    verificationTokenExpires: { type: Date, select: false },
 
     // ---------- Social & Requests ----------
     roleRequests: { type: [roleRequestSchema], default: [] },
     socialLinks: { type: socialLinksSchema, default: {} },
 
-    // ---------- Authentication Tokens ----------
+    // ---------- Tokens ----------
     refreshToken: { type: String, select: false },
+    
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date },
+
+    emailChangeToken: { type: String, select: false },
+    emailChangeTokenExpires: { type: Date },
+
+    pendingEmail: { type: String },
+    newEmailChangeToken: { type: String, select: false },
+    newEmailChangeTokenExpires: { type: Date },
 
     // ---------- Activity Tracking ----------
     lastLogin: { type: Date },

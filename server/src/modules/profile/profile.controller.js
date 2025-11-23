@@ -1,13 +1,16 @@
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+import sendingEmail from "../../utils/sendingEmail.js";
 import {
   deleteUserProfileService,
   getUserProfileServices,
   updateUserProfileService,
-  verifyAccountService,
   verifyEmailSendService,
   uploadAvatarService,
+  sendingChangeEmailService,
+  resetEmailWithTokenService,
+  newEmailVerifyService,
 } from "./profile.service.js";
 
 const getUserProfileController = asyncHandler(async (req, res) => {
@@ -30,18 +33,6 @@ const verifyEmailSendController = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, {}, "Verification token is send to your email"));
-});
-
-const verifyEmailController = asyncHandler(async (req, res) => {
-  const { token } = req.params;
-  const id = req.user._id;
-  if (!id || !token) throw new ApiError(400, "Invalid request");
-
-  await verifyAccountService(id, token);
-
-  return res
-    .status(200)
-    .json(new ApiResponse(200, {}, "Your account is verified"));
 });
 
 const updateUserProfileController = asyncHandler(async (req, res) => {
@@ -74,11 +65,78 @@ const deleteUserController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "User deleted successfully"));
 });
 
+const sendingChangeEmailController = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  if (!email) throw new ApiError(400, "Email is required");
+
+  const result = await sendingChangeEmailService(email);
+
+  // Only send email if a user exists and a token was generated
+  if (result && result.token) {
+    const options = {
+      email,
+      subject: "Password Reset",
+      route: "change-email-verify",
+      token: result.token,
+      userId: result.userId,
+    };
+    await sendingEmail(options);
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Email is send to your account."));
+});
+
+const resetEmailWithTokenController = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  const { newEmail } = req.body;
+
+  if (!token || !newEmail) {
+    throw new ApiError(400, "Invalid token");
+  }
+
+  const result = await resetEmailWithTokenService(token, newEmail);
+
+  if (result && result.token) {
+    const options = {
+      email: newEmail,
+      subject: "New email verification",
+      route: "new-email-verify",
+      token: result.token,
+      userId: result.userId,
+    };
+    await sendingEmail(options);
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, {}, "A verification email is send to your new email")
+    );
+});
+
+const newEmailVerifyController = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+
+  if (!token) {
+    throw new ApiError(400, "Invalid token");
+  }
+
+  await newEmailVerifyService(token);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Email is updated successfully"));
+});
+
 export {
   getUserProfileController,
   verifyEmailSendController,
-  verifyEmailController,
   updateUserProfileController,
   uploadAvatarController,
   deleteUserController,
+  sendingChangeEmailController,
+  resetEmailWithTokenController,
+  newEmailVerifyController,
 };

@@ -10,21 +10,35 @@ import {
   resetPasswordService,
   forgotPasswordService,
   resetPasswordWithTokenService,
+  verifyAccountService,
 } from "./auth.services.js";
 
-export const registerUserController = asyncHandler(async (req, res) => {
+const registerUserController = asyncHandler(async (req, res) => {
   const { name, username, email, password } = req.body;
   if (!name || !username || !email || !password) {
     throw new ApiError(400, "All fields are required");
   }
 
-  const newUser = await registerUserService(name, username, email, password);
+  await registerUserService(name, username, email, password);
   res
     .status(201)
-    .json(new ApiResponse(201, newUser, "User registered Successfully"));
+    .json(
+      new ApiResponse(201, {}, "A verification token is sent to your email")
+    );
 });
 
-export const loginUserController = asyncHandler(async (req, res) => {
+const verifyAccountController = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  if (!token) throw new ApiError(400, "Invalid request");
+
+  await verifyAccountService(token);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Your account is verified"));
+});
+
+const loginUserController = asyncHandler(async (req, res) => {
   const { email, username, password } = req.body;
   if (!email && !username)
     throw new ApiError(400, "Email or username is required");
@@ -55,7 +69,7 @@ export const loginUserController = asyncHandler(async (req, res) => {
     );
 });
 
-export const logoutController = asyncHandler(async (req, res) => {
+const logoutController = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(
     req.user._id,
     { $unset: { refreshToken: 1 } },
@@ -75,7 +89,7 @@ export const logoutController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "User logged Out Successfully"));
 });
 
-export const refreshAccessTokenController = asyncHandler(async (req, res) => {
+const refreshAccessTokenController = asyncHandler(async (req, res) => {
   const incomingRefreshToken =
     req.cookies?.refreshToken ||
     req.body?.refreshToken ||
@@ -110,7 +124,7 @@ export const refreshAccessTokenController = asyncHandler(async (req, res) => {
   }
 });
 
-export const resetPasswordController = asyncHandler(async (req, res) => {
+const resetPasswordController = asyncHandler(async (req, res) => {
   try {
     const { oldPassword, newPassword } = req.body;
     const user = await User.findById(req.user?._id).select("+password");
@@ -126,15 +140,13 @@ export const resetPasswordController = asyncHandler(async (req, res) => {
   }
 });
 
-//============
-
-export const forgotPasswordController = asyncHandler(async (req, res) => {
+const forgotPasswordController = asyncHandler(async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) throw new ApiError(400, "Email is required");
 
     const result = await forgotPasswordService(email);
-    console.log(result)
+    console.log(result);
 
     // Only send email if a user exists and a token was generated
     if (result && result.token) {
@@ -150,13 +162,7 @@ export const forgotPasswordController = asyncHandler(async (req, res) => {
 
     return res
       .status(200)
-      .json(
-        new ApiResponse(
-          200,
-          {},
-          "If that email is registered, a reset link has been sent"
-        )
-      );
+      .json(new ApiResponse(200, {}, "Reset mail is send to your email."));
   } catch (error) {
     return res
       .status(500)
@@ -164,19 +170,28 @@ export const forgotPasswordController = asyncHandler(async (req, res) => {
   }
 });
 
-export const resetPasswordWithTokenController = asyncHandler(
-  async (req, res) => {
-    const { token } = req.params;
-    const { newPassword } = req.body;
+const resetPasswordWithTokenController = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  const { newPassword } = req.body;
 
-    if (!token || !newPassword) {
-      throw new ApiError(400, "Invalid token or password");
-    }
-
-    await resetPasswordWithTokenService(token, newPassword);
-
-    return res
-      .status(200)
-      .json(new ApiResponse(200, {}, "Password has been reset successfully"));
+  if (!token || !newPassword) {
+    throw new ApiError(400, "Invalid token or password");
   }
-);
+
+  await resetPasswordWithTokenService(token, newPassword);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Password has been reset successfully"));
+});
+
+export {
+  registerUserController,
+  verifyAccountController,
+  loginUserController,
+  logoutController,
+  refreshAccessTokenController,
+  resetPasswordController,
+  forgotPasswordController,
+  resetPasswordWithTokenController,
+};

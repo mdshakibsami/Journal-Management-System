@@ -4,23 +4,21 @@ import upload from "../../middlewares/multer.js";
 import {
   deleteUserController,
   getUserProfileController,
+  newEmailVerifyController,
+  resetEmailWithTokenController,
+  sendingChangeEmailController,
   updateUserProfileController,
   uploadAvatarController,
-  verifyEmailController,
-  verifyEmailSendController,
 } from "./profile.controller.js";
 
 const router = express.Router();
 
 // ========================== Completed =============================
 
-// ------------------------- Basic Route ------------------------------
+// ---------------------- Account Management --------------------------
 router.get("/me", verifyJWT, getUserProfileController);
 router.put("/update", verifyJWT, updateUserProfileController);
-
-// ---------------------- Email Verification --------------------------
-router.get("/verify-email-send", verifyJWT, verifyEmailSendController);
-router.get("/verify/:token", verifyJWT, verifyEmailController);
+router.delete("/me", verifyJWT, deleteUserController);
 
 // --------------------- Avatar / Profile Image ----------------------
 router.put(
@@ -29,28 +27,18 @@ router.put(
   upload.single("avatar"),
   uploadAvatarController
 );
-
-// ---------------------- Account Management --------------------------
-router.delete("/me", verifyJWT, deleteUserController);
+// ---------------------- Email Changing --------------------------
+router.post("/change-email", sendingChangeEmailController);
+router.post("/change-email-verify/:token", resetEmailWithTokenController);
+router.post("/new-email-verify/:token", newEmailVerifyController);
 
 
 
 // ======================= Need to implement ==========================
 
-// ------------------------------ User Profile -------------------------------------------------
-
-// -------- Password & Email --------
-
-// Update the logged-in user's email (will trigger email re-verification)
-// router.put("/profile/email", verifyJWT, updateEmailController);
-
 // -------- Role Requests --------
 // Get all role upgrade requests submitted by this user (reviewer/editor)
 // router.get("/profile/role-requests", verifyJWT, getRoleRequestsController);
-
-
-
-
 
 
 

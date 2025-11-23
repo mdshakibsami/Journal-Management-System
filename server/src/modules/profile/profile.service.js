@@ -29,8 +29,8 @@ const verifyEmailSendService = async (id) => {
       Number(process.env.RESET_VERIFY_PROFILE_TOKEN_EXPIRE_MINUTES) || 15;
     const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
 
-    user.emailVerificationToken = token;
-    user.emailVerificationTokenExpires = expires;
+    user.verificationToken = token;
+    user.verificationTokenExpires = expires;
     await user.save({ validateBeforeSave: false });
 
     const options = {
@@ -45,33 +45,6 @@ const verifyEmailSendService = async (id) => {
     return;
   } catch (err) {
     throw new ApiError(500, "Server Error ..");
-  }
-};
-
-const verifyAccountService = async (id, token) => {
-  const user = await User.findById(id);
-  if (!user) throw new ApiError(400, "Invalid verification request");
-
-  if (user.emailVerified)
-    throw new ApiError(400, "Account is already verified");
-
-  if (
-    token !== user.emailVerificationToken ||
-    Date.now() > user.emailVerificationTokenExpires
-  ) {
-    throw new ApiError(400, "Invalid or expired verification token");
-  }
-
-  try {
-    user.emailVerified = true;
-    user.emailVerificationToken = undefined;
-    user.emailVerificationTokenExpires = undefined;
-
-    await user.save({ validateBeforeSave: false });
-
-    return;
-  } catch (err) {
-    throw new ApiError(500, "Server error during account verification");
   }
 };
 
@@ -151,11 +124,79 @@ const deleteUserProfileService = async (userId) => {
   }
 };
 
+const sendingChangeEmailService = async (email) => {
+  const user = await User.findOne({ email: email.toLowerCase() });
+
+  if (!user) throw new ApiError(400, "Invalid Request");
+
+  // create raw token and hashed version to store
+  const token = crypto.randomBytes(32).toString("hex");
+
+  const expireMinutes =
+    Number(process.env.RESET_PASSWORD_TOKEN_EXPIRE_MINUTES) || 15;
+  const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
+
+  user.emailChangeToken = token;
+  user.emailChangeTokenExpires = expires;
+  await user.save({ validateBeforeSave: false });
+
+  return { token, expires, userId: user._id };
+};
+
+const resetEmailWithTokenService = async (token, newEmail) => {
+  const user = await User.findOne({
+    $and: [
+      { emailChangeToken: token },
+      { emailChangeTokenExpires: { $gte: Date.now() } },
+    ],
+  });
+
+  if (!user) throw new ApiError(400, "Invalid or expired verification token");
+
+  user.emailChangeToken = undefined;
+  user.emailChangeTokenExpires = undefined;
+
+  // create raw token
+  const newToken = crypto.randomBytes(32).toString("hex");
+
+  const expireMinutes =
+    Number(process.env.RESET_PASSWORD_TOKEN_EXPIRE_MINUTES) || 15;
+  const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
+
+  user.newEmailChangeToken = newToken;
+  user.newEmailChangeTokenExpires = expires;
+  user.pendingEmail = newEmail;
+  await user.save({ validateBeforeSave: false });
+
+  return { token: newToken, expires, userId: user._id };
+};
+
+const newEmailVerifyService = async (token) => {
+  const user = await User.findOne({
+    $and: [
+      { newEmailChangeToken: token },
+      { newEmailChangeTokenExpires: { $gte: Date.now() } },
+    ],
+  });
+
+  if (!user) throw new ApiError(400, "Invalid Token ");
+
+  user.newEmailChangeToken = undefined;
+  user.newEmailChangeTokenExpires = undefined;
+  user.email = user.pendingEmail;
+  user.pendingEmail = undefined;
+  await user.save({ validateBeforeSave: false });
+
+  return;
+};
+
 export {
   getUserProfileServices,
   verifyEmailSendService,
-  verifyAccountService,
   updateUserProfileService,
   uploadAvatarService,
   deleteUserProfileService,
+  newEmailVerifyService,
+  sendingChangeEmailService,
+  resetEmailWithTokenService,
 };

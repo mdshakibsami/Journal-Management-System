@@ -2,6 +2,8 @@ import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import sendingEmail from "../../utils/sendingEmail.js";
+
 // Shared Code
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -25,7 +27,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 // All the services
 
-export const registerUserService = async (name, username, email, password) => {
+ const registerUserService = async (name, username, email, password) => {
   const existingUser = await User.findOne({ $or: [{ email }, { username }] });
   if (existingUser) {
     throw new ApiError(409, "User with this email or username already exists");
@@ -46,10 +48,50 @@ export const registerUserService = async (name, username, email, password) => {
     throw new ApiError(500, "Something went wrong while registering the user");
   }
 
-  return createdUser;
+  const token = crypto.randomBytes(32).toString("hex");
+  const expireMinutes =
+    Number(process.env.RESET_VERIFY_PROFILE_TOKEN_EXPIRE_MINUTES) || 15;
+  const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
+
+  user.verificationToken = token;
+  user.verificationTokenExpires = expires;
+  await user.save({ validateBeforeSave: false });
+
+  const options = {
+    email: user.email,
+    subject: "Verify your profile",
+    route: "verify",
+    token: token,
+  };
+  await sendingEmail(options);
+
+  return;
 };
 
-export const loginUserService = async (email, username, password) => {
+ const verifyAccountService = async (token) => {
+  const user = await User.findOne({
+    $and: [
+      { verificationToken: token },
+      { verificationTokenExpires: { $gte: Date.now() } },
+    ],
+  });
+
+  if (!user) throw new ApiError(400, "Invalid or expired verification token");
+
+  try {
+    user.isVerified = true;
+    user.verificationToken = undefined;
+    user.verificationTokenExpires = undefined;
+
+    await user.save({ validateBeforeSave: false });
+
+    return;
+  } catch (err) {
+    throw new ApiError(500, "Server error during account verification");
+  }
+};
+
+ const loginUserService = async (email, username, password) => {
   const user = await User.findOne({ $or: [{ email }, { username }] }).select(
     "+password"
   );
@@ -73,7 +115,7 @@ export const loginUserService = async (email, username, password) => {
   return { user: loggedInUser, tokens: { accessToken, refreshToken } };
 };
 
-export const refreshAccessTokenService = async (refreshToken) => {
+ const refreshAccessTokenService = async (refreshToken) => {
   try {
     const decodedToken = jwt.verify(
       refreshToken,
@@ -95,10 +137,9 @@ export const refreshAccessTokenService = async (refreshToken) => {
   } catch (err) {
     throw new ApiError(401, err.message || "Invalid refresh token");
   }
-  
 };
 
-export const resetPasswordService = async (user, oldPassword, newPassword) => {
+ const resetPasswordService = async (user, oldPassword, newPassword) => {
   const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
 
   if (!isPasswordCorrect) {
@@ -111,7 +152,7 @@ export const resetPasswordService = async (user, oldPassword, newPassword) => {
   return;
 };
 
-export const forgotPasswordService = async (email) => {
+ const forgotPasswordService = async (email) => {
   const user = await User.findOne({ email: email.toLowerCase() });
 
   if (!user) return null;
@@ -130,7 +171,7 @@ export const forgotPasswordService = async (email) => {
   return { token, expires, userId: user._id };
 };
 
-export const resetPasswordWithTokenService = async (token, password) => {
+ const resetPasswordWithTokenService = async (token, password) => {
   if (!token || !password)
     throw new ApiError(400, "token and newPassword are required");
 
@@ -151,4 +192,14 @@ export const resetPasswordWithTokenService = async (token, password) => {
   await user.save({ validateBeforeSave: false });
 
   return;
+};
+
+export {
+  registerUserService,
+  verifyAccountService,
+  loginUserService,
+  refreshAccessTokenService,
+  resetPasswordService,
+  forgotPasswordService,
+  resetPasswordWithTokenService,
 };
