@@ -106,6 +106,8 @@ const uploadAvatarService = async (userId, file) => {
     }
   }
 
+  console.log(relativePath)
+
   try {
     user.profileImage = relativePath;
     await user.save({ validateBeforeSave: false });

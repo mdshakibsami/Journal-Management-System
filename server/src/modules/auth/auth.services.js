@@ -27,7 +27,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 // All the services
 
- const registerUserService = async (name, username, email, password) => {
+const registerUserService = async (name, username, email, password) => {
   const existingUser = await User.findOne({ $or: [{ email }, { username }] });
   if (existingUser) {
     throw new ApiError(409, "User with this email or username already exists");
@@ -68,7 +68,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
   return;
 };
 
- const verifyAccountService = async (token) => {
+const verifyAccountService = async (token) => {
   const user = await User.findOne({
     $and: [
       { verificationToken: token },
@@ -91,12 +91,14 @@ const generateAccessAndRefreshTokens = async (userId) => {
   }
 };
 
- const loginUserService = async (email, username, password) => {
+const loginUserService = async (email, username, password) => {
   const user = await User.findOne({ $or: [{ email }, { username }] }).select(
     "+password"
   );
 
   if (!user) throw new ApiError(401, "Invalid credentials");
+
+  if (!user.isVerified) throw new ApiError(401, "Please verify your account.");
 
   const isPasswordValid = await user.isPasswordCorrect(password);
   if (!isPasswordValid) throw new ApiError(401, "Invalid credentials");
@@ -115,7 +117,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
   return { user: loggedInUser, tokens: { accessToken, refreshToken } };
 };
 
- const refreshAccessTokenService = async (refreshToken) => {
+const refreshAccessTokenService = async (refreshToken) => {
   try {
     const decodedToken = jwt.verify(
       refreshToken,
@@ -139,7 +141,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
   }
 };
 
- const resetPasswordService = async (user, oldPassword, newPassword) => {
+const resetPasswordService = async (user, oldPassword, newPassword) => {
   const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
 
   if (!isPasswordCorrect) {
@@ -152,7 +154,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
   return;
 };
 
- const forgotPasswordService = async (email) => {
+const forgotPasswordService = async (email) => {
   const user = await User.findOne({ email: email.toLowerCase() });
 
   if (!user) return null;
@@ -171,7 +173,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
   return { token, expires, userId: user._id };
 };
 
- const resetPasswordWithTokenService = async (token, password) => {
+const resetPasswordWithTokenService = async (token, password) => {
   if (!token || !password)
     throw new ApiError(400, "token and newPassword are required");
 

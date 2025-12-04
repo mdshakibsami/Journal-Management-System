@@ -28,20 +28,19 @@ router.put(
   uploadAvatarController
 );
 // ---------------------- Email Changing --------------------------
-router.post("/change-email", sendingChangeEmailController);
-router.post("/change-email-verify/:token", resetEmailWithTokenController);
-router.post("/new-email-verify/:token", newEmailVerifyController);
-
-
+router.post("/change-email", verifyJWT, sendingChangeEmailController);
+router.post(
+  "/change-email-verify/:token",
+  verifyJWT,
+  resetEmailWithTokenController
+);
+router.post("/new-email-verify/:token", verifyJWT, newEmailVerifyController);
 
 // ======================= Need to implement ==========================
 
 // -------- Role Requests --------
 // Get all role upgrade requests submitted by this user (reviewer/editor)
 // router.get("/profile/role-requests", verifyJWT, getRoleRequestsController);
-
-
-
 
 // Submit a new role upgrade request (reviewer/editor)
 // router.post("/profile/role-requests", verifyJWT, requestRoleUpgradeController);
