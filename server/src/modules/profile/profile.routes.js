@@ -1,6 +1,6 @@
 import express from "express";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
-import upload from "../../middlewares/multer.js";
+
 import {
   deleteUserController,
   getUserProfileController,
@@ -10,6 +10,7 @@ import {
   updateUserProfileController,
   uploadAvatarController,
 } from "./profile.controller.js";
+import upload from "../../middlewares/multer.profile.js";
 
 const router = express.Router();
 

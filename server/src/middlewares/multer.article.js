@@ -2,7 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-const uploadDirectory = path.join(process.cwd(), "uploads");
+const uploadDirectory = path.join(process.cwd(), "uploads/article");
 
 if (!fs.existsSync(uploadDirectory)) {
   fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -27,17 +27,28 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith("image/")) {
-    cb(null, true);
+  // Allow PDF for manuscript and images for cover
+  if (file.fieldname === "manuscript") {
+    if (file.mimetype === "application/pdf") {
+      cb(null, true);
+    } else {
+      cb(new Error("Manuscript must be a PDF file"), false);
+    }
+  } else if (file.fieldname === "cover") {
+    if (file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Cover must be an image file"), false);
+    }
   } else {
-    cb(new Error("Only image files are allowed"), false);
+    cb(new Error("Unexpected field"), false);
   }
 };
 
-const upload = multer({
+const uploadArticle = multer({
   storage,
-  limits: { fileSize: 2 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter,
 });
 
-export default upload;
+export default uploadArticle;

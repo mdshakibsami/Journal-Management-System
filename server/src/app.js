@@ -31,9 +31,11 @@ app.get("/", (req, res) => {
 // =========================== Import Statements  and Routes========
 import authRouter from "./modules/auth/auth.routes.js";
 import profileRouter from "./modules/profile/profile.routes.js";
+import articleRouter from "./modules/article/article.routes.js";
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/profile", profileRouter);
+app.use("/api/v1/articles", articleRouter);
 
 //======================= Custom 404 and error Middlewares ==========
 

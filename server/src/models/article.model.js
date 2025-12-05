@@ -8,7 +8,14 @@ const ArticleSchema = new mongoose.Schema(
 
     // Article file PDFs
     manuscriptFile: { type: String, required: true }, // main paper
-    supplementaryFiles: [String], // optional extra files
+    coverImage: { type: String, required: true },
+    owner: {
+      userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+      },
+    },
 
     // Authors (first entry = primary author)
     authors: [
@@ -83,4 +90,4 @@ const ArticleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("Article", ArticleSchema);
+export const Article = mongoose.model("Article", ArticleSchema);
