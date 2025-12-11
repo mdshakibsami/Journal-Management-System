@@ -5,6 +5,7 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 import path from "path";
 
+// Add a article
 const submitArticleController = asyncHandler(async (req, res) => {
   const { title, abstract, keywords, authors } = req.body;
   const userId = req.user._id;
@@ -78,14 +79,84 @@ const submitArticleController = asyncHandler(async (req, res) => {
       ],
     };
     await Article.create(newArticleData);
+    const createdArticle = await Article.findOne({
+      "owner.userId": userId,
+      title,
+    }).select("_id title status version createdAt updatedAt");
 
     return res
       .status(201)
-      .json(new ApiResponse(201, {}, "Article submitted successfully"));
+      .json(
+        new ApiResponse(201, createdArticle, "Article submitted successfully")
+      );
   } catch (error) {
     deleteArticleResources();
     throw new ApiError(500, "Server error while submitting article.");
   }
 });
 
-export { submitArticleController };
+// ==================== PUBLIC CONTROLLERS ====================
+
+const getAllArticlesController = asyncHandler(async (req, res) => {
+  const { status, page = 1, limit = 10 } = req.query;
+
+  // Build filter query
+  const filter = {};
+  if (status) {
+    filter.status = status;
+  }
+
+  // Pagination
+  const skip = (page - 1) * limit;
+
+  const articles = await Article.find(filter)
+    .select("_id title abstract keywords status version coverImage createdAt")
+    .populate("owner", "name username")
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(parseInt(limit));
+
+  const total = await Article.countDocuments(filter);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        articles,
+        pagination: {
+          total,
+          page: parseInt(page),
+          limit: parseInt(limit),
+          pages: Math.ceil(total / limit),
+        },
+      },
+      "Articles fetched successfully"
+    )
+  );
+});
+
+const getPublicSingleArticleController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const article = await Article.findById(id)
+    .select(
+      "_id title abstract keywords authors manuscriptFile coverImage status version publishedDate history createdAt updatedAt"
+    )
+    .populate("owner", "name email username")
+    .populate("authors.userId", "name email ORCID");
+
+  if (!article) throw new ApiError(404, "Article not found");
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, article, "Article details fetched successfully")
+    );
+});
+
+
+export {
+  submitArticleController,
+  getAllArticlesController,
+  getPublicSingleArticleController,
+};

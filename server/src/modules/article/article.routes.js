@@ -1,10 +1,20 @@
 import express from "express";
 
-import { submitArticleController } from "./article.controllers.js";
+import { submitArticleController, getAllArticlesController, getPublicSingleArticleController } from "./article.controllers.js";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
 import uploadArticle from "../../middlewares/multer.article.js";
 
 const router = express.Router();
+
+// ==================== PUBLIC ROUTES (No Authentication) ====================
+
+// 🔵 Get all articles (public listing with pagination)
+router.get("/all", getAllArticlesController);
+
+// 🔵 Get single article details (public view)
+router.get("/all/:id", getPublicSingleArticleController);
+
+// ==================== PROTECTED ROUTES (Authentication Required) ====================
 
 // 🔵 USER submits new article
 router.post(

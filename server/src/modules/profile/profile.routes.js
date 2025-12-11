@@ -3,6 +3,8 @@ import { verifyJWT } from "../../middlewares/authMiddleware.js";
 
 import {
   deleteUserController,
+  getMyArticlesController,
+  getSingleArticleController,
   getUserProfileController,
   newEmailVerifyController,
   resetEmailWithTokenController,
@@ -37,6 +39,14 @@ router.post(
 );
 router.post("/new-email-verify/:token", verifyJWT, newEmailVerifyController);
 
+// ------------------------- Article ----------------------------------
+
+// Get all articles submitted by this author
+router.get("/articles", verifyJWT, getMyArticlesController);
+
+// Get single article with full details of logged in user
+router.get("/articles/:id", verifyJWT, getSingleArticleController);
+
 // ======================= Need to implement ==========================
 
 // -------- Role Requests --------
@@ -47,8 +57,6 @@ router.post("/new-email-verify/:token", verifyJWT, newEmailVerifyController);
 // router.post("/profile/role-requests", verifyJWT, requestRoleUpgradeController);
 
 // -------- Author-specific --------
-// Get all articles submitted by this author
-// router.get("/profile/articles", verifyJWT, getUserArticlesController);
 
 // Check submission status of all authored articles
 // router.get("/profile/submissions/status", verifyJWT, getSubmissionStatusController);

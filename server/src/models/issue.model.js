@@ -21,5 +21,4 @@ const IssueSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
-export default mongoose.model("Issue", IssueSchema);
+export const Issue = mongoose.model("Issue", IssueSchema);

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Review } from "./review.model.js";
 
 const ArticleSchema = new mongoose.Schema(
   {
@@ -7,7 +8,7 @@ const ArticleSchema = new mongoose.Schema(
     keywords: [String],
 
     // Article file PDFs
-    manuscriptFile: { type: String, required: true }, // main paper
+    manuscriptFile: { type: String, required: true }, 
     coverImage: { type: String, required: true },
     owner: {
       userId: {

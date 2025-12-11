@@ -1,3 +1,5 @@
+
+import { Article } from "../../models/article.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
@@ -130,6 +132,52 @@ const newEmailVerifyController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "Email is updated successfully"));
 });
 
+// -------------------------- Article ---------------------------------
+
+const getMyArticlesController = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+
+  const articles = await Article.find({ "owner.userId": userId })
+    .select("_id title abstract status version createdAt updatedAt")
+    .sort({ createdAt: -1 });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, articles, "My articles fetched successfully"));
+});
+
+
+const getSingleArticleController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user._id;
+
+  const article = await Article.findById(id)
+    .select(
+      "_id title abstract keywords authors manuscriptFile coverImage status version assignedEditor reviews issue publishedDate history createdAt updatedAt"
+    )
+    .populate("owner.userId", "name email username")
+    .populate("authors.userId", "name email ORCID")
+    .populate("assignedEditor", "name email username role")
+    .populate("issue");
+
+  if (!article) throw new ApiError(404, "Article not found");
+
+  // Verify access: owner, editor, admin, or reviewer
+  const isOwner = article.owner.userId._id.toString() === userId.toString();
+  if (!isOwner) {
+    throw new ApiError(403, "Not authorized to view this article");
+  }
+
+ 
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, article, "Article details fetched successfully")
+    );
+});
+
+
 export {
   getUserProfileController,
   verifyEmailSendController,
@@ -139,4 +187,6 @@ export {
   sendingChangeEmailController,
   resetEmailWithTokenController,
   newEmailVerifyController,
+  getMyArticlesController,
+  getSingleArticleController,
 };

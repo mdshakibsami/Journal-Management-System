@@ -5,6 +5,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
+import path from "path";
 
 const app = express();
 
@@ -21,6 +22,9 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(helmet());
 app.use(morgan("dev"));
 app.use(cookieParser());
+
+// ==================== Static Files (Uploads) =======================
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // =========================== API Routes ==========================
 
