@@ -1,6 +1,6 @@
 import express from "express";
 
-import { submitArticleController, getAllArticlesController, getPublicSingleArticleController } from "./article.controllers.js";
+import { submitArticleController, getAllArticlesController, getPublicSingleArticleController, updateArticleController } from "./article.controllers.js";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
 import uploadArticle from "../../middlewares/multer.article.js";
 
@@ -8,15 +8,15 @@ const router = express.Router();
 
 // ==================== PUBLIC ROUTES (No Authentication) ====================
 
-// 🔵 Get all articles (public listing with pagination)
+// Get all articles (public listing with pagination)
 router.get("/all", getAllArticlesController);
 
-// 🔵 Get single article details (public view)
+// Get single article details (public view)
 router.get("/all/:id", getPublicSingleArticleController);
 
 // ==================== PROTECTED ROUTES (Authentication Required) ====================
 
-// 🔵 USER submits new article
+// USER submits new article
 router.post(
   "/submit",
   verifyJWT,
@@ -27,19 +27,27 @@ router.post(
   submitArticleController
 );
 
-// Handles:
-// - upload manuscript
-// - add authors
-// - save article in DB
-// - status = submitted
+// Owner can edit when the status is submitted or revision_required
+router.put(
+  "/:id",
+  verifyJWT,
+  uploadArticle.fields([
+    { name: "manuscript", maxCount: 1 },
+    { name: "cover", maxCount: 1 },
+  ]),
+  updateArticleController
+);
 
-// 🔵 Get single article details (author/editor/admin)
-// router.get("/:articleId", getArticleController);
+
+
+
+// -------------------------------------------------------------------------------
 
 // // 🔵 ADMIN assigns an editor to manage this article
 // router.put("/:articleId/assign-editor", assignEditorController);
 // // Sets article.assignedEditor = editorId
 // // Updates status → editor_assigned
+
 
 // // 🔵 EDITOR sends article to reviewers
 // router.post("/:articleId/send-for-review", sendForReviewController);
