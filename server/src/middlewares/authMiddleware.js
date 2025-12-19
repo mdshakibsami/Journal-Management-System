@@ -23,3 +23,12 @@ export const verifyJWT = asyncHandler(async (req, _, next) => {
     throw new ApiError(401, err.message || "Invalid access token");
   }
 });
+
+// Must run after verifyJWT
+export const adminMiddleware = (req, _, next) => {
+  console.log(req.user);
+  if (!req.user || req.user.role !== "admin") {
+    throw new ApiError(403, "Your are not authorized to perform this action");
+  }
+  next();
+};

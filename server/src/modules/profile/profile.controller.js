@@ -1,5 +1,6 @@
 import { Article } from "../../models/article.model.js";
 import { Review } from "../../models/review.model.js";
+import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
@@ -195,6 +196,90 @@ const getEditorReviewsController = asyncHandler(async (req, res) => {
     );
 });
 
+// ------------------------------- Role -------------------------------
+const requestRoleController = asyncHandler(async (req, res) => {
+  const { requestedRole, reason } = req.body;
+  const validRoles = ["reviewer", "editor"];
+
+  if (!validRoles.includes(requestedRole)) {
+    throw new ApiError(400, "Invalid role requested");
+  }
+
+  const user = await User.findById(req.user._id);
+
+  // Check if there is already a pending request for the same role
+  const existingRequest = user.roleRequests.find(
+    (r) => r.requestedRole === requestedRole && r.status === "pending"
+  );
+  if (existingRequest) {
+    throw new ApiError(400, "You already have a pending request for this role");
+  }
+
+  user.roleRequests.push({ requestedRole, reason });
+  await user.save();
+
+  res.status(200).json({ message: "Role request submitted successfully" });
+});
+
+const getUsersWithPendingRoleRequestsController = asyncHandler(
+  async (req, res) => {
+    // Find users where roleRequests array has at least one request with status "pending"
+    const users = await User.find({ "roleRequests.status": "pending" })
+      .select("name username email role roleRequests")
+      .lean();
+
+    // Optionally, filter roleRequests to only include pending ones
+    const result = users.map((user) => ({
+      _id: user._id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      pendingRoleRequests: user.roleRequests.filter(
+        (r) => r.status === "pending"
+      ),
+    }));
+
+    res.status(200).json({
+      count: result.length,
+      users: result,
+    });
+  }
+);
+
+const handleRoleRequestController = asyncHandler(async (req, res) => {
+  const { userId, requestIndex } = req.params;
+  const { action } = req.body;
+
+  if (!["approved", "rejected"].includes(action)) {
+    throw new ApiError(400, "Action must be 'approved' or 'rejected'");
+  }
+
+  const user = await User.findById(userId);
+  if (!user) throw new ApiError(404, "User not found");
+
+  const roleRequest = user.roleRequests[requestIndex];
+  if (!roleRequest) throw new ApiError(404, "Role request not found");
+
+  if (roleRequest.status !== "pending") {
+    throw new ApiError(400, "This role request has already been processed");
+  }
+
+  // If approved, update user role
+  if (action === "approved") {
+    user.role = roleRequest.requestedRole;
+  }
+
+  // Remove the role request from the array
+  user.roleRequests.splice(requestIndex, 1);
+
+  await user.save();
+
+  res.status(200).json({
+    message: `Role request ${action} successfully and removed from pending list`,
+  });
+});
+
 export {
   getUserProfileController,
   verifyEmailSendController,
@@ -207,4 +292,7 @@ export {
   getMyArticlesController,
   getSingleArticleController,
   getEditorReviewsController,
+  requestRoleController,
+  getUsersWithPendingRoleRequestsController,
+  handleRoleRequestController,
 };

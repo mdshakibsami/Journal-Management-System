@@ -1,5 +1,8 @@
 import express from "express";
-import { verifyJWT } from "../../middlewares/authMiddleware.js";
+import {
+  adminMiddleware,
+  verifyJWT,
+} from "../../middlewares/authMiddleware.js";
 
 import {
   deleteUserController,
@@ -7,7 +10,10 @@ import {
   getMyArticlesController,
   getSingleArticleController,
   getUserProfileController,
+  getUsersWithPendingRoleRequestsController,
+  handleRoleRequestController,
   newEmailVerifyController,
+  requestRoleController,
   resetEmailWithTokenController,
   sendingChangeEmailController,
   updateUserProfileController,
@@ -48,17 +54,26 @@ router.get("/articles", verifyJWT, getMyArticlesController);
 // Get single article with full details of logged in user
 router.get("/articles/:id", verifyJWT, getSingleArticleController);
 
-// ======================= Need to implement ==========================
+// Logged-in user requests a role
+router.post("/request-role", verifyJWT, requestRoleController);
 
-// -------- Role Requests --------
+// ======================= Admin ==========================
 
-// Submit a new role upgrade request (reviewer/editor)
-// router.post("/profile/role-requests", verifyJWT, requestRoleUpgradeController);
+// Admin fetches all role requests of a user
+router.get(
+  "/pending-role-requests",
+  verifyJWT,
+  adminMiddleware,
+  getUsersWithPendingRoleRequestsController
+);
 
-// -------- Author-specific --------
-
-// Check submission status of all authored articles
-// router.get("/profile/submissions/status", verifyJWT, getSubmissionStatusController);
+// Admin approves/rejects and deletes a role request
+router.patch(
+  "/role-request/:userId/:requestIndex",
+  verifyJWT,
+  adminMiddleware,
+  handleRoleRequestController
+);
 
 // -------- Reviewer-specific --------
 router.get(
@@ -66,7 +81,5 @@ router.get(
   verifyJWT, // ensures req.user
   getEditorReviewsController
 );
-
-
 
 export default router;
