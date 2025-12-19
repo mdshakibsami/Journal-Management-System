@@ -53,11 +53,14 @@ const ArticleSchema = new mongoose.Schema(
       default: "submitted",
     },
 
-    // Assigned editor (who manages the reviews)
-    assignedEditor: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-    },
+      assignedReviewers: [
+      {
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        assignedAt: { type: Date, default: Date.now },
+        status: { type: String, enum: ["pending","completed"], default: "pending" }
+      }
+    ],
 
     // Reviews (array of ObjectIds from Review model)
     reviews: [

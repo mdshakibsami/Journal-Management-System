@@ -5,9 +5,10 @@ import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 import path from "path";
+import { User } from "../../models/user.model.js";
+import { Review } from "../../models/review.model.js";
 
-// ==================== PUBLIC CONTROLLERS ====================
-
+// ##################### PUBLIC CONTROLLERS #########################################
 const getAllArticlesController = asyncHandler(async (req, res) => {
   const { status, page = 1, limit = 10 } = req.query;
 
@@ -65,8 +66,9 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
     );
 });
 
-// ==================== PRIVATE CONTROLLERS ==========================================
+// ##################### PRIVATE CONTROLLERS #########################################
 
+// ==================== ARTICLE CONTROLLERS ==========================================
 // Add a article
 const submitArticleController = asyncHandler(async (req, res) => {
   const { title, abstract, keywords, authors } = req.body;
@@ -158,7 +160,6 @@ const submitArticleController = asyncHandler(async (req, res) => {
 });
 
 // Edit a article
-
 const updateArticleController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
   const userId = req.user._id;
@@ -273,9 +274,360 @@ const updateArticleController = asyncHandler(async (req, res) => {
   }
 });
 
+// ==================== REVIEWERS/REVIEW ==========================================
+
+// Assigning multiple reviewers to the article
+const assignReviewersController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+  const { reviewerIds } = req.body;
+  const currentUser = req.user;
+
+  // ------- Role Authorization ---------------
+  if (!["editor", "admin"].includes(currentUser.role)) {
+    throw new ApiError(403, "Only editors or admins can assign reviewers");
+  }
+
+  // ------- Validate Input ---------------
+  if (!Array.isArray(reviewerIds) || reviewerIds.length === 0) {
+    throw new ApiError(400, "reviewerIds must be a non-empty array");
+  }
+
+  // ------- Fetch Article ---------------
+  const article = await Article.findById(articleId);
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  // // ------- Prevent Self-Management ---------------
+  // if (article.owner.userId.toString() === currentUser._id.toString()) {
+  //   throw new ApiError(403, "You cannot assign reviewers to your own article");
+  // }
+
+  // ------- Fetch Valid Reviewers ---------------
+  const reviewers = await User.find({
+    _id: { $in: reviewerIds },
+    role: "reviewer",
+  });
+
+  if (reviewers.length !== reviewerIds.length) {
+    throw new ApiError(400, "One or more reviewer IDs are invalid");
+  }
+
+  // ------- Prepare Append-Only Assignments ---------------
+  const existingReviewerIds = new Set(
+    article.assignedReviewers.map((r) => r.userId.toString())
+  );
+
+  const newAssignments = [];
+
+  for (const reviewer of reviewers) {
+    if (existingReviewerIds.has(reviewer._id.toString())) {
+      continue; // skip already assigned reviewers
+    }
+
+    newAssignments.push({
+      userId: reviewer._id,
+      assignedBy: currentUser._id,
+      status: "pending",
+    });
+  }
+
+  if (newAssignments.length === 0) {
+    throw new ApiError(400, "These reviewers are already assigned");
+  }
+
+  // ------- Assign Reviewers (Append Only) ---------------
+  article.assignedReviewers.push(...newAssignments);
+
+  // ------- Update Article Status ---------------
+  article.status = "under_review";
+
+  // ------- Audit History ---------------
+  article.history.push({
+    action: "reviewers_assigned",
+    comment: `Assigned ${newAssignments.length} reviewer(s)`,
+    editorId: currentUser._id,
+  });
+
+  await article.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, article, "Reviewers assigned successfully"));
+});
+
+// Remove a reviewer
+const removeReviewerController = asyncHandler(async (req, res) => {
+  const { id: articleId, reviewerId } = req.params;
+  const currentUser = req.user;
+
+  // ----------------- Role Authorization -----------------------------------
+  if (!["editor", "admin"].includes(currentUser.role)) {
+    throw new ApiError(403, "Only editors or admins can remove reviewers");
+  }
+
+  // -----------------  Fetch Article -----------------------------------
+  const article = await Article.findById(articleId);
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  // ----------------- Check Reviewer Assignment -----------------------------------
+  const reviewerIndex = article.assignedReviewers.findIndex(
+    (r) => r.userId.toString() === reviewerId
+  );
+
+  if (reviewerIndex === -1) {
+    throw new ApiError(404, "Reviewer is not assigned to this article");
+  }
+
+  const reviewerAssignment = article.assignedReviewers[reviewerIndex];
+
+  // ----- Safety Check: Review Submitted? ------------------
+  const existingReview = await Review.findOne({
+    articleId,
+    reviewerId,
+  });
+
+  if (existingReview) {
+    throw new ApiError(
+      400,
+      "Reviewer has already submitted a review and cannot be removed"
+    );
+  }
+
+  // ----------------- Remove Reviewer (Append-safe) -----------------------------------
+  article.assignedReviewers.splice(reviewerIndex, 1);
+
+  // ----------------- Update Article Status (Optional) -----------------------------------
+  if (article.assignedReviewers.length === 0) {
+    article.status = "submitted";
+  }
+  // ----------------- History Log -----------------------------------
+  article.history.push({
+    action: "reviewer_removed",
+    comment: `Reviewer ${reviewerId} removed`,
+    editorId: currentUser._id,
+  });
+
+  await article.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, article, "Reviewer removed successfully"));
+});
+
+// Submit a review by a reviewer
+const submitReviewController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+  const currentUser = req.user;
+  const { commentsToEditor, commentsToAuthor, recommendation, reviewFile } =
+    req.body;
+
+  // ------- Role Authorization ---------------
+  if (currentUser.role !== "reviewer") {
+    throw new ApiError(403, "Only assigned reviewers can submit reviews");
+  }
+
+  // ------- Validate Input ---------------
+  const validRecommendations = [
+    "accept",
+    "minor_revision",
+    "major_revision",
+    "reject",
+  ];
+
+  if (!recommendation || !validRecommendations.includes(recommendation)) {
+    throw new ApiError(
+      400,
+      `Recommendation must be one of: ${validRecommendations.join(", ")}`
+    );
+  }
+
+  // ------- Fetch Article ---------------
+  const article = await Article.findById(articleId);
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  // ------- Check Reviewer Assignment ---------------
+  const reviewerAssignment = article.assignedReviewers.find(
+    (r) => r.userId.toString() === currentUser._id.toString()
+  );
+
+  if (!reviewerAssignment) {
+    throw new ApiError(403, "You are not assigned to review this article");
+  }
+
+  // ------- Prevent Duplicate Submission ---------------
+  const existingReview = await Review.findOne({
+    articleId,
+    reviewerId: currentUser._id,
+  });
+
+  if (existingReview) {
+    throw new ApiError(
+      400,
+      "You have already submitted a review for this article"
+    );
+  }
+
+  // ------- Create Review Document ---------------
+  const review = await Review.create({
+    articleId,
+    reviewerId: currentUser._id,
+    commentsToEditor,
+    commentsToAuthor,
+    recommendation,
+    reviewFile,
+    isCompleted: true,
+  });
+
+  // ------- Update Assigned Reviewers Status ---------------
+  reviewerAssignment.status = "completed";
+
+  // ------- History Log ---------------
+  article.history.push({
+    action: "review_submitted",
+    comment: `Review submitted by ${currentUser.name}`,
+    editorId: null, // optional
+  });
+
+  await article.save();
+
+  return res
+    .status(201)
+    .json(new ApiResponse(201, review, "Review submitted successfully"));
+});
+
+// Edit a review by a reviewer
+const editReviewController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+  const currentUser = req.user;
+  const { commentsToEditor, commentsToAuthor, recommendation, reviewFile } =
+    req.body;
+
+  // ------- Role Authorization ---------------
+  if (currentUser.role !== "reviewer") {
+    throw new ApiError(403, "Only reviewers can edit their reviews");
+  }
+
+  // ------- Validate Input ---------------
+  const validRecommendations = [
+    "accept",
+    "minor_revision",
+    "major_revision",
+    "reject",
+  ];
+  if (!recommendation || !validRecommendations.includes(recommendation)) {
+    throw new ApiError(
+      400,
+      `Recommendation must be one of: ${validRecommendations.join(", ")}`
+    );
+  }
+
+  // ------- Fetch Article ---------------
+  const article = await Article.findById(articleId);
+  if (!article) throw new ApiError(404, "Article not found");
+
+  // ------- Check Reviewer Assignment ---------------
+  const reviewerAssignment = article.assignedReviewers.find(
+    (r) => r.userId.toString() === currentUser._id.toString()
+  );
+  if (!reviewerAssignment) {
+    throw new ApiError(403, "You are not assigned to review this article");
+  }
+
+  // ------- Fetch Existing Review ---------------
+  const review = await Review.findOne({
+    articleId,
+    reviewerId: currentUser._id,
+  });
+
+  if (!review) {
+    throw new ApiError(
+      404,
+      "No existing review found. Submit a new review instead."
+    );
+  }
+
+  // ------- Update Review ---------------
+  review.commentsToEditor = commentsToEditor;
+  review.commentsToAuthor = commentsToAuthor;
+  review.recommendation = recommendation;
+  review.reviewFile = reviewFile;
+  review.isCompleted = true;
+  await review.save();
+
+  // ------- History Log ---------------
+  article.history.push({
+    action: "review_edited",
+    comment: `Review edited by ${currentUser.name}`,
+    editorId: null,
+  });
+
+  await article.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, review, "Review updated successfully"));
+});
+
+// Get all the review of a article
+const getArticleReviewersController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+  const currentUser = req.user;
+
+  // ------- Fetch Article ---------------
+  const article = await Article.findById(articleId).populate({
+    path: "assignedReviewers.userId",
+    select: "_id name email",
+  });
+
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  // ------- Fetch Reviews for This Article ---------------
+  const reviews = await Review.find({ articleId });
+
+  // ------- Merge Reviews with Assigned Reviewers ---------------
+  const reviewerData = article.assignedReviewers.map((r) => {
+    const review = reviews.find(
+      (rev) => rev.reviewerId.toString() === r.userId._id.toString()
+    );
+
+    return {
+      reviewer: {
+        _id: r.userId._id,
+        name: r.userId.name,
+        email: r.userId.email,
+      },
+      assignedBy: r.assignedBy,
+      status: r.status,
+      review: review || null,
+    };
+  });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        reviewerData,
+        "Reviewers and their reviews fetched successfully"
+      )
+    );
+});
+
 export {
   submitArticleController,
   getAllArticlesController,
   getPublicSingleArticleController,
   updateArticleController,
+  assignReviewersController,
+  removeReviewerController,
+  getArticleReviewersController,
+  submitReviewController,
+  editReviewController,
 };

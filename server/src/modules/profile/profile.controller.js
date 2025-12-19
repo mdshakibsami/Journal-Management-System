@@ -1,5 +1,5 @@
-
 import { Article } from "../../models/article.model.js";
+import { Review } from "../../models/review.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
@@ -146,7 +146,6 @@ const getMyArticlesController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, articles, "My articles fetched successfully"));
 });
 
-
 const getSingleArticleController = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const userId = req.user._id;
@@ -168,8 +167,6 @@ const getSingleArticleController = asyncHandler(async (req, res) => {
     throw new ApiError(403, "Not authorized to view this article");
   }
 
- 
-
   return res
     .status(200)
     .json(
@@ -177,6 +174,26 @@ const getSingleArticleController = asyncHandler(async (req, res) => {
     );
 });
 
+const getEditorReviewsController = asyncHandler(async (req, res) => {
+  const currentUser = req.user;
+  // ------- Fetch Reviews Submitted by This reviewer ---------------
+  const reviews = await Review.find({ reviewerId: currentUser._id })
+    .populate({
+      path: "articleId",
+      select: "_id title status",
+    })
+    .sort({ createdAt: -1 });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        reviews,
+        "All reviews submitted by the editor fetched successfully"
+      )
+    );
+});
 
 export {
   getUserProfileController,
@@ -189,4 +206,5 @@ export {
   newEmailVerifyController,
   getMyArticlesController,
   getSingleArticleController,
+  getEditorReviewsController,
 };

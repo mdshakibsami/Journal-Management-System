@@ -3,6 +3,7 @@ import { verifyJWT } from "../../middlewares/authMiddleware.js";
 
 import {
   deleteUserController,
+  getEditorReviewsController,
   getMyArticlesController,
   getSingleArticleController,
   getUserProfileController,
@@ -50,8 +51,6 @@ router.get("/articles/:id", verifyJWT, getSingleArticleController);
 // ======================= Need to implement ==========================
 
 // -------- Role Requests --------
-// Get all role upgrade requests submitted by this user (reviewer/editor)
-// router.get("/profile/role-requests", verifyJWT, getRoleRequestsController);
 
 // Submit a new role upgrade request (reviewer/editor)
 // router.post("/profile/role-requests", verifyJWT, requestRoleUpgradeController);
@@ -62,7 +61,12 @@ router.get("/articles/:id", verifyJWT, getSingleArticleController);
 // router.get("/profile/submissions/status", verifyJWT, getSubmissionStatusController);
 
 // -------- Reviewer-specific --------
-// Get all reviews assigned to this reviewer
-// router.get("/profile/reviews", verifyJWT, getUserReviewsController);
+router.get(
+  "/reviews/my",
+  verifyJWT, // ensures req.user
+  getEditorReviewsController
+);
+
+
 
 export default router;
