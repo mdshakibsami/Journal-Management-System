@@ -8,8 +8,8 @@ const ArticleSchema = new mongoose.Schema(
     keywords: [String],
 
     // Article file PDFs
-    manuscriptFile: { type: String, required: true }, 
-    coverImage: { type: String, required: true },
+    manuscriptFile: { type: String, required: true },
+    coverImage: { type: String, required: true }, // Excluded
     owner: {
       userId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -53,13 +53,25 @@ const ArticleSchema = new mongoose.Schema(
       default: "submitted",
     },
 
-      assignedReviewers: [
+    assignedReviewers: [
       {
-        userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-        assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        userId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        assignedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
         assignedAt: { type: Date, default: Date.now },
-        status: { type: String, enum: ["pending","completed"], default: "pending" }
-      }
+        status: {
+          type: String,
+          enum: ["pending", "completed"],
+          default: "pending",
+        },
+      },
     ],
 
     // Reviews (array of ObjectIds from Review model)

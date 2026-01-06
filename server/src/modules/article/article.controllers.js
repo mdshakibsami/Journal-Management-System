@@ -9,6 +9,60 @@ import { User } from "../../models/user.model.js";
 import { Review } from "../../models/review.model.js";
 
 // ##################### PUBLIC CONTROLLERS #########################################
+
+// Get all published articles (minimal info)
+const getPublishedArticlesController = asyncHandler(async (req, res) => {
+  const articles = await Article.find({ status: "published" })
+    .select("title abstract authors publishedDate issue")
+    .populate({
+      path: "issue",
+      select: "volume number year",
+    })
+    .sort({ publishedDate: -1 });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, articles, "Published articles fetched successfully")
+    );
+});
+
+// Get full details of a published article
+const getPublishedArticleDetailController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+
+  const article = await Article.findOne({
+    _id: articleId,
+    status: "published",
+  }).populate([
+    { path: "issue", select: "volume number year coverImage description" },
+    { path: "authors.userId", select: "_id name affiliation ORCID email" },
+    {
+      path: "reviews",
+      select:
+        "reviewerId commentsToAuthor recommendation reviewFile isCompleted",
+      populate: { path: "reviewerId", select: "name email" },
+    },
+  ]);
+
+  if (!article) {
+    return res
+      .status(404)
+      .json({ status: 404, message: "Published article not found" });
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        article,
+        "Published article details fetched successfully"
+      )
+    );
+});
+
+// ##################### CONTROLLERS #########################################
 const getAllArticlesController = asyncHandler(async (req, res) => {
   const { status, page = 1, limit = 10 } = req.query;
 
@@ -282,11 +336,6 @@ const assignReviewersController = asyncHandler(async (req, res) => {
   const { reviewerIds } = req.body;
   const currentUser = req.user;
 
-  // ------- Role Authorization ---------------
-  if (!["editor", "admin"].includes(currentUser.role)) {
-    throw new ApiError(403, "Only editors or admins can assign reviewers");
-  }
-
   // ------- Validate Input ---------------
   if (!Array.isArray(reviewerIds) || reviewerIds.length === 0) {
     throw new ApiError(400, "reviewerIds must be a non-empty array");
@@ -299,15 +348,16 @@ const assignReviewersController = asyncHandler(async (req, res) => {
   }
 
   // // ------- Prevent Self-Management ---------------
-  // if (article.owner.userId.toString() === currentUser._id.toString()) {
-  //   throw new ApiError(403, "You cannot assign reviewers to your own article");
-  // }
+  if (article.owner.userId.toString() === currentUser._id.toString()) {
+    throw new ApiError(403, "You cannot assign reviewers to your own article");
+  }
 
   // ------- Fetch Valid Reviewers ---------------
   const reviewers = await User.find({
     _id: { $in: reviewerIds },
     role: "reviewer",
   });
+  console.log(reviewers);
 
   if (reviewers.length !== reviewerIds.length) {
     throw new ApiError(400, "One or more reviewer IDs are invalid");
@@ -576,7 +626,6 @@ const editReviewController = asyncHandler(async (req, res) => {
 // Get all the review of a article
 const getArticleReviewersController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
-  const currentUser = req.user;
 
   // ------- Fetch Article ---------------
   const article = await Article.findById(articleId).populate({
@@ -620,6 +669,38 @@ const getArticleReviewersController = asyncHandler(async (req, res) => {
     );
 });
 
+// ==================== ACCEPTED Article ==========================================
+
+// Accepted article by admin or editor controller
+const acceptArticleController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+  const currentUser = req.user;
+
+  // Fetch the article
+  const article = await Article.findById(articleId);
+
+  if (!article) throw new ApiError(404, "Article not found");
+
+  if (article.status === "accepted")
+    throw new ApiError(400, "This is already accepted by the editor");
+
+  // Update article status
+  article.status = "accepted";
+
+  // Log history
+  article.history.push({
+    action: "accepted",
+    comment: `Article accepted by ${currentUser.name}`,
+    editorId: currentUser._id,
+  });
+
+  await article.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, article, "Article accepted successfully"));
+});
+
 export {
   submitArticleController,
   getAllArticlesController,
@@ -630,4 +711,7 @@ export {
   getArticleReviewersController,
   submitReviewController,
   editReviewController,
+  acceptArticleController,
+  getPublishedArticlesController,
+  getPublishedArticleDetailController,
 };

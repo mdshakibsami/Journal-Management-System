@@ -36,10 +36,12 @@ app.get("/", (req, res) => {
 import authRouter from "./modules/auth/auth.routes.js";
 import profileRouter from "./modules/profile/profile.routes.js";
 import articleRouter from "./modules/article/article.routes.js";
+import adminRouter from "./modules/admin/admin.routes.js";
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/articles", articleRouter);
+app.use("/api/v1/admin",adminRouter);
 
 //======================= Custom 404 and error Middlewares ==========
 

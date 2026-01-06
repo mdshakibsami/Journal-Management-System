@@ -206,6 +206,15 @@ const requestRoleController = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findById(req.user._id);
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  if (user.role === "admin")
+    throw new ApiError(400, "Admin can't request a role request");
+  if (user.role === requestedRole) {
+    throw new ApiError(400, `You already have the '${requestedRole}' role`);
+  }
 
   // Check if there is already a pending request for the same role
   const existingRequest = user.roleRequests.find(

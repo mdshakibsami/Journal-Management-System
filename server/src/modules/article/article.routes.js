@@ -3,26 +3,48 @@ import express from "express";
 import {
   submitArticleController,
   getAllArticlesController,
-  getPublicSingleArticleController,
   updateArticleController,
   assignReviewersController,
   removeReviewerController,
   getArticleReviewersController,
   submitReviewController,
   editReviewController,
+  acceptArticleController,
+  getPublishedArticlesController,
+  getPublishedArticleDetailController,
+  getPublicSingleArticleController,
 } from "./article.controllers.js";
-import { verifyJWT } from "../../middlewares/authMiddleware.js";
+import {
+  adminMiddleware,
+  editorOrAdminMiddleware,
+  verifyJWT,
+} from "../../middlewares/authMiddleware.js";
 import uploadArticle from "../../middlewares/multer.article.js";
 
 const router = express.Router();
 
 // ==================== PUBLIC ROUTES (No Authentication) ====================
 
+router.get("/published", getPublishedArticlesController);
+
+router.get("/published/:id", getPublishedArticleDetailController);
+
+// ==============================================================================
 // Get all articles (public listing with pagination)
-router.get("/all", getAllArticlesController);
+router.get(
+  "/all",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getAllArticlesController
+);
 
 // Get single article details (public view)
-router.get("/all/:id", getPublicSingleArticleController);
+router.get(
+  "/all/:id",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getPublicSingleArticleController
+);
 
 // ==================== PROTECTED ROUTES (Authentication Required) ====================
 
@@ -51,7 +73,12 @@ router.put(
 // ==================== REVIEWERS/REVIEW ==========================================
 
 // Editor or Admin can assign reviewers to the article
-router.post("/:id/assign-reviewers", verifyJWT, assignReviewersController);
+router.post(
+  "/:id/assign-reviewers",
+  verifyJWT,
+  adminMiddleware,
+  assignReviewersController
+);
 
 // Delete a reviewer
 router.delete(
@@ -69,39 +96,14 @@ router.put("/:id/reviews", verifyJWT, editReviewController);
 // Get all the reviews of a article
 router.get("/:id/reviewers", verifyJWT, getArticleReviewersController);
 
-// -------------------------------------------------------------------------------
+// Mark accepted by editor or admin
+router.put(
+  "/:id/accept",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  acceptArticleController
+);
 
-// // 🔵 ADMIN assigns an editor to manage this article
-// router.put("/:articleId/assign-editor", assignEditorController);
-// // Sets article.assignedEditor = editorId
-// // Updates status → editor_assigned
-
-// // 🔵 EDITOR sends article to reviewers
-// router.post("/:articleId/send-for-review", sendForReviewController);
-// // Creates Review documents
-// // Pushes review IDs to article.reviews[]
-// // Sets status → under_review
-
-// // 🔵 AUTHOR submits revised manuscript
-// router.put("/:articleId/revision", uploadRevisionController);
-// // Uploads updated file
-// // Increments article.version
-// // Sets status → revised
-
-// // 🔵 EDITOR accepts article after review or revision
-// router.put("/:articleId/accept", acceptArticleController);
-// // Status → accepted
-
-// // 🔵 EDITOR rejects article
-// router.put("/:articleId/reject", rejectArticleController);
-// // Status → rejected
-
-// // 🔵 ADMIN publishes article inside an issue
-// router.put("/:articleId/publish", publishArticleController);
-// // Sets article.issue = issueId
-// // Status → published
-
-// // 🔵 List all articles (filter by status?)
-// router.get("/", listArticlesController);
+// Admin only
 
 export default router;

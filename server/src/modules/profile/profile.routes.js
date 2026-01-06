@@ -54,10 +54,10 @@ router.get("/articles", verifyJWT, getMyArticlesController);
 // Get single article with full details of logged in user
 router.get("/articles/:id", verifyJWT, getSingleArticleController);
 
+// ======================= Role/Admin ==========================
+
 // Logged-in user requests a role
 router.post("/request-role", verifyJWT, requestRoleController);
-
-// ======================= Admin ==========================
 
 // Admin fetches all role requests of a user
 router.get(
@@ -75,7 +75,7 @@ router.patch(
   handleRoleRequestController
 );
 
-// -------- Reviewer-specific --------
+// ===================== Reviewer-specific =====================
 router.get(
   "/reviews/my",
   verifyJWT, // ensures req.user

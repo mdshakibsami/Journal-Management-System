@@ -15,8 +15,6 @@ const IssueSchema = new mongoose.Schema(
         ref: "Article",
       },
     ],
-
-    coverImage: String,
     description: String,
   },
   { timestamps: true }
