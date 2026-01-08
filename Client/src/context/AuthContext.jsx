@@ -1,29 +1,82 @@
-import { createContext, useContext, useState } from "react";
-import { loginApi } from "../api/auth.api";
+import { createContext, useContext, useEffect, useState } from "react";
+import axiosApi from "../api/axios.config";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // REGISTER
-  const register = async (formData) => {
+  // Login function
+  const login = async (formData) => {
     setLoading(true);
+    setError(null);
     try {
-      const res = await loginApi(formData);
-      console.log(res.data.user);
-      // Registration successful - verification email sent
+      // Backend sets HttpOnly cookies (access + refresh)
+      await axiosApi.post("/auth/login", formData);
+
+      // Fetch minimal user info after login
+      const res = await axiosApi.get("/auth/me");
+      setUser(res.data.user);
       return true;
-    } catch (error) {
-      throw error;
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed");
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
+  // Logout function
+  const logout = async () => {
+    try {
+      await axiosApi.post("/auth/logout"); // clears cookies on backend
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setUser(null);
+    }
+  };
+
+  // Check auth on mount
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await axiosApi.get("/auth/me"); // cookies sent automatically
+        setUser(res.data.user);
+      } catch {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUser();
+
+    // Listen for force-logout events from axios interceptor
+    const handleForceLogout = () => {
+      setUser(null);
+      setError("Session expired. Please login again.");
+    };
+
+    window.addEventListener("force-logout", handleForceLogout);
+
+    return () => {
+      window.removeEventListener("force-logout", handleForceLogout);
+    };
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, register }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        error,
+        isAuthenticated: !!user,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

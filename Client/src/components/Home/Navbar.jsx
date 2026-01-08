@@ -1,6 +1,8 @@
 import { Link } from "react-router";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Navbar() {
+  const { logout } = useAuth();
   const links = (
     <>
       <li>
@@ -97,6 +99,9 @@ export default function Navbar() {
           </Link>
           <Link to="/auth/register" className="btn btn-primary">
             Register
+          </Link>
+          <Link onClick={() => logout()} className="btn btn-primary">
+            Logout
           </Link>
         </div>
       </div>

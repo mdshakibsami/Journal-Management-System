@@ -78,6 +78,25 @@ const loginUserController = asyncHandler(async (req, res) => {
     );
 });
 
+const getMeController = async (req, res) => {
+  try {
+    if (!req.user) return res.status(401).json({ message: "Unauthorized" });
+
+    // Return minimal info
+    res.json({
+      user: {
+        _id: req.user._id,
+        username: req.user.username,
+        email: req.user.email,
+        role: req.user.role,
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 const logoutController = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(
     req.user._id,
@@ -203,4 +222,5 @@ export {
   resetPasswordController,
   forgotPasswordController,
   resetPasswordWithTokenController,
+  getMeController,
 };

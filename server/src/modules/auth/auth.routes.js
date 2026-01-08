@@ -8,6 +8,7 @@ import {
   forgotPasswordController,
   resetPasswordWithTokenController,
   verifyAccountController,
+  getMeController,
 } from "./auth.controllers.js";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
 
@@ -18,6 +19,8 @@ router.post("/register", registerUserController);
 router.get("/verify/:token", verifyAccountController);
 
 router.post("/login", loginUserController);
+
+router.get("/me", verifyJWT, getMeController);
 
 router.post("/logout", verifyJWT, logoutController);
 
