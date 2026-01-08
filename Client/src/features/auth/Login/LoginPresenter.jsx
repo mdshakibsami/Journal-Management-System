@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 
 export default function LoginPresenter({ onSubmit, loading, error }) {
   const [email, setEmail] = useState("");
@@ -40,6 +41,12 @@ export default function LoginPresenter({ onSubmit, loading, error }) {
         <button className="btn btn-primary w-full" disabled={loading}>
           {loading ? "Logging in..." : "Login"}
         </button>
+        <Link
+          className="text-blue-500 my-2 flex justify-end"
+          to={"/auth/forget-password"}
+        >
+          Forget password ?
+        </Link>
       </form>
     </div>
   );

@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useAuth } from "../../context/AuthContext";
 
 export default function Navbar() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const links = (
     <>
       <li>
@@ -94,15 +94,22 @@ export default function Navbar() {
 
         {/* Navbar End */}
         <div className="navbar-end gap-2">
-          <Link to="/auth/login" className="btn btn-ghost">
-            Login
-          </Link>
-          <Link to="/auth/register" className="btn btn-primary">
-            Register
-          </Link>
-          <Link onClick={() => logout()} className="btn btn-primary">
-            Logout
-          </Link>
+          {user ? (
+            <>
+              <Link onClick={() => logout()} className="btn btn-primary">
+                Logout
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/auth/login" className="btn btn-ghost">
+                Login
+              </Link>
+              <Link to="/auth/register" className="btn btn-primary">
+                Register
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </div>

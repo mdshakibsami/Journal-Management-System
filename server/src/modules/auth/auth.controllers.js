@@ -55,13 +55,15 @@ const loginUserController = asyncHandler(async (req, res) => {
   if (!password) throw new ApiError(400, "Password is required");
 
   const loggedInUserData = await loginUserService(email, username, password);
-
   const { user, tokens } = loggedInUserData;
   const { accessToken, refreshToken } = tokens;
 
   // Get cookie expiry times from .env (in milliseconds)
-  const accessTokenMaxAge = parseInt(process.env.ACCESS_TOKEN_COOKIE_MAX_AGE) || 15 * 60 * 1000; // 15 min default
-  const refreshTokenMaxAge = parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) || 7 * 24 * 60 * 60 * 1000; // 7 days default
+  const accessTokenMaxAge =
+    parseInt(process.env.ACCESS_TOKEN_COOKIE_MAX_AGE) || 15 * 60 * 1000; // 15 min default
+  const refreshTokenMaxAge =
+    parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) ||
+    7 * 24 * 60 * 60 * 1000; // 7 days default
 
   const options = {
     httpOnly: true,
@@ -77,13 +79,7 @@ const loginUserController = asyncHandler(async (req, res) => {
       ...options,
       maxAge: refreshTokenMaxAge,
     })
-    .json(
-      new ApiResponse(
-        200,
-        { user },
-        "User logged in successfully"
-      )
-    );
+    .json(new ApiResponse(200, { user }, "User logged in successfully"));
 });
 
 const getMeController = asyncHandler(async (req, res) => {
@@ -143,8 +139,11 @@ const refreshAccessTokenController = asyncHandler(async (req, res) => {
       await refreshAccessTokenService(incomingRefreshToken);
 
     // Get cookie expiry times from .env (in milliseconds)
-    const accessTokenMaxAge = parseInt(process.env.ACCESS_TOKEN_COOKIE_MAX_AGE) || 15 * 60 * 1000; // 15 min default
-    const refreshTokenMaxAge = parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) || 7 * 24 * 60 * 60 * 1000; // 7 days default
+    const accessTokenMaxAge =
+      parseInt(process.env.ACCESS_TOKEN_COOKIE_MAX_AGE) || 15 * 60 * 1000; // 15 min default
+    const refreshTokenMaxAge =
+      parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) ||
+      7 * 24 * 60 * 60 * 1000; // 7 days default
 
     const options = {
       httpOnly: true,
@@ -160,13 +159,7 @@ const refreshAccessTokenController = asyncHandler(async (req, res) => {
         ...options,
         maxAge: refreshTokenMaxAge,
       })
-      .json(
-        new ApiResponse(
-          200,
-          {},
-          "Access token refreshed"
-        )
-      );
+      .json(new ApiResponse(200, {}, "Access token refreshed"));
   } catch (error) {
     throw new ApiError(401, error?.message || "Invalid refresh token");
   }
@@ -228,6 +221,15 @@ const resetPasswordWithTokenController = asyncHandler(async (req, res) => {
 
   if (!token || !newPassword) {
     throw new ApiError(400, "Invalid token or password");
+  }
+
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+  if (!passwordRegex.test(newPassword)) {
+    throw new ApiError(
+      400,
+      "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 lowercase letter, and 1 number"
+    );
   }
 
   await resetPasswordWithTokenService(token, newPassword);

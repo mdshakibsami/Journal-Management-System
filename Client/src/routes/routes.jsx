@@ -3,6 +3,8 @@ import RootLayout from "../layouts/RootLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import Register from "../pages/RegisterPage";
 import LoginPage from "../pages/LoginPage";
+import ForgetPassword from "../features/auth/ForgetPassword/ForgetPassword";
+import ForgetPasswordPin from "../features/auth/ForgetPassword/ForgetPasswordPin";
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +26,14 @@ export const router = createBrowserRouter([
           {
             path: "login",
             Component: LoginPage,
+          },
+          {
+            path: "forget-password",
+            Component: ForgetPassword,
+          },
+          {
+            path: "forget-password-pin",
+            Component: ForgetPasswordPin,
           },
         ],
       },

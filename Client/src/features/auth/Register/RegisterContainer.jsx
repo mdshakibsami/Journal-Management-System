@@ -1,12 +1,18 @@
 import { registerApi } from "../../../api/auth.api";
 import { useState } from "react";
 import RegisterPresenter from "./RegisterPresenter";
+import { useAuth } from "../../../context/AuthContext";
+import { Navigate } from "react-router";
 
 export default function RegisterContainer() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [showVerify, setShowVerify] = useState(false);
-  // const navigate = useNavigate();
+  const { user } = useAuth();
+
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSubmit = async (formData) => {
     try {
