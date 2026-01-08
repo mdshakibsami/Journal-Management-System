@@ -11,8 +11,6 @@ const generateAccessAndRefreshTokens = async (userId) => {
     const accessToken = await user.generateAccessToken();
     const refreshToken = await user.generateRefreshToken();
 
-    // console.log("generated", accessToken, refreshToken);
-
     user.refreshToken = refreshToken;
     await user.save({ validateBeforeSave: false });
 
@@ -39,6 +37,7 @@ const registerUserService = async (name, username, email, password) => {
     password,
     email,
   });
+
 
   const createdUser = await User.findById(user._id).select(
     "-password -refreshToken"
@@ -98,7 +97,7 @@ const loginUserService = async (email, username, password) => {
 
   if (!user) throw new ApiError(401, "Invalid credentials");
 
-  if (!user.isVerified) throw new ApiError(401, "Please verify your account.");
+  if (!user.isVerified) throw new ApiError(401, "Please verify your account,Check your email.");
 
   const isPasswordValid = await user.isPasswordCorrect(password);
   if (!isPasswordValid) throw new ApiError(401, "Invalid credentials");

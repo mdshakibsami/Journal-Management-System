@@ -104,6 +104,4 @@ router.put(
   acceptArticleController
 );
 
-// Admin only
-
 export default router;
