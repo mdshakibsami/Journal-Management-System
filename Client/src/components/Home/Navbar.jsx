@@ -1,117 +1,181 @@
-import { Link } from "react-router";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { FiMenu, FiX } from "react-icons/fi";
+import { FaBook } from "react-icons/fa";
+import { useState } from "react";
 
-export default function Navbar() {
-  const { logout, user } = useAuth();
-  const links = (
-    <>
-      <li>
-        <Link to="/">Home</Link>
-      </li>
+export default function HomeHeader() {
+  const { user, logout } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-      <li>
-        <Link to="/articles">Articles</Link>
-      </li>
-
-      <li>
-        <Link to="/issues">Issues</Link>
-      </li>
-
-      {/* Dropdown */}
-      <li>
-        <details>
-          <summary>Guidelines</summary>
-          <ul className="p-2">
-            <li>
-              <Link to="/guidelines/authors">Author Guidelines</Link>
-            </li>
-            <li>
-              <Link to="/guidelines/reviewers">Reviewer Guidelines</Link>
-            </li>
-            <li>
-              <Link to="/ethics">Ethics & Policies</Link>
-            </li>
-          </ul>
-        </details>
-      </li>
-
-      <li>
-        <Link to="/editorial-board">Editorial Board</Link>
-      </li>
-
-      <li>
-        <Link to="/about">About</Link>
-      </li>
-
-      <li>
-        <Link to="/contact">Contact</Link>
-      </li>
-    </>
-  );
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
 
   return (
-    <div className="sticky top-0 z-50">
-      <div className="navbar bg-base-100 shadow-sm">
-        {/* Navbar Start */}
-        <div className="navbar-start">
-          <div className="dropdown">
-            <label tabIndex={0} className="btn btn-ghost lg:hidden">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h8m-8 6h16"
-                />
-              </svg>
-            </label>
-            {/* Mobile Menu */}
-            <ul
-              tabIndex={0}
-              className="menu menu-sm dropdown-content bg-base-100 rounded-box mt-3 w-60 p-2 shadow"
+    <header className="bg-white shadow-sm sticky top-0 z-50 border-b-2 border-green-600">
+      <div className="max-w-11/12 mx-auto px-4 py-4">
+        <div className="flex justify-between items-center">
+          {/* Logo & Platform Name */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 hover:opacity-80 transition"
+          >
+            <div className="flex items-center justify-center">
+              <img className="h-40 w-40" src="JMS_Logo.png"></img>
+            </div>
+            {/* // <span className="text-xl font-bold text-gray-900">JournalSys</span> */}
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex gap-8 items-center">
+            <a
+              href="#"
+              className="text-gray-700 hover:text-green-600 transition font-medium"
             >
-              {links}
-            </ul>
-            +
+              Home
+            </a>
+            <a
+              href="#journals"
+              className="text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              Journals
+            </a>
+            <a
+              href="#articles"
+              className="text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              Articles
+            </a>
+            <a
+              href="#"
+              className="text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              About
+            </a>
+            <a
+              href="#"
+              className="text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              Contact
+            </a>
+          </nav>
+
+          {/* Right Side: Auth & CTA */}
+          <div className="hidden md:flex gap-4 items-center">
+            {user ? (
+              <>
+                <span className="text-gray-700 font-medium">
+                  {user.username}
+                </span>
+                <button
+                  onClick={logout}
+                  className="bg-red-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-700 transition"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/auth/login"
+                  className="text-gray-700 hover:text-green-600 font-medium transition"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/auth/register"
+                  className="text-gray-700 hover:text-green-600 font-medium transition"
+                >
+                  Register
+                </Link>
+              </>
+            )}
+            <button className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 transition">
+              Submit Manuscript
+            </button>
           </div>
 
-          {/* Logo */}
-          <Link to="/" className="text-xl font-bold">
-            JournalSys
-          </Link>
+          {/* Mobile Menu Button */}
+          <button
+            onClick={toggleMobileMenu}
+            className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition"
+          >
+            {mobileMenuOpen ? (
+              <FiX className="w-6 h-6" />
+            ) : (
+              <FiMenu className="w-6 h-6" />
+            )}
+          </button>
         </div>
 
-        {/* Navbar Center (Desktop) */}
-        <div className="navbar-center hidden lg:flex">
-          <ul className="menu menu-horizontal px-1 gap-1">{links}</ul>
-        </div>
-
-        {/* Navbar End */}
-        <div className="navbar-end gap-2">
-          {user ? (
-            <>
-              <Link onClick={() => logout()} className="btn btn-primary">
-                Logout
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link to="/auth/login" className="btn btn-ghost">
-                Login
-              </Link>
-              <Link to="/auth/register" className="btn btn-primary">
-                Register
-              </Link>
-            </>
-          )}
-        </div>
+        {/* Mobile Navigation */}
+        {mobileMenuOpen && (
+          <nav className="md:hidden mt-4 pb-4 border-t pt-4 space-y-3">
+            <a
+              href="#"
+              className="block text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              Home
+            </a>
+            <a
+              href="#journals"
+              className="block text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              Journals
+            </a>
+            <a
+              href="#articles"
+              className="block text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              Articles
+            </a>
+            <a
+              href="#"
+              className="block text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              About
+            </a>
+            <a
+              href="#"
+              className="block text-gray-700 hover:text-green-600 transition font-medium"
+            >
+              Contact
+            </a>
+            <div className="pt-3 space-y-2 border-t">
+              {user ? (
+                <>
+                  <p className="text-gray-700 font-medium">{user.username}</p>
+                  <button
+                    onClick={logout}
+                    className="w-full bg-red-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-700 transition"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/auth/login"
+                    className="block text-center text-gray-700 hover:text-green-600 font-medium transition py-2"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/auth/register"
+                    className="block text-center text-gray-700 hover:text-green-600 font-medium transition py-2"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
+              <button className="w-full bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 transition">
+                Submit Manuscript
+              </button>
+            </div>
+          </nav>
+        )}
       </div>
-    </div>
+    </header>
   );
 }

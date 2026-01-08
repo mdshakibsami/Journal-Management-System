@@ -5,6 +5,7 @@ import Register from "../pages/RegisterPage";
 import LoginPage from "../pages/LoginPage";
 import ForgetPassword from "../features/auth/ForgetPassword/ForgetPassword";
 import ForgetPasswordPin from "../features/auth/ForgetPassword/ForgetPasswordPin";
+import HomePage from "../pages/HomePage";
 
 export const router = createBrowserRouter([
   {
@@ -13,7 +14,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        // Component: Home,
+        Component: HomePage,
       },
       {
         path: "auth",
