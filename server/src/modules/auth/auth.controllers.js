@@ -59,43 +59,55 @@ const loginUserController = asyncHandler(async (req, res) => {
   const { user, tokens } = loggedInUserData;
   const { accessToken, refreshToken } = tokens;
 
+  // Get cookie expiry times from .env (in milliseconds)
+  const accessTokenMaxAge = parseInt(process.env.ACCESS_TOKEN_COOKIE_MAX_AGE) || 15 * 60 * 1000; // 15 min default
+  const refreshTokenMaxAge = parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) || 7 * 24 * 60 * 60 * 1000; // 7 days default
+
   const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "strict",
+    maxAge: accessTokenMaxAge,
   };
 
   return res
     .status(200)
     .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("refreshToken", refreshToken, {
+      ...options,
+      maxAge: refreshTokenMaxAge,
+    })
     .json(
       new ApiResponse(
         200,
-        { user, accessToken, refreshToken },
-        "User logged In Successfully"
+        { user },
+        "User logged in successfully"
       )
     );
 });
 
-const getMeController = async (req, res) => {
-  try {
-    if (!req.user) return res.status(401).json({ message: "Unauthorized" });
-
-    // Return minimal info
-    res.json({
-      user: {
-        _id: req.user._id,
-        username: req.user.username,
-        email: req.user.email,
-        role: req.user.role,
-      },
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
+const getMeController = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    throw new ApiError(401, "Unauthorized");
   }
-};
+
+  // Return minimal user info (no sensitive data)
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        user: {
+          _id: req.user._id,
+          username: req.user.username,
+          email: req.user.email,
+          name: req.user.name,
+          role: req.user.role,
+        },
+      },
+      "User data fetched successfully"
+    )
+  );
+});
 
 const logoutController = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(
@@ -123,27 +135,35 @@ const refreshAccessTokenController = asyncHandler(async (req, res) => {
     req.body?.refreshToken ||
     req.query?.refreshToken;
   if (!incomingRefreshToken) {
-    throw new ApiError(401, "Unauthorized Request");
+    throw new ApiError(401, "Unauthorized request");
   }
 
   try {
     const { accessToken, refreshToken: newRefreshToken } =
       await refreshAccessTokenService(incomingRefreshToken);
 
+    // Get cookie expiry times from .env (in milliseconds)
+    const accessTokenMaxAge = parseInt(process.env.ACCESS_TOKEN_COOKIE_MAX_AGE) || 15 * 60 * 1000; // 15 min default
+    const refreshTokenMaxAge = parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) || 7 * 24 * 60 * 60 * 1000; // 7 days default
+
     const options = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "strict",
+      maxAge: accessTokenMaxAge,
     };
 
     return res
       .status(200)
       .cookie("accessToken", accessToken, options)
-      .cookie("refreshToken", newRefreshToken, options)
+      .cookie("refreshToken", newRefreshToken, {
+        ...options,
+        maxAge: refreshTokenMaxAge,
+      })
       .json(
         new ApiResponse(
           200,
-          { accessToken, refreshToken: newRefreshToken },
+          {},
           "Access token refreshed"
         )
       );
@@ -173,10 +193,9 @@ const forgotPasswordController = asyncHandler(async (req, res) => {
     const { email } = req.body;
     if (!email) throw new ApiError(400, "Email is required");
 
+    // Always return same message to prevent user enumeration
     const result = await forgotPasswordService(email);
-    console.log(result);
 
-    // Only send email if a user exists and a token was generated
     if (result && result.token) {
       const options = {
         email,
@@ -188,13 +207,18 @@ const forgotPasswordController = asyncHandler(async (req, res) => {
       await sendingEmail(options);
     }
 
+    // Return same message regardless of whether user exists
     return res
       .status(200)
-      .json(new ApiResponse(200, {}, "Reset mail is send to your email."));
+      .json(
+        new ApiResponse(
+          200,
+          {},
+          "If an account exists with that email, a password reset link will be sent"
+        )
+      );
   } catch (error) {
-    return res
-      .status(500)
-      .json(new ApiResponse(500, {}, "Something went wrong"));
+    throw new ApiError(500, "Password reset request failed");
   }
 });
 
