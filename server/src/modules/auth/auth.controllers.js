@@ -49,12 +49,14 @@ const verifyAccountController = asyncHandler(async (req, res) => {
 
 const loginUserController = asyncHandler(async (req, res) => {
   const { email, username, password } = req.body;
+
   if (!email && !username)
     throw new ApiError(400, "Email or username is required");
 
   if (!password) throw new ApiError(400, "Password is required");
 
   const loggedInUserData = await loginUserService(email, username, password);
+
   const { user, tokens } = loggedInUserData;
   const { accessToken, refreshToken } = tokens;
 

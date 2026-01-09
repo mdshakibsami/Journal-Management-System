@@ -4,10 +4,20 @@ import { Link } from "react-router";
 export default function LoginPresenter({ onSubmit, loading, error }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [username, setUsername] = useState(""); // need to implement
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ email, password });
+    const isEmail = (value) => {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    };
+
+    if (!isEmail(email)) {
+      setUsername(email);
+      setEmail("");
+    }
+    console.log("username", email, username);
+    onSubmit({ email, username, password });
   };
 
   return (
