@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import registerIllustration from "../../../assets/register.svg";
+import Loader from "../../../components/Shared/Loader";
 
 export default function RegisterPresenter({
   onSubmitRegister,
@@ -22,15 +24,20 @@ export default function RegisterPresenter({
     <div>
       {showVerify ? (
         <>
-          <div className="flex items-center justify-center h-screen bg-gray-100">
-            <div className="bg-white p-8 rounded-lg shadow-md text-center max-w-md">
-              <h2 className="text-lg font-semibold mb-6 text-gray-800">
-                ✅ A notification has been sent to your email. <br />
-                Please check your inbox and verify your account.
-              </h2>
+          <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-gray-50 flex items-center justify-center px-4 py-10">
+            <div className="bg-white p-10 rounded-2xl shadow-xl border border-gray-100 text-center max-w-md w-full space-y-6">
+              <div className="flex justify-center">
+                <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-2xl">
+                  ✓
+                </div>
+              </div>
+              <h2 className="text-2xl font-semibold text-gray-900">Verify your email</h2>
+              <p className="text-gray-600">
+                A verification link has been sent to your email. Please check your inbox and confirm your account to continue.
+              </p>
               <button
                 onClick={() => navigate("/")}
-                className="bg-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transition-colors"
+                className="w-full bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition"
               >
                 Go to Home
               </button>
@@ -39,54 +46,79 @@ export default function RegisterPresenter({
         </>
       ) : (
         <>
-          <div className="flex justify-center items-center min-h-screen">
-            <form
-              onSubmit={handleSubmit}
-              className="card w-96 bg-base-100 shadow-xl p-6"
-            >
-              <h2 className="text-2xl font-semibold text-center mb-4">
-                Register
-              </h2>
+          <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-gray-50 flex items-center justify-center px-4 py-10">
+            <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              {/* Left image */}
+              <div className="hidden md:flex justify-center">
+                <img src={registerIllustration} alt="Register" className="max-h-80 w-auto object-contain" />
+              </div>
 
-              {error && <p className="text-error text-sm mb-2">{error}</p>}
+              {/* Form */}
+              <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-2">Create your account</h2>
+                <p className="text-sm text-gray-600 mb-6">Start submitting and managing manuscripts</p>
 
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="input input-bordered w-full mb-3"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                placeholder="username"
-                className="input input-bordered w-full mb-3"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-              <input
-                type="email"
-                placeholder="Email"
-                className="input input-bordered w-full mb-3"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                className="input input-bordered w-full mb-4"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+                {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
 
-              <button className="btn btn-primary w-full" disabled={loading}>
-                {loading ? "Registering..." : "Register"}
-              </button>
-            </form>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">Full name</label>
+                    <input
+                      type="text"
+                      placeholder="Dr. Jane Doe"
+                      className="input input-bordered w-full"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">Username</label>
+                    <input
+                      type="text"
+                      placeholder="jane_doe"
+                      className="input input-bordered w-full"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">Email</label>
+                    <input
+                      type="email"
+                      placeholder="you@example.com"
+                      className="input input-bordered w-full"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">Password</label>
+                    <input
+                      type="password"
+                      placeholder="••••••••"
+                      className="input input-bordered w-full"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <p className="text-xs text-gray-500">Must include 8+ chars, upper, lower, and a number.</p>
+                  </div>
+
+                  <button className="btn w-full bg-green-600 hover:bg-green-700 text-white border-none" disabled={loading}>
+                    {loading ? <Loader /> : "Create account"}
+                  </button>
+                  <p className="text-sm text-gray-600 text-center">
+                    Already have an account? <a href="/auth/login" className="text-green-700 font-semibold hover:text-green-800">Sign in</a>
+                  </p>
+                </form>
+              </div>
+            </div>
           </div>
         </>
       )}

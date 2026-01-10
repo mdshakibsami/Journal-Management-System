@@ -6,6 +6,7 @@ import LoginPage from "../pages/LoginPage";
 import ForgetPassword from "../features/auth/ForgetPassword/ForgetPassword";
 import ForgetPasswordPin from "../features/auth/ForgetPassword/ForgetPasswordPin";
 import HomePage from "../pages/HomePage";
+import Profile from "../pages/Profile";
 
 export const router = createBrowserRouter([
   {
@@ -37,6 +38,10 @@ export const router = createBrowserRouter([
             Component: ForgetPasswordPin,
           },
         ],
+      },
+      {
+        path: "profile",
+        Component: Profile,
       },
 
       // ...existing code...

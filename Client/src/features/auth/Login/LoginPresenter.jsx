@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link } from "react-router-dom";
+import Loader from "../../../components/Shared/Loader";
+import loginIllustration from "../../../assets/login.svg";
 
 export default function LoginPresenter({ onSubmit, loading, error }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [username, setUsername] = useState(""); // need to implement
+  const [username, setUsername] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -21,43 +23,79 @@ export default function LoginPresenter({ onSubmit, loading, error }) {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen">
-      <form
-        onSubmit={handleSubmit}
-        className="card w-96 bg-base-100 shadow-xl p-6"
-      >
-        <h2 className="text-2xl font-semibold text-center mb-4">Login</h2>
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-gray-50 flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        {/* Left side illustration */}
+        <div className="hidden md:flex justify-center">
+          <img
+            src={loginIllustration}
+            alt="Login"
+            className="max-h-80 w-auto object-contain"
+          />
+        </div>
 
-        {error && <p className="text-error text-sm mb-2">{error}</p>}
+        {/* Form card */}
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Sign in</h2>
+          <p className="text-sm text-gray-600 mb-6">
+            Continue to your Journal Management account
+          </p>
 
-        <input
-          type="text"
-          placeholder="Email or username"
-          className="input input-bordered w-full mb-3"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+          {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
 
-        <input
-          type="password"
-          placeholder="Password"
-          className="input input-bordered w-full mb-4"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                Email or Username
+              </label>
+              <input
+                type="text"
+                placeholder="you@example.com or username"
+                className="input input-bordered w-full"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
 
-        <button className="btn btn-primary w-full" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-        <Link
-          className="text-blue-500 my-2 flex justify-end"
-          to={"/auth/forget-password"}
-        >
-          Forget password ?
-        </Link>
-      </form>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                Password
+              </label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                className="input input-bordered w-full"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="flex items-center justify-between text-sm">
+              <Link
+                to="/auth/forget-password"
+                className="text-red-500  hover:text-green-800"
+              >
+                Forgot password ?
+              </Link>
+              <Link
+                to="/auth/register"
+                className="text-gray-700 font-semibold text-green-700"
+              >
+                Create account
+              </Link>
+            </div>
+
+            <button
+              className="btn w-full bg-green-600 hover:bg-green-700 text-white border-none"
+              disabled={loading}
+            >
+              {loading ? <Loader /> : "Sign in"}
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

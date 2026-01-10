@@ -74,7 +74,7 @@ export default function HomeFooter() {
         <div className="border-t border-gray-700 pt-8">
           <div className="flex justify-between items-center">
             <p className="text-sm text-gray-500">
-              © 2024 Journal Management System. All rights reserved.
+              © 2026 Journal Management System. All rights reserved.
             </p>
             <div className="flex gap-4 text-sm">
               <a href="#" className="hover:text-green-600 transition">

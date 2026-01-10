@@ -5,7 +5,7 @@ import { FaBook } from "react-icons/fa";
 import { useEffect, useState } from "react";
 
 export default function HomeHeader() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { hash, pathname } = useLocation();
 
@@ -28,7 +28,7 @@ export default function HomeHeader() {
 
   return (
     <header className="bg-white/95 backdrop-blur supports-[backdrop-filter]:backdrop-blur shadow-sm py-2 sticky top-0 z-50 border-b-2 border-green-600">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           {/* Logo & Platform Name */}
           <Link
