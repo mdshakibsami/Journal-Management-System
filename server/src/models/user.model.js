@@ -75,12 +75,12 @@ const userSchema = new mongoose.Schema(
     verificationTokenExpires: { type: Date, select: false },
 
     // ---------- Social & Requests ----------
-    roleRequests: { type: [roleRequestSchema], default: [] },
+    roleRequest: { type: roleRequestSchema, default: null },
     socialLinks: { type: socialLinksSchema, default: {} },
 
     // ---------- Tokens ----------
     refreshToken: { type: String, select: false },
-    
+
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date },
 

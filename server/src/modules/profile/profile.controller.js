@@ -216,15 +216,18 @@ const requestRoleController = asyncHandler(async (req, res) => {
     throw new ApiError(400, `You already have the '${requestedRole}' role`);
   }
 
-  // Check if there is already a pending request for the same role
-  const existingRequest = user.roleRequests.find(
-    (r) => r.requestedRole === requestedRole && r.status === "pending"
-  );
-  if (existingRequest) {
-    throw new ApiError(400, "You already have a pending request for this role");
+  // Check if there is already a pending request
+  if (user.roleRequest && user.roleRequest.status === "pending") {
+    throw new ApiError(400, "You already have a pending role request. Please wait for admin review.");
   }
 
-  user.roleRequests.push({ requestedRole, reason });
+  // Replace existing role request with new one (latest request)
+  user.roleRequest = { 
+    requestedRole, 
+    reason,
+    status: "pending",
+    requestedAt: Date.now()
+  };
   await user.save();
 
   res.status(200).json({ message: "Role request submitted successfully" });
@@ -232,21 +235,20 @@ const requestRoleController = asyncHandler(async (req, res) => {
 
 const getUsersWithPendingRoleRequestsController = asyncHandler(
   async (req, res) => {
-    // Find users where roleRequests array has at least one request with status "pending"
-    const users = await User.find({ "roleRequests.status": "pending" })
-      .select("name username email role roleRequests")
+    // Find users where roleRequest exists and status is "pending"
+    const users = await User.find({ 
+      "roleRequest.status": "pending" 
+    })
+      .select("name username email role roleRequest")
       .lean();
 
-    // Optionally, filter roleRequests to only include pending ones
     const result = users.map((user) => ({
       _id: user._id,
       name: user.name,
       username: user.username,
       email: user.email,
       role: user.role,
-      pendingRoleRequests: user.roleRequests.filter(
-        (r) => r.status === "pending"
-      ),
+      roleRequest: user.roleRequest,
     }));
 
     res.status(200).json({
@@ -257,7 +259,7 @@ const getUsersWithPendingRoleRequestsController = asyncHandler(
 );
 
 const handleRoleRequestController = asyncHandler(async (req, res) => {
-  const { userId, requestIndex } = req.params;
+  const { userId } = req.params;
   const { action } = req.body;
 
   if (!["approved", "rejected"].includes(action)) {
@@ -267,25 +269,28 @@ const handleRoleRequestController = asyncHandler(async (req, res) => {
   const user = await User.findById(userId);
   if (!user) throw new ApiError(404, "User not found");
 
-  const roleRequest = user.roleRequests[requestIndex];
-  if (!roleRequest) throw new ApiError(404, "Role request not found");
+  if (!user.roleRequest) {
+    throw new ApiError(404, "No role request found for this user");
+  }
 
-  if (roleRequest.status !== "pending") {
+  if (user.roleRequest.status !== "pending") {
     throw new ApiError(400, "This role request has already been processed");
   }
 
   // If approved, update user role
   if (action === "approved") {
-    user.role = roleRequest.requestedRole;
+    user.role = user.roleRequest.requestedRole;
   }
 
-  // Remove the role request from the array
-  user.roleRequests.splice(requestIndex, 1);
+  // Update role request status and reviewed info
+  user.roleRequest.status = action;
+  user.roleRequest.reviewedAt = Date.now();
+  user.roleRequest.reviewedBy = req.user._id;
 
   await user.save();
 
   res.status(200).json({
-    message: `Role request ${action} successfully and removed from pending list`,
+    message: `Role request ${action} successfully`,
   });
 });
 

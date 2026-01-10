@@ -53,7 +53,11 @@ const updateUserProfileService = async (userId, updatedInfo) => {
     updatedInfo;
 
   const existingUser = await User.findOne(userId);
-  if (existingUser.username === username) {
+  const existingUserWithUsername = await User.findOne({ username });
+
+  // console.log(existingUserWithUsername._id.toString(), "\n", existingUser._id.toString());
+
+  if (existingUser._id.toString() !== existingUserWithUsername._id.toString()) {
     throw new ApiError(409, "User with this username already exists");
   }
 
@@ -106,7 +110,7 @@ const uploadAvatarService = async (userId, file) => {
     }
   }
 
-  console.log(relativePath)
+  console.log(relativePath);
 
   try {
     user.profileImage = relativePath;

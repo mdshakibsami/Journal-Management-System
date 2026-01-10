@@ -28,7 +28,8 @@ const router = express.Router();
 // ---------------------- Account Management --------------------------
 router.get("/me", verifyJWT, getUserProfileController);
 router.put("/update", verifyJWT, updateUserProfileController);
-router.delete("/me", verifyJWT, deleteUserController);
+
+router.delete("/me", verifyJWT, deleteUserController); // NOTE: move to admin
 
 // --------------------- Avatar / Profile Image ----------------------
 router.put(
@@ -65,15 +66,15 @@ router.get(
   verifyJWT,
   adminMiddleware,
   getUsersWithPendingRoleRequestsController
-);
+); // NOTE: move to admin
 
-// Admin approves/rejects and deletes a role request
+// Admin approves/rejects a role request
 router.patch(
-  "/role-request/:userId/:requestIndex",
+  "/role-request/:userId",
   verifyJWT,
   adminMiddleware,
   handleRoleRequestController
-);
+); // NOTE: move to admin
 
 // ===================== Reviewer-specific =====================
 router.get(

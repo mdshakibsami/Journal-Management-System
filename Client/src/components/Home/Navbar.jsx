@@ -4,7 +4,7 @@ import { FiMenu, FiX } from "react-icons/fi";
 import { FaBook } from "react-icons/fa";
 import { useEffect, useState } from "react";
 
-export default function HomeHeader() {
+export default function Navbar() {
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { hash, pathname } = useLocation();
