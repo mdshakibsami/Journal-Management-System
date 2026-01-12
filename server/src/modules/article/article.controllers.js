@@ -76,7 +76,7 @@ const getAllArticlesController = asyncHandler(async (req, res) => {
   const skip = (page - 1) * limit;
 
   const articles = await Article.find(filter)
-    .select("_id title abstract keywords status version coverImage createdAt")
+    .select("_id title abstract keywords status version createdAt")
     .populate("owner", "name username")
     .sort({ createdAt: -1 })
     .skip(skip)
@@ -106,7 +106,7 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
 
   const article = await Article.findById(id)
     .select(
-      "_id title abstract keywords authors manuscriptFile coverImage status version publishedDate history createdAt updatedAt"
+      "_id title abstract keywords authors manuscriptFile status version publishedDate history createdAt updatedAt"
     )
     .populate("owner", "name email username")
     .populate("authors.userId", "name email ORCID");
@@ -129,9 +129,7 @@ const submitArticleController = asyncHandler(async (req, res) => {
   const userId = req.user._id;
 
   const deleteArticleResources = () => {
-    if (req.files?.manuscript?.[0])
-      deleteFileIfExists(req.files.manuscript[0].path);
-    if (req.files?.cover?.[0]) deleteFileIfExists(req.files.cover[0].path);
+    if (req.file) deleteFileIfExists(req.file.path);
   };
 
   // --------- Validate required fields ---------
@@ -139,28 +137,18 @@ const submitArticleController = asyncHandler(async (req, res) => {
     deleteArticleResources();
     throw new ApiError(400, "All fields are required.");
   }
+  console.log("File", req.file);
 
-  if (!req.files || !req.files.manuscript || !req.files.manuscript[0]) {
-    deleteArticleResources();
-    throw new ApiError(400, "Manuscript PDF is required.");
-  }
-
-  if (!req.files.cover || !req.files.cover[0]) {
-    deleteArticleResources();
-    throw new ApiError(400, "Cover image is required.");
+  if (!req.file) {
+    throw new ApiError(400, "Manuscript PDF is required. 22");
   }
   try {
-    const manuscriptFile = req.files.manuscript[0];
-    const coverFile = req.files.cover[0];
+    const manuscriptFile = req.file;
 
     // --------- Store relative paths ---------
     const manuscriptPath = path
       .relative(process.cwd(), manuscriptFile.path)
       .replace(/\\/g, "/");
-
-    const coverPath = coverFile
-      ? path.relative(process.cwd(), coverFile.path).replace(/\\/g, "/")
-      : null;
 
     // --------- Parse authors JSON array ---------
     let parsedAuthors = [];
@@ -182,7 +170,6 @@ const submitArticleController = asyncHandler(async (req, res) => {
       abstract,
       keywords: parsedKeywords,
       manuscriptFile: manuscriptPath,
-      coverImage: coverPath,
       authors: parsedAuthors,
       owner: { userId },
       status: "submitted",
@@ -246,12 +233,7 @@ const updateArticleController = asyncHandler(async (req, res) => {
 
   // ---------- File cleanup helper ----------
   const rollbackNewFiles = () => {
-    if (req.files?.manuscript?.[0]) {
-      deleteFileIfExists(req.files.manuscript[0].path);
-    }
-    if (req.files?.cover?.[0]) {
-      deleteFileIfExists(req.files.cover[0].path);
-    }
+    if (req.file) deleteFileIfExists(req.file.path);
   };
 
   try {
@@ -275,23 +257,14 @@ const updateArticleController = asyncHandler(async (req, res) => {
     }
 
     // ---------- Replace manuscript if uploaded ----------
-    if (req.files?.manuscript?.[0]) {
+    if (req.file) {
       deleteFileIfExists(article.manuscriptFile);
 
       article.manuscriptFile = path
-        .relative(process.cwd(), req.files.manuscript[0].path)
+        .relative(process.cwd(), req.file.path)
         .replace(/\\/g, "/");
 
       article.version += 1;
-    }
-
-    // ---------- Replace cover if uploaded ----------
-    if (req.files?.cover?.[0]) {
-      deleteFileIfExists(article.coverImage);
-
-      article.coverImage = path
-        .relative(process.cwd(), req.files.cover[0].path)
-        .replace(/\\/g, "/");
     }
 
     // ---------- Update status if revision ----------

@@ -11,6 +11,7 @@ const getUserProfileServices = async (id) => {
       "-password -refreshToken -resetPasswordToken -resetPasswordExpires -verificationToken";
     const foundUser = await User.findById(id).select(projection).lean();
 
+    console.log(foundUser)
     if (!foundUser) throw new ApiError(404, "User not found");
 
     return foundUser;

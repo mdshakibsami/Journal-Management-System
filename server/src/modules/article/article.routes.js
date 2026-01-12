@@ -52,10 +52,7 @@ router.get(
 router.post(
   "/submit",
   verifyJWT,
-  uploadArticle.fields([
-    { name: "manuscript", maxCount: 1 },
-    { name: "cover", maxCount: 1 },
-  ]),
+  uploadArticle.single("manuscript"),
   submitArticleController
 );
 
@@ -63,10 +60,7 @@ router.post(
 router.put(
   "/:id",
   verifyJWT,
-  uploadArticle.fields([
-    { name: "manuscript", maxCount: 1 },
-    { name: "cover", maxCount: 1 },
-  ]),
+  uploadArticle.single("manuscript"),
   updateArticleController
 );
 

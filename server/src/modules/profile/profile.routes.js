@@ -28,9 +28,6 @@ const router = express.Router();
 // ---------------------- Account Management --------------------------
 router.get("/me", verifyJWT, getUserProfileController);
 router.put("/update", verifyJWT, updateUserProfileController);
-
-router.delete("/me", verifyJWT, deleteUserController); // NOTE: move to admin
-
 // --------------------- Avatar / Profile Image ----------------------
 router.put(
   "/avatar",
@@ -40,11 +37,13 @@ router.put(
 );
 // ---------------------- Email Changing --------------------------
 router.post("/change-email", verifyJWT, sendingChangeEmailController);
+
 router.post(
   "/change-email-verify/:token",
   verifyJWT,
   resetEmailWithTokenController
 );
+
 router.post("/new-email-verify/:token", verifyJWT, newEmailVerifyController);
 
 // ------------------------- Article ----------------------------------
@@ -60,6 +59,13 @@ router.get("/articles/:id", verifyJWT, getSingleArticleController);
 // Logged-in user requests a role
 router.post("/request-role", verifyJWT, requestRoleController);
 
+// ===================== Reviewer-specific =====================
+router.get(
+  "/reviews/my",
+  verifyJWT, // ensures req.user
+  getEditorReviewsController
+);
+
 // Admin fetches all role requests of a user
 router.get(
   "/pending-role-requests",
@@ -68,6 +74,7 @@ router.get(
   getUsersWithPendingRoleRequestsController
 ); // NOTE: move to admin
 
+router.delete("/me", verifyJWT, adminMiddleware, deleteUserController); // NOTE: move to admin
 // Admin approves/rejects a role request
 router.patch(
   "/role-request/:userId",
@@ -75,12 +82,5 @@ router.patch(
   adminMiddleware,
   handleRoleRequestController
 ); // NOTE: move to admin
-
-// ===================== Reviewer-specific =====================
-router.get(
-  "/reviews/my",
-  verifyJWT, // ensures req.user
-  getEditorReviewsController
-);
 
 export default router;

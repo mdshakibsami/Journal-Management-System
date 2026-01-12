@@ -51,6 +51,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const res = await axiosApi.get("/auth/me"); // cookies sent automatically
         const user = res.data?.data?.user;
+        console.log("From auth",user)
         setUser(user || null);
       } catch {
         setUser(null);

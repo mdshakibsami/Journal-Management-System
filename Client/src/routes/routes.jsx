@@ -9,6 +9,14 @@ import HomePage from "../pages/HomePage";
 import Profile from "../pages/Profile";
 import VerifySuccess from "../components/Verify/VerifySuccess";
 import VerifyNewEmail from "../features/profile/VerifyNewEmail";
+import DashboardLayout from "../layouts/DashboardLayout";
+import DashboardHome from "../pages/Dashboard/DashboardHome";
+import Analytics from "../pages/Dashboard/Analytics";
+import Articles from "../pages/Dashboard/Articles";
+import Reviews from "../pages/Dashboard/Reviews";
+import Users from "../pages/Dashboard/Users";
+import Issues from "../pages/Dashboard/Issues";
+import Publications from "../pages/Dashboard/Publications";
 
 export const router = createBrowserRouter([
   {
@@ -53,8 +61,40 @@ export const router = createBrowserRouter([
         path: "profile/verify-new-email",
         Component: VerifyNewEmail,
       },
-
-      // ...existing code...
+      {
+        path: "dashboard",
+        Component: DashboardLayout,
+        children: [
+          {
+            index: true,
+            Component: DashboardHome,
+          },
+          {
+            path: "analytics",
+            Component: Analytics,
+          },
+          {
+            path: "articles",
+            Component: Articles,
+          },
+          {
+            path: "reviews",
+            Component: Reviews,
+          },
+          {
+            path: "users",
+            Component: Users,
+          },
+          {
+            path: "issues",
+            Component: Issues,
+          },
+          {
+            path: "publications",
+            Component: Publications,
+          },
+        ],
+      },
       {
         path: "*",
         // Component: NotFound,

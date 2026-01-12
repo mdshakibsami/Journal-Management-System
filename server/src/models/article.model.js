@@ -9,7 +9,6 @@ const ArticleSchema = new mongoose.Schema(
 
     // Article file PDFs
     manuscriptFile: { type: String, required: true },
-    coverImage: { type: String, required: true }, // Excluded
     owner: {
       userId: {
         type: mongoose.Schema.Types.ObjectId,
