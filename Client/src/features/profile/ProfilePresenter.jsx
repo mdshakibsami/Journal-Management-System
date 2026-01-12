@@ -23,7 +23,7 @@ import { BsGlobe } from "react-icons/bs";
 import Loader from "../../components/Shared/Loader";
 import { useAuth } from "../../context/AuthContext";
 import profileCover from "../../assets/profileCover.jpg";
-import { roleRequest } from "../../api/profile.api";
+import { roleRequest, emailChangeRequest } from "../../api/profile.api";
 import { ENV } from "../../utils/env";
 
 export default function ProfilePresenter({
@@ -175,6 +175,13 @@ export default function ProfilePresenter({
         title: "Profile Updated",
         text: "Your profile has been updated successfully",
         confirmButtonColor: "#16a34a",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
       closeModal();
     } else {
@@ -183,6 +190,13 @@ export default function ProfilePresenter({
         title: "Update Failed",
         text: result.message || "Failed to update profile",
         confirmButtonColor: "#dc2626",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
     }
   };
@@ -190,20 +204,58 @@ export default function ProfilePresenter({
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
     try {
-      // NOTE: Wire to change-email endpoint when backend is ready
-      Swal.fire({
-        icon: "info",
-        title: "Feature Coming Soon",
-        text: "Email change functionality will be available soon",
-        confirmButtonColor: "#16a34a",
-      });
-      closeEmailModal();
+      if (!emailForm.newEmail || emailForm.newEmail === profile.email) {
+        Swal.fire({
+          icon: "warning",
+          title: "Invalid Email",
+          text: "Please provide a different email address",
+          confirmButtonColor: "#16a34a",
+          customClass: {
+            popup: "rounded-lg shadow-md",
+            title: "text-lg font-semibold",
+            htmlContainer: "text-sm",
+            confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+          },
+          padding: "1.5rem",
+        });
+        return;
+      }
+
+      const response = await emailChangeRequest(emailForm.newEmail);
+      
+      if (response.data) {
+        Swal.fire({
+          icon: "success",
+          title: "Verification Email Sent",
+          text: "A verification link has been sent to your new email address",
+          confirmButtonColor: "#16a34a",
+          customClass: {
+            popup: "rounded-lg shadow-md",
+            title: "text-lg font-semibold",
+            htmlContainer: "text-sm",
+            confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+          },
+          padding: "1.5rem",
+        }).then(() => {
+          closeEmailModal();
+          navigate("/profile/verify-new-email", { 
+            state: { email: emailForm.newEmail } 
+          });
+        });
+      }
     } catch (error) {
       Swal.fire({
         icon: "error",
         title: "Error",
-        text: error.message || "Failed to change email",
+        text: error.response?.data?.message || error.message || "Failed to change email",
         confirmButtonColor: "#dc2626",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
     }
   };
@@ -216,6 +268,13 @@ export default function ProfilePresenter({
         title: "Password Mismatch",
         text: "New password and confirm password do not match",
         confirmButtonColor: "#dc2626",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
       return;
     }
@@ -229,6 +288,13 @@ export default function ProfilePresenter({
         title: "Password Changed",
         text: "Your password has been changed successfully",
         confirmButtonColor: "#16a34a",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
       closePasswordModal();
     } else {
@@ -237,6 +303,13 @@ export default function ProfilePresenter({
         title: "Password Change Failed",
         text: result.message || "Failed to change password",
         confirmButtonColor: "#dc2626",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
     }
   };
@@ -254,6 +327,14 @@ export default function ProfilePresenter({
       cancelButtonColor: "#6b7280",
       confirmButtonText: "Yes, logout",
       cancelButtonText: "Cancel",
+      customClass: {
+        popup: "rounded-lg shadow-md",
+        title: "text-lg font-semibold",
+        htmlContainer: "text-sm",
+        confirmButton: "px-4 py-2 text-sm font-medium rounded-md",
+        cancelButton: "px-4 py-2 text-sm font-medium rounded-md",
+      },
+      padding: "1.5rem",
     });
 
     if (result.isConfirmed) {
@@ -265,6 +346,12 @@ export default function ProfilePresenter({
         confirmButtonColor: "#16a34a",
         timer: 1500,
         showConfirmButton: false,
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+        },
+        padding: "1.5rem",
       });
       setTimeout(() => {
         navigate("/");
@@ -287,6 +374,14 @@ export default function ProfilePresenter({
         showCancelButton: true,
         confirmButtonColor: "#16a34a",
         cancelButtonColor: "#dc2626",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-4 py-2 text-sm font-medium rounded-md",
+          cancelButton: "px-4 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
 
       if (reason === undefined) return; // User cancelled
@@ -297,6 +392,13 @@ export default function ProfilePresenter({
           title: "Reason Required",
           text: "Please provide a reason for your role request",
           confirmButtonColor: "#dc2626",
+          customClass: {
+            popup: "rounded-lg shadow-md",
+            title: "text-lg font-semibold",
+            htmlContainer: "text-sm",
+            confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+          },
+          padding: "1.5rem",
         });
         return;
       }
@@ -313,6 +415,13 @@ export default function ProfilePresenter({
           title: "Role Request Submitted",
           text: `Your request for ${requestedRole} role has been submitted successfully`,
           confirmButtonColor: "#16a34a",
+          customClass: {
+            popup: "rounded-lg shadow-md",
+            title: "text-lg font-semibold",
+            htmlContainer: "text-sm",
+            confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+          },
+          padding: "1.5rem",
         });
         closeRoleRequestModal();
       }
@@ -325,6 +434,13 @@ export default function ProfilePresenter({
           error.message ||
           "Failed to submit role request",
         confirmButtonColor: "#dc2626",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
     }
   };
@@ -347,6 +463,13 @@ export default function ProfilePresenter({
         title: "Picture Updated",
         text: "Your profile picture has been updated successfully",
         confirmButtonColor: "#16a34a",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
     } else {
       Swal.fire({
@@ -354,6 +477,13 @@ export default function ProfilePresenter({
         title: "Upload Failed",
         text: result.message || "Failed to upload picture",
         confirmButtonColor: "#dc2626",
+        customClass: {
+          popup: "rounded-lg shadow-md",
+          title: "text-lg font-semibold",
+          htmlContainer: "text-sm",
+          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
+        },
+        padding: "1.5rem",
       });
     }
   };
@@ -422,7 +552,7 @@ export default function ProfilePresenter({
                   <div className="w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-white shadow-xl overflow-hidden bg-gray-200">
                     {profile.profileImage ? (
                       <img
-                        src={avatarUrl }
+                        src={avatarUrl}
                         alt={profile.name}
                         className="w-full h-full object-cover"
                       />

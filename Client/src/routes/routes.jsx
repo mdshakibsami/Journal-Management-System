@@ -8,6 +8,7 @@ import ForgetPasswordPin from "../features/auth/ForgetPassword/ForgetPasswordPin
 import HomePage from "../pages/HomePage";
 import Profile from "../pages/Profile";
 import VerifySuccess from "../components/Verify/VerifySuccess";
+import VerifyNewEmail from "../features/profile/VerifyNewEmail";
 
 export const router = createBrowserRouter([
   {
@@ -47,11 +48,10 @@ export const router = createBrowserRouter([
       {
         path: "profile",
         Component: Profile,
-        children:[
-          {
-            
-          }
-        ]
+      },
+      {
+        path: "profile/verify-new-email",
+        Component: VerifyNewEmail,
       },
 
       // ...existing code...
