@@ -23,3 +23,7 @@ export const roleRequest = (data) => {
   console.log(data);
   return axiosApi.post("/profile/request-role", data);
 };
+
+export const emailChangeRequest = (email) => {
+  return axiosApi.post("/change-email", email);
+};

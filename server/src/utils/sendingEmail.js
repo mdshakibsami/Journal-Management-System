@@ -1,24 +1,117 @@
 import nodemailer from "nodemailer";
 
+export const verifyEmailTemplate = ({ appName, userEmail, verifyUrl }) => {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Email Verification</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f3f4f6; font-family:Arial, Helvetica, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table width="600" cellpadding="0" cellspacing="0"
+          style="background:#ffffff; border-radius:8px; box-shadow:0 6px 16px rgba(0,0,0,0.08); overflow:hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:#4f46e5; padding:24px; text-align:center;">
+              <h1 style="margin:0; color:#ffffff; font-size:24px;">
+                ${appName}
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px; color:#111827;">
+              <h2 style="margin-top:0;">Welcome 🎉</h2>
+
+              <p style="font-size:16px; line-height:1.6;">
+                Thanks for registering with <strong>${appName}</strong>.
+                Please confirm your email address to activate your account.
+              </p>
+
+              <!-- CTA Button -->
+              <div style="text-align:center; margin:32px 0;">
+                <a href="${verifyUrl}"
+                  style="
+                    background:#4f46e5;
+                    color:#ffffff;
+                    text-decoration:none;
+                    padding:14px 32px;
+                    font-size:16px;
+                    border-radius:6px;
+                    display:inline-block;
+                  ">
+                  Verify Email
+                </a>
+              </div>
+
+              <p style="font-size:14px; color:#6b7280;">
+                Or copy and paste this link into your browser:
+              </p>
+
+              <p style="font-size:14px; word-break:break-all;">
+                <a href="${verifyUrl}" style="color:#4f46e5;">
+                  ${verifyUrl}
+                </a>
+              </p>
+
+              <p style="font-size:14px; color:#6b7280; margin-top:24px;">
+                If you didn’t create this account, you can safely ignore this email.
+              </p>
+
+              <p style="margin-top:32px;">
+                Regards,<br />
+                <strong>${appName} Team</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f9fafb; text-align:center; padding:16px; font-size:12px; color:#9ca3af;">
+              This email was sent to ${userEmail}
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
+};
+
 const sendingEmail = async (options) => {
   if (!options.email) throw new Error("Recipient email is required");
 
   const transporter = nodemailer.createTransport({
-    host: process.env.MAILTRAP_HOST,
-    port: process.env.MAILTRAP_PORT,
-    secure: false,
+    service: process.env.Email_SERVICE,
+    host: process.env.Email_HOST,
+    port: process.env.Email_PORT,
+    secure: true,
     auth: {
-      user: process.env.MAILTRAP_USERNAME,
-      pass: process.env.MAILTRAP_PASSWORD,
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
     },
   });
+  const verifyUrl = `http://localhost:3000/api/v1/auth/${options.route}/${options.token}`;
 
   try {
     const info = await transporter.sendMail({
-      from: process.env.MAILTRAP_FROM,
+      from: process.env.Email_FROM,
       to: options.email,
       subject: options.subject,
-      text: `http://localhost:3000/api/v1/auth/${options.route}/${options.token}`,
+      html: verifyEmailTemplate({
+        appName: "JKKNIU Journal",
+        userEmail: options.email,
+        verifyUrl,
+      }),
     });
   } catch (err) {
     throw new Error(`Failed to send email: ${err.message}`);

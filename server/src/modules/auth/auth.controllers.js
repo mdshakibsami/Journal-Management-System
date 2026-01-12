@@ -42,9 +42,7 @@ const verifyAccountController = asyncHandler(async (req, res) => {
 
   await verifyAccountService(token);
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, {}, "Your account is verified"));
+  return res.redirect(`${process.env.FRONTEND_URL}/auth/verify-success`);
 });
 
 const loginUserController = asyncHandler(async (req, res) => {

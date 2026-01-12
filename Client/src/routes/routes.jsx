@@ -7,6 +7,7 @@ import ForgetPassword from "../features/auth/ForgetPassword/ForgetPassword";
 import ForgetPasswordPin from "../features/auth/ForgetPassword/ForgetPasswordPin";
 import HomePage from "../pages/HomePage";
 import Profile from "../pages/Profile";
+import VerifySuccess from "../components/Verify/VerifySuccess";
 
 export const router = createBrowserRouter([
   {
@@ -37,11 +38,20 @@ export const router = createBrowserRouter([
             path: "forget-password-pin",
             Component: ForgetPasswordPin,
           },
+          {
+            path: "verify-success",
+            Component: VerifySuccess,
+          },
         ],
       },
       {
         path: "profile",
         Component: Profile,
+        children:[
+          {
+            
+          }
+        ]
       },
 
       // ...existing code...

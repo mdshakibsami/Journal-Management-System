@@ -70,6 +70,7 @@ const deleteUserController = asyncHandler(async (req, res) => {
 
 const sendingChangeEmailController = asyncHandler(async (req, res) => {
   const { email } = req.body;
+  console.log(email)
   if (!email) throw new ApiError(400, "Email is required");
 
   const result = await sendingChangeEmailService(email);
