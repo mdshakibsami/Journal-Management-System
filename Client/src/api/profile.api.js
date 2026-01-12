@@ -16,8 +16,9 @@ export const changePassword = (data) => {
 };
 
 export const profilePicture = (data) => {
-  console.log(data);
-  return axiosApi.put("/profile/avatar", data);
+  return axiosApi.put("/profile/avatar", data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 };
 export const roleRequest = (data) => {
   console.log(data);

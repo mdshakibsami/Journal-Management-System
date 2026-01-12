@@ -115,7 +115,9 @@ const uploadAvatarService = async (userId, file) => {
   try {
     user.profileImage = relativePath;
     await user.save({ validateBeforeSave: false });
-    return;
+
+    // Return minimal payload so the client can update without another fetch
+    return { profileImage: user.profileImage };
   } catch (err) {
     throw new ApiError(500, "Server error during uploading avatar");
   }

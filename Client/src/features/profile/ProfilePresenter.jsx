@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
@@ -24,6 +24,7 @@ import Loader from "../../components/Shared/Loader";
 import { useAuth } from "../../context/AuthContext";
 import profileCover from "../../assets/profileCover.jpg";
 import { roleRequest } from "../../api/profile.api";
+import { ENV } from "../../utils/env";
 
 export default function ProfilePresenter({
   profile,
@@ -68,6 +69,17 @@ export default function ProfilePresenter({
     newPassword: false,
     confirmPassword: false,
   });
+
+  const avatarUrl = useMemo(() => {
+    const image = profile?.profileImage;
+    if (!image) return null;
+    if (/^https?:\/\//i.test(image)) return image;
+
+    const backendUrl = ENV?.BACKEND_URL || "";
+    const normalized = image.replace(/^\//, "");
+    const base = backendUrl.replace(/\/$/, "");
+    return base ? `${base}/${normalized}` : `/${normalized}`;
+  }, [profile?.profileImage]);
 
   const openModal = () => {
     setFormData({
@@ -410,7 +422,7 @@ export default function ProfilePresenter({
                   <div className="w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-white shadow-xl overflow-hidden bg-gray-200">
                     {profile.profileImage ? (
                       <img
-                        src={profile.profileImage}
+                        src={avatarUrl }
                         alt={profile.name}
                         className="w-full h-full object-cover"
                       />

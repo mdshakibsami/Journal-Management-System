@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
-import { getProfile, profileUpdate, changePassword, profilePicture } from "../../api/profile.api";
+import {
+  getProfile,
+  profileUpdate,
+  changePassword,
+  profilePicture,
+} from "../../api/profile.api";
 import ProfilePresenter from "./ProfilePresenter";
+import { ENV } from "../../utils/env";
 
 export default function ProfileContainer() {
   const [profile, setProfile] = useState(null);
@@ -23,7 +29,8 @@ export default function ProfileContainer() {
       await handleGetProfile(); // Refresh profile data
       return { success: true };
     } catch (err) {
-      const errorMessage = err.response?.data?.message || "Failed to update profile";
+      const errorMessage =
+        err.response?.data?.message || "Failed to update profile";
       setUpdateError(errorMessage);
       return { success: false, message: errorMessage };
     } finally {
@@ -53,7 +60,8 @@ export default function ProfileContainer() {
       await changePassword(data);
       return { success: true };
     } catch (err) {
-      const errorMessage = err.response?.data?.message || "Failed to change password";
+      const errorMessage =
+        err.response?.data?.message || "Failed to change password";
       setUpdateError(errorMessage);
       return { success: false, message: errorMessage };
     } finally {
@@ -66,11 +74,17 @@ export default function ProfileContainer() {
       setUpdateLoading(true);
       setUpdateError("");
       const result = await profilePicture(formData);
-      setProfile(result.data.data);
-      await handleGetProfile(); // Refresh profile data
+
+      // Optimistically update with returned path if provided
+      if (result?.data?.data) {
+        setProfile((prev) => ({ ...prev, ...result.data.data }));
+      }
+
+      await handleGetProfile(); // Refresh profile data to stay in sync
       return { success: true };
     } catch (err) {
-      const errorMessage = err.response?.data?.message || "Failed to upload picture";
+      const errorMessage =
+        err.response?.data?.message || "Failed to upload picture";
       setUpdateError(errorMessage);
       return { success: false, message: errorMessage };
     } finally {
@@ -79,9 +93,9 @@ export default function ProfileContainer() {
   };
 
   return (
-    <ProfilePresenter 
-      profile={profile} 
-      loading={loading} 
+    <ProfilePresenter
+      profile={profile}
+      loading={loading}
       error={error}
       onUpdate={handleProfileUpdate}
       onChangePassword={handleChangePassword}

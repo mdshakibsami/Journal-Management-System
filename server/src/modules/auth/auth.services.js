@@ -28,7 +28,12 @@ const generateAccessAndRefreshTokens = async (userId) => {
 const registerUserService = async (name, username, email, password) => {
   const existingUser = await User.findOne({ $or: [{ email }, { username }] });
   if (existingUser) {
-    throw new ApiError(409, "User with this email or username already exists");
+    if (!existingUser.isVerified) {
+      // Delete unverified user to allow re-registration
+      await User.findByIdAndDelete(existingUser._id);
+    } else {
+      throw new ApiError(409, "User with this email or username already exists");
+    }
   }
 
   const user = await User.create({
