@@ -200,7 +200,7 @@ const submitArticleController = asyncHandler(async (req, res) => {
   }
 });
 
-// Edit a article
+// Edit a article by owner
 const updateArticleController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
   const userId = req.user._id;
@@ -299,6 +299,39 @@ const updateArticleController = asyncHandler(async (req, res) => {
     rollbackNewFiles();
     throw error;
   }
+});
+
+// Delete a article by owner
+const deleteArticleController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+  const userId = req.user._id;
+  // Fetch Article
+  const article = await Article.findById(articleId);
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  // Ownership Check
+  const isOwner = article.owner.userId.toString() === userId.toString();
+
+  if (!isOwner) {
+    throw new ApiError(403, "You are not allowed to delete this article");
+  }
+
+  // Status Guard
+  if (article.status !== "submitted") {
+    throw new ApiError(
+      400,
+      "Only articles in 'submitted' status can be deleted"
+    );
+  }
+
+  // Delete Article
+  await article.deleteOne();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { articleId }, "Article deleted successfully"));
 });
 
 // ==================== REVIEWERS/REVIEW ==========================================
@@ -687,4 +720,5 @@ export {
   acceptArticleController,
   getPublishedArticlesController,
   getPublishedArticleDetailController,
+  deleteArticleController,
 };

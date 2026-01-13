@@ -13,6 +13,7 @@ import {
   getPublishedArticlesController,
   getPublishedArticleDetailController,
   getPublicSingleArticleController,
+  deleteArticleController,
 } from "./article.controllers.js";
 import {
   adminMiddleware,
@@ -28,23 +29,6 @@ const router = express.Router();
 router.get("/published", getPublishedArticlesController);
 
 router.get("/published/:id", getPublishedArticleDetailController);
-
-// ==============================================================================
-// Get all articles (public listing with pagination)
-router.get(
-  "/all",
-  verifyJWT,
-  editorOrAdminMiddleware,
-  getAllArticlesController
-);
-
-// Get single article details (public view)
-router.get(
-  "/all/:id",
-  verifyJWT,
-  editorOrAdminMiddleware,
-  getPublicSingleArticleController
-);
 
 // ==================== PROTECTED ROUTES (Authentication Required) ====================
 
@@ -63,6 +47,28 @@ router.put(
   uploadArticle.single("manuscript"),
   updateArticleController
 );
+
+// Get all articles
+router.get(
+  "/all",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getAllArticlesController
+);
+
+// Get single article details
+router.get(
+  "/all/:id",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getPublicSingleArticleController
+);
+
+// Delete single article
+router.delete("/:id", verifyJWT, deleteArticleController);
+
+
+
 
 // ==================== REVIEWERS/REVIEW ==========================================
 
@@ -89,6 +95,7 @@ router.put("/:id/reviews", verifyJWT, editReviewController);
 
 // Get all the reviews of a article
 router.get("/:id/reviewers", verifyJWT, getArticleReviewersController);
+
 
 // Mark accepted by editor or admin
 router.put(

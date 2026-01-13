@@ -13,6 +13,7 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardHome from "../pages/Dashboard/DashboardHome";
 import Analytics from "../pages/Dashboard/Analytics";
 import Articles from "../pages/Dashboard/Articles";
+import MyArticleDetailsPage from "../pages/Dashboard/MyArticleDetailsPage";
 import Reviews from "../pages/Dashboard/Reviews";
 import Users from "../pages/Dashboard/Users";
 import Issues from "../pages/Dashboard/Issues";
@@ -76,6 +77,10 @@ export const router = createBrowserRouter([
           {
             path: "articles",
             Component: Articles,
+          },
+          {
+            path: "articles/:id",
+            Component: MyArticleDetailsPage,
           },
           {
             path: "reviews",

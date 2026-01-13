@@ -1,6 +1,6 @@
 import React from 'react'
 
-export default function DashboardPage() {
+export default function MyArticleDetailsPage(id) {
   return (
     <div>
       

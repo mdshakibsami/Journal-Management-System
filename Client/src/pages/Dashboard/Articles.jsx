@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import AddArticle from "../../components/Dashboard/MyArticles/AddArticle";
-import MyArticlesList from "../../components/Dashboard/MyArticlesList";
+import MyArticlesList from "../../components/Dashboard/MyArticles/MyArticlesList";
 
 export default function Articles() {
   const [isAddArticleOpen, setIsAddArticleOpen] = useState(false);

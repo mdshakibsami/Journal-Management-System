@@ -9,6 +9,8 @@ import {
   getEditorReviewsController,
   getMyArticlesController,
   getSingleArticleController,
+  updateArticleController,
+  deleteArticleController,
   getUserProfileController,
   getUsersWithPendingRoleRequestsController,
   handleRoleRequestController,
@@ -20,10 +22,22 @@ import {
   uploadAvatarController,
 } from "./profile.controller.js";
 import upload from "../../middlewares/multer.profile.js";
+import uploadArticle from "../../middlewares/multer.article.js";
 
 const router = express.Router();
 
 // ========================== Completed =============================
+
+// ---------------------- Article Management --------------------------
+router.get("/articles", verifyJWT, getMyArticlesController);
+router.get("/articles/:id", verifyJWT, getSingleArticleController);
+router.put(
+  "/articles/:id",
+  verifyJWT,
+  uploadArticle.single("manuscript"),
+  updateArticleController
+);
+router.delete("/articles/:id", verifyJWT, deleteArticleController);
 
 // ---------------------- Account Management --------------------------
 router.get("/me", verifyJWT, getUserProfileController);
@@ -73,6 +87,7 @@ router.get(
   adminMiddleware,
   getUsersWithPendingRoleRequestsController
 ); // NOTE: move to admin
+
 
 router.delete("/me", verifyJWT, adminMiddleware, deleteUserController); // NOTE: move to admin
 // Admin approves/rejects a role request
