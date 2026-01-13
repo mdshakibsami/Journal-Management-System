@@ -13,7 +13,6 @@ import {
   FaEnvelopeOpenText,
   FaCamera,
   FaUserPlus,
-  FaSignOutAlt,
   FaEye,
   FaEyeSlash,
 } from "react-icons/fa";
@@ -21,7 +20,6 @@ import { FiEdit2, FiExternalLink } from "react-icons/fi";
 import { SiGooglescholar, SiLinkedin, SiResearchgate } from "react-icons/si";
 import { BsGlobe } from "react-icons/bs";
 import Loader from "../../components/Shared/Loader";
-import { useAuth } from "../../context/AuthContext";
 import profileCover from "../../assets/profileCover.jpg";
 import { roleRequest, emailChangeRequest } from "../../api/profile.api";
 import { ENV } from "../../utils/env";
@@ -36,7 +34,6 @@ export default function ProfilePresenter({
   updateLoading,
   updateError,
 }) {
-  const { logout } = useAuth();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -222,7 +219,7 @@ export default function ProfilePresenter({
       }
 
       const response = await emailChangeRequest(emailForm.newEmail);
-      
+
       if (response.data) {
         Swal.fire({
           icon: "success",
@@ -238,8 +235,8 @@ export default function ProfilePresenter({
           padding: "1.5rem",
         }).then(() => {
           closeEmailModal();
-          navigate("/profile/verify-new-email", { 
-            state: { email: emailForm.newEmail } 
+          navigate("/profile/verify-new-email", {
+            state: { email: emailForm.newEmail },
           });
         });
       }
@@ -247,7 +244,10 @@ export default function ProfilePresenter({
       Swal.fire({
         icon: "error",
         title: "Error",
-        text: error.response?.data?.message || error.message || "Failed to change email",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to change email",
         confirmButtonColor: "#dc2626",
         customClass: {
           popup: "rounded-lg shadow-md",
@@ -316,48 +316,6 @@ export default function ProfilePresenter({
 
   const openRoleRequestModal = () => setIsRoleRequestModalOpen(true);
   const closeRoleRequestModal = () => setIsRoleRequestModalOpen(false);
-
-  const handleLogout = async () => {
-    const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "Do you want to logout from your account?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, logout",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg shadow-md",
-        title: "text-lg font-semibold",
-        htmlContainer: "text-sm",
-        confirmButton: "px-4 py-2 text-sm font-medium rounded-md",
-        cancelButton: "px-4 py-2 text-sm font-medium rounded-md",
-      },
-      padding: "1.5rem",
-    });
-
-    if (result.isConfirmed) {
-      logout();
-      Swal.fire({
-        icon: "success",
-        title: "Logged Out",
-        text: "You have been successfully logged out",
-        confirmButtonColor: "#16a34a",
-        timer: 1500,
-        showConfirmButton: false,
-        customClass: {
-          popup: "rounded-lg shadow-md",
-          title: "text-lg font-semibold",
-          htmlContainer: "text-sm",
-        },
-        padding: "1.5rem",
-      });
-      setTimeout(() => {
-        navigate("/");
-      }, 1500);
-    }
-  };
 
   const handleRoleRequest = async (requestedRole) => {
     try {
@@ -487,6 +445,7 @@ export default function ProfilePresenter({
       });
     }
   };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-gray-50 flex items-center justify-center">
@@ -618,22 +577,19 @@ export default function ProfilePresenter({
           </div>
         </div>
 
+        {/* Bio Section */}
+        {profile.bio && (
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">About</h2>
+            <p className="text-gray-700 text-justify font-semibold leading-relaxed">
+              {profile.bio}
+            </p>
+          </div>
+        )}
         {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Left Column - Main Info */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Bio Section */}
-            {profile.bio && (
-              <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                  About
-                </h2>
-                <p className="text-gray-700 text-justify font-semibold leading-relaxed">
-                  {profile.bio}
-                </p>
-              </div>
-            )}
-
             {/* Expertise */}
             {profile.expertise && profile.expertise.length > 0 && (
               <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
@@ -680,6 +636,33 @@ export default function ProfilePresenter({
                 </div>
               </div>
             )}
+
+            {/* Account Activity */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                Account Activity
+              </h2>
+              <div className="space-y-4">
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <FaCalendar className="w-4 h-4" />
+                    <span>Member Since</span>
+                  </div>
+                  <p className="text-gray-900 font-medium ml-6">
+                    {formatDate(profile.createdAt)}
+                  </p>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <FaClock className="w-4 h-4" />
+                    <span>Last Login</span>
+                  </div>
+                  <p className="text-gray-900 font-medium ml-6">
+                    {formatDateTime(profile.lastLogin)}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Right Column - Activity & Stats */}
@@ -764,32 +747,6 @@ export default function ProfilePresenter({
                 </div>
               </div>
             </div>
-            {/* Account Activity */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                Account Activity
-              </h2>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <FaCalendar className="w-4 h-4" />
-                    <span>Member Since</span>
-                  </div>
-                  <p className="text-gray-900 font-medium ml-6">
-                    {formatDate(profile.createdAt)}
-                  </p>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <FaClock className="w-4 h-4" />
-                    <span>Last Login</span>
-                  </div>
-                  <p className="text-gray-900 font-medium ml-6">
-                    {formatDateTime(profile.lastLogin)}
-                  </p>
-                </div>
-              </div>
-            </div>
 
             {/* Role Request Status */}
             {profile.roleRequest && (
@@ -865,13 +822,6 @@ export default function ProfilePresenter({
                 >
                   <FaUserPlus className="w-4 h-4" />
                   Request Role Change
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="btn btn-outline border-red-600 text-red-700 hover:bg-red-50 w-full justify-start"
-                >
-                  <FaSignOutAlt className="w-4 h-4" />
-                  Logout
                 </button>
               </div>
             </div>

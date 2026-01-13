@@ -20,6 +20,7 @@ const roleRequestSchema = new mongoose.Schema(
     requestedAt: { type: Date, default: Date.now },
     reviewedAt: { type: Date },
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    rejectionReason: { type: String, trim: true },
   },
   { _id: false }
 );

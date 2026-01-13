@@ -106,10 +106,14 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
 
   const article = await Article.findById(id)
     .select(
-      "_id title abstract keywords authors manuscriptFile status version publishedDate history createdAt updatedAt"
+      "_id title abstract keywords authors manuscriptFile status version publishedDate history createdAt updatedAt assignedReviewers"
     )
     .populate("owner", "name email username")
-    .populate("authors.userId", "name email ORCID");
+    .populate("authors.userId", "name email ORCID")
+    .populate(
+      "assignedReviewers.userId",
+      "name email username expertise organization ORCID profileImage"
+    );
 
   if (!article) throw new ApiError(404, "Article not found");
 
@@ -311,21 +315,6 @@ const deleteArticleController = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Article not found");
   }
 
-  // Ownership Check
-  const isOwner = article.owner.userId.toString() === userId.toString();
-
-  if (!isOwner) {
-    throw new ApiError(403, "You are not allowed to delete this article");
-  }
-
-  // Status Guard
-  if (article.status !== "submitted") {
-    throw new ApiError(
-      400,
-      "Only articles in 'submitted' status can be deleted"
-    );
-  }
-
   // Delete Article
   await article.deleteOne();
 
@@ -335,143 +324,6 @@ const deleteArticleController = asyncHandler(async (req, res) => {
 });
 
 // ==================== REVIEWERS/REVIEW ==========================================
-
-// Assigning multiple reviewers to the article
-const assignReviewersController = asyncHandler(async (req, res) => {
-  const articleId = req.params.id;
-  const { reviewerIds } = req.body;
-  const currentUser = req.user;
-
-  // ------- Validate Input ---------------
-  if (!Array.isArray(reviewerIds) || reviewerIds.length === 0) {
-    throw new ApiError(400, "reviewerIds must be a non-empty array");
-  }
-
-  // ------- Fetch Article ---------------
-  const article = await Article.findById(articleId);
-  if (!article) {
-    throw new ApiError(404, "Article not found");
-  }
-
-  // // ------- Prevent Self-Management ---------------
-  if (article.owner.userId.toString() === currentUser._id.toString()) {
-    throw new ApiError(403, "You cannot assign reviewers to your own article");
-  }
-
-  // ------- Fetch Valid Reviewers ---------------
-  const reviewers = await User.find({
-    _id: { $in: reviewerIds },
-    role: "reviewer",
-  });
-  console.log(reviewers);
-
-  if (reviewers.length !== reviewerIds.length) {
-    throw new ApiError(400, "One or more reviewer IDs are invalid");
-  }
-
-  // ------- Prepare Append-Only Assignments ---------------
-  const existingReviewerIds = new Set(
-    article.assignedReviewers.map((r) => r.userId.toString())
-  );
-
-  const newAssignments = [];
-
-  for (const reviewer of reviewers) {
-    if (existingReviewerIds.has(reviewer._id.toString())) {
-      continue; // skip already assigned reviewers
-    }
-
-    newAssignments.push({
-      userId: reviewer._id,
-      assignedBy: currentUser._id,
-      status: "pending",
-    });
-  }
-
-  if (newAssignments.length === 0) {
-    throw new ApiError(400, "These reviewers are already assigned");
-  }
-
-  // ------- Assign Reviewers (Append Only) ---------------
-  article.assignedReviewers.push(...newAssignments);
-
-  // ------- Update Article Status ---------------
-  article.status = "under_review";
-
-  // ------- Audit History ---------------
-  article.history.push({
-    action: "reviewers_assigned",
-    comment: `Assigned ${newAssignments.length} reviewer(s)`,
-    editorId: currentUser._id,
-  });
-
-  await article.save();
-
-  return res
-    .status(200)
-    .json(new ApiResponse(200, article, "Reviewers assigned successfully"));
-});
-
-// Remove a reviewer
-const removeReviewerController = asyncHandler(async (req, res) => {
-  const { id: articleId, reviewerId } = req.params;
-  const currentUser = req.user;
-
-  // ----------------- Role Authorization -----------------------------------
-  if (!["editor", "admin"].includes(currentUser.role)) {
-    throw new ApiError(403, "Only editors or admins can remove reviewers");
-  }
-
-  // -----------------  Fetch Article -----------------------------------
-  const article = await Article.findById(articleId);
-  if (!article) {
-    throw new ApiError(404, "Article not found");
-  }
-
-  // ----------------- Check Reviewer Assignment -----------------------------------
-  const reviewerIndex = article.assignedReviewers.findIndex(
-    (r) => r.userId.toString() === reviewerId
-  );
-
-  if (reviewerIndex === -1) {
-    throw new ApiError(404, "Reviewer is not assigned to this article");
-  }
-
-  const reviewerAssignment = article.assignedReviewers[reviewerIndex];
-
-  // ----- Safety Check: Review Submitted? ------------------
-  const existingReview = await Review.findOne({
-    articleId,
-    reviewerId,
-  });
-
-  if (existingReview) {
-    throw new ApiError(
-      400,
-      "Reviewer has already submitted a review and cannot be removed"
-    );
-  }
-
-  // ----------------- Remove Reviewer (Append-safe) -----------------------------------
-  article.assignedReviewers.splice(reviewerIndex, 1);
-
-  // ----------------- Update Article Status (Optional) -----------------------------------
-  if (article.assignedReviewers.length === 0) {
-    article.status = "submitted";
-  }
-  // ----------------- History Log -----------------------------------
-  article.history.push({
-    action: "reviewer_removed",
-    comment: `Reviewer ${reviewerId} removed`,
-    editorId: currentUser._id,
-  });
-
-  await article.save();
-
-  return res
-    .status(200)
-    .json(new ApiResponse(200, article, "Reviewer removed successfully"));
-});
 
 // Submit a review by a reviewer
 const submitReviewController = asyncHandler(async (req, res) => {
@@ -712,8 +564,6 @@ export {
   getAllArticlesController,
   getPublicSingleArticleController,
   updateArticleController,
-  assignReviewersController,
-  removeReviewerController,
   getArticleReviewersController,
   submitReviewController,
   editReviewController,

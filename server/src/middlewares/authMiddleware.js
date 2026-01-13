@@ -38,12 +38,9 @@ export const editorOrAdminMiddleware = (req, _, next) => {
   if (!req.user) {
     throw new ApiError(403, "Unauthorized");
   }
-
-  console.log("Hit edirot admin");
   if (req.user.role === "admin") return next();
-  console.log("visite admin")
+
   if (req.user.role === "editor") return next();
-  console.log("visite editor")
 
   throw new ApiError(403, "Only editors or admins can perform this action ");
 };

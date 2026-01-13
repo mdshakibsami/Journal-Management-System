@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from "react";
-import { Outlet, Link, NavLink } from "react-router-dom";
+import React, { useState } from "react";
+import { Outlet, Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { ENV } from "../utils/env";
+import Swal from "sweetalert2";
 import {
   FaBars,
   FaTimes,
@@ -10,30 +10,49 @@ import {
   FaUsers,
   FaNewspaper,
   FaBook,
+  FaSignOutAlt,
+  FaList,
 } from "react-icons/fa";
 import { MdDashboard, MdArticle } from "react-icons/md";
 
 export default function DashboardLayout() {
-  const { user } = useAuth();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const avatarUrl = useMemo(() => {
-    const image = user?.profileImage;
-    if (!image) return null;
-    if (/^https?:\/\//i.test(image)) return image;
+  const handleLogout = async () => {
+    const result = await Swal.fire({
+      title: "Logout?",
+      text: "Are you sure you want to logout?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "Yes, logout",
+      cancelButtonText: "Cancel",
+      customClass: {
+        popup: "rounded-lg",
+        title: "text-lg",
+        htmlContainer: "text-sm",
+      },
+      didOpen: (popup) => {
+        popup.style.padding = "1.5rem";
+      },
+    });
 
-    const backendUrl = ENV?.BACKEND_URL || "";
-    const normalized = image.replace(/^\//, "");
-    const base = backendUrl.replace(/\/$/, "");
-
-    return `${base}/${normalized}`;
-  }, [user?.profileImage]);
+    if (result.isConfirmed) {
+      await logout();
+      navigate("/auth/login");
+    }
+  };
 
   const menuItems = [
     { name: "Dashboard", icon: MdDashboard, path: "/dashboard" },
-    { name: "Analytics", icon: FaChartLine, path: "/dashboard/analytics" },
+    { name: "Profile", icon: FaChartLine, path: "/dashboard/profile" },
     { name: "My Articles", icon: MdArticle, path: "/dashboard/articles" },
+    { name: "All Articles", icon: FaList, path: "/dashboard/all-articles" },
     { name: "Reviews", icon: FaFileAlt, path: "/dashboard/reviews" },
+    { name: "Role Requests", icon: FaFileAlt, path: "/dashboard/role-requests" },
     { name: "Users", icon: FaUsers, path: "/dashboard/users" },
     { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
     {
@@ -61,35 +80,28 @@ export default function DashboardLayout() {
               )}
             </button>
             <Link to="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold">J</span>
+              <div className="flex w-20 h-10 items-center justify-center">
+                <img
+                  className="object-contain max-h-10"
+                  src="JMS_Logo.png"
+                  alt="Journal Management System logo"
+                />
               </div>
-              <span className="text-lg font-bold text-gray-900">JMS</span>
+              <span className="text-lg font-bold text-gray-900">
+                JKKNIU Journal
+              </span>
             </Link>
           </div>
 
-          {/* Right: User Profile */}
-          <Link
-            to="/profile"
-            className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition"
+          {/* Right: Logout Button */}
+          <button
+            onClick={handleLogout}
+            title="Logout"
+            className="flex items-center gap-2 px-4 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition font-medium"
           >
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-gray-200 bg-green-600 flex items-center justify-center">
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={user?.name || "Profile"}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span className="text-white text-xs font-semibold">
-                  {user?.name?.charAt(0).toUpperCase() || "U"}
-                </span>
-              )}
-            </div>
-            <span className="hidden sm:inline text-sm font-medium text-gray-900">
-              {user?.name || "User"}
-            </span>
-          </Link>
+            <FaSignOutAlt className="w-5 h-5" />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
         </div>
       </header>
 

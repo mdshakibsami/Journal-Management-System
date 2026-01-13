@@ -124,14 +124,6 @@ const uploadAvatarService = async (userId, file) => {
   }
 };
 
-const deleteUserProfileService = async (userId) => {
-  try {
-    const deletedUser = await User.findByIdAndDelete(userId);
-    return true;
-  } catch (err) {
-    throw new ApiError(500, "Server error while deleting account!");
-  }
-};
 
 const sendingChangeEmailService = async (email) => {
   const user = await User.findOne({ email: email.toLowerCase() });
@@ -204,7 +196,6 @@ export {
   verifyEmailSendService,
   updateUserProfileService,
   uploadAvatarService,
-  deleteUserProfileService,
   newEmailVerifyService,
   sendingChangeEmailService,
   resetEmailWithTokenService,

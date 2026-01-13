@@ -14,10 +14,14 @@ import DashboardHome from "../pages/Dashboard/DashboardHome";
 import Analytics from "../pages/Dashboard/Analytics";
 import Articles from "../pages/Dashboard/Articles";
 import MyArticleDetailsPage from "../pages/Dashboard/MyArticleDetailsPage";
+import AllArticles from "../pages/Dashboard/AllArticles";
+import AllArticleDetailsPage from "../pages/Dashboard/AllArticleDetailsPage";
 import Reviews from "../pages/Dashboard/Reviews";
+import RoleRequests from "../pages/Dashboard/RoleRequests";
 import Users from "../pages/Dashboard/Users";
 import Issues from "../pages/Dashboard/Issues";
 import Publications from "../pages/Dashboard/Publications";
+import ProfileContainer from "../features/profile/ProfileContainer";
 
 export const router = createBrowserRouter([
   {
@@ -71,8 +75,8 @@ export const router = createBrowserRouter([
             Component: DashboardHome,
           },
           {
-            path: "analytics",
-            Component: Analytics,
+            path: "Profile",
+            Component: ProfileContainer,
           },
           {
             path: "articles",
@@ -83,8 +87,20 @@ export const router = createBrowserRouter([
             Component: MyArticleDetailsPage,
           },
           {
+            path: "all-articles",
+            Component: AllArticles,
+          },
+          {
+            path: "all-articles/:id",
+            Component: AllArticleDetailsPage,
+          },
+          {
             path: "reviews",
             Component: Reviews,
+          },
+          {
+            path: "role-requests",
+            Component: RoleRequests,
           },
           {
             path: "users",

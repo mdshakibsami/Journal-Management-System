@@ -1,25 +1,13 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { FiMenu, FiX } from "react-icons/fi";
-import { useEffect, useState, useMemo } from "react";
-import { ENV } from "../../utils/env";
+import { useEffect, useState } from "react";
+import { MdDashboard } from "react-icons/md";
 
 export default function Navbar() {
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { hash, pathname } = useLocation();
-
-  const avatarUrl = useMemo(() => {
-    const image = user?.profileImage;
-    if (!image) return null;
-    if (/^https?:\/\//i.test(image)) return image;
-
-    const backendUrl = ENV?.BACKEND_URL || "";
-    const normalized = image.replace(/^\//, "");
-    const base = backendUrl.replace(/\/$/, "");
-
-    return `${base}/${normalized}`;
-  }, [user?.profileImage]);
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
@@ -87,29 +75,24 @@ export default function Navbar() {
             >
               Contact
             </NavLink>
-            <NavLink to="/dashboard">Dashboard</NavLink>
           </nav>
 
           {/* Right Side: Auth & CTA */}
           <div className="hidden md:flex gap-4 items-center">
             {user ? (
-              <>
-                <Link to="/profile" className="hover:opacity-80 transition">
-                  <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-300 bg-gray-100 flex items-center justify-center">
-                    {avatarUrl ? (
-                      <img
-                        src={avatarUrl}
-                        alt={user?.name || "Profile"}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-gray-600 font-semibold text-lg">
-                        {user?.name?.charAt(0).toUpperCase() || "U"}
-                      </span>
-                    )}
-                  </div>
-                </Link>
-              </>
+              <NavLink
+                to="/dashboard"
+                className={({ isActive }) =>
+                  `flex items-center gap-2 px-4 py-2 rounded-lg transition font-medium ${
+                    isActive
+                      ? "bg-green-600 text-white"
+                      : "text-gray-700 hover:bg-green-100"
+                  }`
+                }
+              >
+                <MdDashboard size={22} />
+                <span className="hidden lg:inline">Dashboard</span>
+              </NavLink>
             ) : (
               <>
                 <Link
@@ -120,7 +103,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   to="/auth/register"
-                  className="text-gray-700 hover:text-green-600 font-medium transition"
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition"
                 >
                   Register
                 </Link>
@@ -179,21 +162,21 @@ export default function Navbar() {
               Contact
             </NavLink>
 
-            <NavLink to="/dashboard">Dashboard</NavLink>
-
             <div className="pt-3 space-y-2 border-t">
               {user ? (
-                <>
-                  <Link to="/profile" className="inline-block">
-                    <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-300">
-                      <img
-                        src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp"
-                        alt="Profile"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </Link>
-                </>
+                <NavLink
+                  to="/dashboard"
+                  className={({ isActive }) =>
+                    `flex items-center gap-2 px-4 py-2 rounded-lg transition font-medium ${
+                      isActive
+                        ? "bg-green-600 text-white"
+                        : "text-gray-700 hover:bg-green-100"
+                    }`
+                  }
+                >
+                  <MdDashboard size={22} />
+                  Dashboard
+                </NavLink>
               ) : (
                 <>
                   <Link
@@ -204,7 +187,7 @@ export default function Navbar() {
                   </Link>
                   <Link
                     to="/auth/register"
-                    className="block text-center text-gray-700 hover:text-green-600 font-medium transition py-2"
+                    className="block text-center bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition py-2"
                   >
                     Register
                   </Link>

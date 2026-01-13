@@ -8,7 +8,6 @@ import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 import mongoose from "mongoose";
 import sendingEmail from "../../utils/sendingEmail.js";
 import {
-  deleteUserProfileService,
   getUserProfileServices,
   updateUserProfileService,
   verifyEmailSendService,
@@ -59,15 +58,6 @@ const uploadAvatarController = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, result, "User avatar uploaded successfully"));
-});
-
-const deleteUserController = asyncHandler(async (req, res) => {
-  const userId = req.user._id;
-  await deleteUserProfileService(userId);
-
-  return res
-    .status(200)
-    .json(new ApiResponse(200, {}, "User deleted successfully"));
 });
 
 const sendingChangeEmailController = asyncHandler(async (req, res) => {
@@ -147,9 +137,7 @@ const getMyArticlesController = asyncHandler(async (req, res) => {
     .lean();
 
   if (!articles) {
-    return res
-      .status(200)
-      .json(new ApiResponse(200, [], "No articles found"));
+    return res.status(200).json(new ApiResponse(200, [], "No articles found"));
   }
 
   return res
@@ -178,7 +166,8 @@ const getSingleArticleController = asyncHandler(async (req, res) => {
   if (!article) throw new ApiError(404, "Article not found");
 
   // Verify access: owner, editor, admin, or reviewer
-  const ownerId = article.owner?.userId?._id?.toString() || article.owner?.userId?.toString();
+  const ownerId =
+    article.owner?.userId?._id?.toString() || article.owner?.userId?.toString();
   if (ownerId !== userId.toString()) {
     throw new ApiError(403, "Not authorized to view this article");
   }
@@ -369,73 +358,11 @@ const requestRoleController = asyncHandler(async (req, res) => {
   res.status(200).json({ message: "Role request submitted successfully" });
 });
 
-const getUsersWithPendingRoleRequestsController = asyncHandler(
-  async (req, res) => {
-    // Find users where roleRequest exists and status is "pending"
-    const users = await User.find({
-      "roleRequest.status": "pending",
-    })
-      .select("name username email role roleRequest")
-      .lean();
-
-    const result = users.map((user) => ({
-      _id: user._id,
-      name: user.name,
-      username: user.username,
-      email: user.email,
-      role: user.role,
-      roleRequest: user.roleRequest,
-    }));
-
-    res.status(200).json({
-      count: result.length,
-      users: result,
-    });
-  }
-);
-
-const handleRoleRequestController = asyncHandler(async (req, res) => {
-  const { userId } = req.params;
-  const { action } = req.body;
-
-  if (!["approved", "rejected"].includes(action)) {
-    throw new ApiError(400, "Action must be 'approved' or 'rejected'");
-  }
-
-  const user = await User.findById(userId);
-  if (!user) throw new ApiError(404, "User not found");
-
-  if (!user.roleRequest) {
-    throw new ApiError(404, "No role request found for this user");
-  }
-
-  if (user.roleRequest.status !== "pending") {
-    throw new ApiError(400, "This role request has already been processed");
-  }
-
-  // If approved, update user role
-  if (action === "approved") {
-    user.role = user.roleRequest.requestedRole;
-  }
-
-  // Update role request status and reviewed info
-  user.roleRequest.status = action;
-  user.roleRequest.reviewedAt = Date.now();
-  user.roleRequest.reviewedBy = req.user._id;
-
-  await user.save();
-
-  res.status(200).json({
-    message: `Role request ${action} successfully`,
-  });
-});
-
 export {
   getUserProfileController,
   verifyEmailSendController,
   updateUserProfileController,
   uploadAvatarController,
-  deleteUserController,
   sendingChangeEmailController,
   resetEmailWithTokenController,
   newEmailVerifyController,
@@ -445,6 +372,4 @@ export {
   deleteArticleController,
   getEditorReviewsController,
   requestRoleController,
-  getUsersWithPendingRoleRequestsController,
-  handleRoleRequestController,
 };

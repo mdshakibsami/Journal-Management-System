@@ -4,8 +4,6 @@ import {
   submitArticleController,
   getAllArticlesController,
   updateArticleController,
-  assignReviewersController,
-  removeReviewerController,
   getArticleReviewersController,
   submitReviewController,
   editReviewController,
@@ -32,7 +30,7 @@ router.get("/published/:id", getPublishedArticleDetailController);
 
 // ==================== PROTECTED ROUTES (Authentication Required) ====================
 
-// USER submits new article
+// User submits new article
 router.post(
   "/submit",
   verifyJWT,
@@ -48,7 +46,7 @@ router.put(
   updateArticleController
 );
 
-// Get all articles
+// Get all articles by admin or editor
 router.get(
   "/all",
   verifyJWT,
@@ -56,7 +54,7 @@ router.get(
   getAllArticlesController
 );
 
-// Get single article details
+// Get single article details by admin or editor
 router.get(
   "/all/:id",
   verifyJWT,
@@ -64,28 +62,15 @@ router.get(
   getPublicSingleArticleController
 );
 
-// Delete single article
-router.delete("/:id", verifyJWT, deleteArticleController);
-
-
-
+// Delete single article by admin or editor
+router.delete(
+  "/:id",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  deleteArticleController
+);
 
 // ==================== REVIEWERS/REVIEW ==========================================
-
-// Editor or Admin can assign reviewers to the article
-router.post(
-  "/:id/assign-reviewers",
-  verifyJWT,
-  adminMiddleware,
-  assignReviewersController
-);
-
-// Delete a reviewer
-router.delete(
-  "/:id/reviewers/:reviewerId",
-  verifyJWT,
-  removeReviewerController
-);
 
 // Add a review by a reviewer
 router.post("/:id/reviews", verifyJWT, submitReviewController);
@@ -95,7 +80,6 @@ router.put("/:id/reviews", verifyJWT, editReviewController);
 
 // Get all the reviews of a article
 router.get("/:id/reviewers", verifyJWT, getArticleReviewersController);
-
 
 // Mark accepted by editor or admin
 router.put(
