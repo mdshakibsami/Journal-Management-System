@@ -117,10 +117,30 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
 
   if (!article) throw new ApiError(404, "Article not found");
 
+  // Fetch reviews for each assigned reviewer
+  const articleWithReviews = article.toObject();
+  
+  if (articleWithReviews.assignedReviewers && articleWithReviews.assignedReviewers.length > 0) {
+    articleWithReviews.assignedReviewers = await Promise.all(
+      articleWithReviews.assignedReviewers.map(async (reviewer) => {
+        // Find the review for this reviewer on this article
+        const review = await Review.findOne({
+          articleId: id,
+          reviewerId: reviewer.userId._id
+        }).select("commentsToEditor commentsToAuthor recommendation reviewFile isCompleted createdAt updatedAt");
+
+        return {
+          ...reviewer,
+          review: review || null
+        };
+      })
+    );
+  }
+
   return res
     .status(200)
     .json(
-      new ApiResponse(200, article, "Article details fetched successfully")
+      new ApiResponse(200, articleWithReviews, "Article details fetched successfully")
     );
 });
 
@@ -559,6 +579,128 @@ const acceptArticleController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, article, "Article accepted successfully"));
 });
 
+// Get all articles assigned to the logged-in reviewer (list view)
+const getMyAssignedArticlesController = asyncHandler(async (req, res) => {
+  const reviewerId = req.user._id;
+
+  // Find all articles where the user is in assignedReviewers array
+  const articles = await Article.find({
+    "assignedReviewers.userId": reviewerId,
+  })
+    .select("title status version createdAt assignedReviewers")
+    .sort({ createdAt: -1 });
+
+  // Return simplified list
+  const articlesList = articles.map((article) => {
+    const articleObj = article.toObject();
+
+    // Find the current user's assignment details
+    const myAssignment = articleObj.assignedReviewers.find(
+      (reviewer) => reviewer.userId.toString() === reviewerId.toString()
+    );
+
+    return {
+      _id: articleObj._id,
+      title: articleObj.title,
+      status: articleObj.status,
+      version: articleObj.version,
+      createdAt: articleObj.createdAt,
+      myReviewStatus: myAssignment?.status || "pending",
+      assignedAt: myAssignment?.assignedAt,
+    };
+  });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        articlesList,
+        "Assigned articles list fetched successfully"
+      )
+    );
+});
+
+// Get detailed information of a specific assigned article
+const getAssignedArticleDetailsController = asyncHandler(async (req, res) => {
+  const reviewerId = req.user._id;
+  const articleId = req.params.id;
+
+  // Validate article ID
+  if (!mongoose.Types.ObjectId.isValid(articleId)) {
+    throw new ApiError(400, "Invalid article ID");
+  }
+
+  // Find the article and check if user is assigned as reviewer
+  const article = await Article.findOne({
+    _id: articleId,
+    "assignedReviewers.userId": reviewerId,
+  })
+    .select(
+      "title abstract keywords manuscriptFile authors version status history createdAt assignedReviewers"
+    )
+    .populate({
+      path: "authors.userId",
+      select: "name email affiliation ORCID",
+    });
+
+  if (!article) {
+    throw new ApiError(
+      404,
+      "Article not found or you are not assigned as a reviewer"
+    );
+  }
+
+  const articleObj = article.toObject();
+
+  // Find the current user's assignment details
+  const myAssignment = articleObj.assignedReviewers.find(
+    (reviewer) => reviewer.userId.toString() === reviewerId.toString()
+  );
+
+  // Check if the reviewer has already submitted a review
+  const existingReview = await Review.findOne({
+    articleId: articleId,
+    reviewerId: reviewerId,
+  });
+
+  // Return detailed information
+  const detailedArticle = {
+    _id: articleObj._id,
+    title: articleObj.title,
+    abstract: articleObj.abstract,
+    keywords: articleObj.keywords,
+    manuscriptFile: articleObj.manuscriptFile,
+    authors: articleObj.authors,
+    version: articleObj.version,
+    status: articleObj.status,
+    history: articleObj.history,
+    createdAt: articleObj.createdAt,
+    myReviewStatus: myAssignment?.status || "pending",
+    assignedAt: myAssignment?.assignedAt,
+    myReview: existingReview ? {
+      _id: existingReview._id,
+      commentsToEditor: existingReview.commentsToEditor,
+      commentsToAuthor: existingReview.commentsToAuthor,
+      recommendation: existingReview.recommendation,
+      reviewFile: existingReview.reviewFile,
+      isCompleted: existingReview.isCompleted,
+      createdAt: existingReview.createdAt,
+      updatedAt: existingReview.updatedAt,
+    } : null,
+  };
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        detailedArticle,
+        "Article details fetched successfully"
+      )
+    );
+});
+
 export {
   submitArticleController,
   getAllArticlesController,
@@ -571,4 +713,6 @@ export {
   getPublishedArticlesController,
   getPublishedArticleDetailController,
   deleteArticleController,
+  getMyAssignedArticlesController,
+  getAssignedArticleDetailsController,
 };

@@ -11,6 +11,7 @@ import {
   FaUsers,
   FaClock,
   FaTrash,
+  FaCheckCircle,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
 import { ENV } from "../../utils/env";
@@ -27,12 +28,13 @@ export default function AllArticleDetailsPage() {
       try {
         const response = await getArticleDetails(id);
         setArticle(response.data.data || response.data);
-        console.log(response.data.data );
+        console.log(response.data.data);
       } catch (error) {
         Swal.fire({
           icon: "error",
           title: "Error",
-          text: error.response?.data?.message || "Failed to fetch article details",
+          text:
+            error.response?.data?.message || "Failed to fetch article details",
           customClass: {
             popup: "rounded-lg",
             title: "text-lg",
@@ -203,7 +205,10 @@ export default function AllArticleDetailsPage() {
             {article.owner?.userId && (
               <div className="flex items-center gap-2">
                 <FaUser className="w-4 h-4" />
-                <span>Owner: {article.owner.userId.name || article.owner.userId.username}</span>
+                <span>
+                  Owner:{" "}
+                  {article.owner.userId.name || article.owner.userId.username}
+                </span>
               </div>
             )}
           </div>
@@ -237,7 +242,9 @@ export default function AllArticleDetailsPage() {
         {/* Authors Section */}
         {article.authors && article.authors.length > 0 && (
           <div className="p-6 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Authors</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              Authors
+            </h3>
             <div className="space-y-3">
               {article.authors.map((author, index) => (
                 <div
@@ -255,7 +262,9 @@ export default function AllArticleDetailsPage() {
                       )}
                     </div>
                     {author.affiliation && (
-                      <p className="text-sm text-gray-600">{author.affiliation}</p>
+                      <p className="text-sm text-gray-600">
+                        {author.affiliation}
+                      </p>
                     )}
                     <div className="flex gap-3 mt-1 text-xs text-gray-500">
                       {author.email && <span>{author.email}</span>}
@@ -275,7 +284,7 @@ export default function AllArticleDetailsPage() {
               <FaUsers className="w-5 h-5" />
               Assigned Reviewers
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {article.assignedReviewers.map((reviewer, index) => (
                 <div
                   key={index}
@@ -284,28 +293,46 @@ export default function AllArticleDetailsPage() {
                   <div className="flex items-start gap-3">
                     <FaUser className="w-4 h-4 text-blue-600 mt-1" />
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <p className="font-medium text-gray-900">
-                          {reviewer.userId?.name || reviewer.userId?.username || "Unknown"}
-                        </p>
-                        <span
-                          className={`px-2 py-0.5 text-xs rounded-full font-medium ${
-                            reviewer.status === "completed"
-                              ? "bg-green-100 text-green-700"
-                              : "bg-yellow-100 text-yellow-700"
-                          }`}
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium text-gray-900">
+                            {reviewer.userId?.name ||
+                              reviewer.userId?.username ||
+                              "Unknown"}
+                          </p>
+                          <span
+                            className={`px-2 py-0.5 text-xs rounded-full font-medium ${
+                              reviewer.review
+                                ? "bg-green-100 text-green-700"
+                                : "bg-yellow-100 text-yellow-700"
+                            }`}
+                          >
+                            {reviewer.review ? "Completed" : "Pending"}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() =>
+                            handleRemoveReviewer(
+                              reviewer.userId?._id,
+                              reviewer.userId?.name ||
+                                reviewer.userId?.username ||
+                                "Unknown"
+                            )
+                          }
+                          title="Remove reviewer"
+                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                         >
-                          {reviewer.status === "completed"
-                            ? "Completed"
-                            : "Pending"}
-                        </span>
+                          <FaTrash className="w-4 h-4" />
+                        </button>
                       </div>
+
                       {reviewer.userId?.email && (
-                        <p className="text-sm text-gray-600 mb-1">
+                        <p className="text-sm text-gray-600 mb-2">
                           {reviewer.userId.email}
                         </p>
                       )}
-                      <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
+
+                      <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
                         <FaClock className="w-3 h-3" />
                         <span>
                           Assigned:{" "}
@@ -321,19 +348,100 @@ export default function AllArticleDetailsPage() {
                           )}
                         </span>
                       </div>
+
+                      {/* Review Details */}
+                      {reviewer.review ? (
+                        <div className="mt-3 p-3 bg-white rounded-lg border border-green-200">
+                          <div className="flex items-center gap-2 mb-2">
+                            <FaCheckCircle className="text-green-600" />
+                            <p className="font-semibold text-sm text-gray-900">
+                              Review Submitted
+                            </p>
+                          </div>
+
+                          <div className="space-y-2 text-sm">
+                            <div>
+                              <span className="font-medium text-gray-700">
+                                Recommendation:
+                              </span>
+                              <span
+                                className={`ml-2 px-2 py-0.5 rounded-full text-xs font-medium ${
+                                  reviewer.review.recommendation === "accept"
+                                    ? "bg-green-100 text-green-700"
+                                    : reviewer.review.recommendation ===
+                                      "reject"
+                                    ? "bg-red-100 text-red-700"
+                                    : "bg-orange-100 text-orange-700"
+                                }`}
+                              >
+                                {reviewer.review.recommendation
+                                  ?.replace(/_/g, " ")
+                                  .toUpperCase()}
+                              </span>
+                            </div>
+
+                            {reviewer.review.commentsToAuthor && (
+                              <div>
+                                <p className="font-medium text-gray-700">
+                                  Comments to Author:
+                                </p>
+                                <p className="text-gray-600 mt-1 pl-2 border-l-2 border-gray-300">
+                                  {reviewer.review.commentsToAuthor}
+                                </p>
+                              </div>
+                            )}
+
+                            {reviewer.review.commentsToEditor && (
+                              <div>
+                                <p className="font-medium text-gray-700">
+                                  Comments to Editor (Private):
+                                </p>
+                                <p className="text-gray-600 mt-1 pl-2 border-l-2 border-gray-300">
+                                  {reviewer.review.commentsToEditor}
+                                </p>
+                              </div>
+                            )}
+
+                            {reviewer.review.reviewFile && (
+                              <div>
+                                <p className="font-medium text-gray-700">
+                                  Review File:
+                                </p>
+                                <p className="text-gray-600">
+                                  {reviewer.review.reviewFile}
+                                </p>
+                              </div>
+                            )}
+
+                            <div className="text-xs text-gray-500 pt-2 border-t border-gray-200">
+                              Submitted:{" "}
+                              {new Date(
+                                reviewer.review.createdAt
+                              ).toLocaleString()}
+                              {reviewer.review.updatedAt !==
+                                reviewer.review.createdAt && (
+                                <span>
+                                  {" "}
+                                  • Updated:{" "}
+                                  {new Date(
+                                    reviewer.review.updatedAt
+                                  ).toLocaleString()}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                          <div className="flex items-center gap-2">
+                            <FaClock className="text-yellow-600" />
+                            <p className="text-sm text-yellow-700 font-medium">
+                              Awaiting review submission
+                            </p>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <button
-                      onClick={() =>
-                        handleRemoveReviewer(
-                          reviewer.userId?._id,
-                          reviewer.userId?.name || reviewer.userId?.username || "Unknown"
-                        )
-                      }
-                      title="Remove reviewer"
-                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                    >
-                      <FaTrash className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
               ))}

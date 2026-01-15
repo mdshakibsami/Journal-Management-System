@@ -74,11 +74,13 @@ router.patch(
   handleRoleRequestController
 );
 
+
 // Create a new issue
 router.post("/create-issue", verifyJWT, adminMiddleware, createIssueController);
 
 // Get all the issues
 router.get("/all-issues", verifyJWT, adminMiddleware, getAllIssueIdsController);
+
 
 
 

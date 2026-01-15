@@ -80,7 +80,7 @@ export default function Issues() {
 
     try {
       setSubmitting(true);
-      const response = await createIssue(formData);
+      await createIssue(formData);
 
       Swal.fire({
         icon: "success",

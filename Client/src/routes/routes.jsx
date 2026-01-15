@@ -17,6 +17,8 @@ import MyArticleDetailsPage from "../pages/Dashboard/MyArticleDetailsPage";
 import AllArticles from "../pages/Dashboard/AllArticles";
 import AllArticleDetailsPage from "../pages/Dashboard/AllArticleDetailsPage";
 import Reviews from "../pages/Dashboard/Reviews";
+import ReviewArticles from "../pages/Dashboard/ReviewArticles";
+import ReviewArticleDetails from "../pages/Dashboard/ReviewArticleDetails";
 import RoleRequests from "../pages/Dashboard/RoleRequests";
 import Users from "../pages/Dashboard/Users";
 import Issues from "../pages/Dashboard/Issues";
@@ -97,6 +99,14 @@ export const router = createBrowserRouter([
           {
             path: "reviews",
             Component: Reviews,
+          },
+          {
+            path: "review-articles",
+            Component: ReviewArticles,
+          },
+          {
+            path: "review-article-details/:id",
+            Component: ReviewArticleDetails,
           },
           {
             path: "role-requests",

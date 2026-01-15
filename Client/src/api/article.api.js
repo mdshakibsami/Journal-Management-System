@@ -63,4 +63,26 @@ export const removeReviewer = (articleId, reviewerId) => {
   return axiosApi.delete(`/admin/${articleId}/reviewers/${reviewerId}`);
 };
 
+// ==================== REVIEWER APIs ====================
+
+// Get all articles assigned to logged-in reviewer (Reviewer)
+export const getMyAssignedArticles = () => {
+  return axiosApi.get("/articles/my-reviews");
+};
+
+// Get detailed information of a specific assigned article (Reviewer)
+export const getAssignedArticleDetails = (articleId) => {
+  return axiosApi.get(`/articles/assigned-article-details/${articleId}`);
+};
+
+// Submit a review for an article (Reviewer)
+export const submitReview = (articleId, reviewData) => {
+  return axiosApi.post(`/articles/${articleId}/reviews`, reviewData);
+};
+
+// Edit an existing review for an article (Reviewer)
+export const editReview = (articleId, reviewData) => {
+  return axiosApi.put(`/articles/${articleId}/reviews`, reviewData);
+};
+
 

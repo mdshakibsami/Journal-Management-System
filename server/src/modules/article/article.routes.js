@@ -12,9 +12,10 @@ import {
   getPublishedArticleDetailController,
   getPublicSingleArticleController,
   deleteArticleController,
+  getMyAssignedArticlesController,
+  getAssignedArticleDetailsController,
 } from "./article.controllers.js";
 import {
-  adminMiddleware,
   editorOrAdminMiddleware,
   verifyJWT,
 } from "../../middlewares/authMiddleware.js";
@@ -71,6 +72,16 @@ router.delete(
 );
 
 // ==================== REVIEWERS/REVIEW ==========================================
+
+// Get all articles assigned to the logged-in reviewer (list view)
+router.get("/my-reviews", verifyJWT, getMyAssignedArticlesController);
+
+// Get detailed information of a specific assigned article
+router.get(
+  "/assigned-article-details/:id",
+  verifyJWT,
+  getAssignedArticleDetailsController
+);
 
 // Add a review by a reviewer
 router.post("/:id/reviews", verifyJWT, submitReviewController);

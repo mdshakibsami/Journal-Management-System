@@ -51,7 +51,7 @@ export default function DashboardLayout() {
     { name: "Profile", icon: FaChartLine, path: "/dashboard/profile" },
     { name: "My Articles", icon: MdArticle, path: "/dashboard/articles" },
     { name: "All Articles", icon: FaList, path: "/dashboard/all-articles" },
-    { name: "Reviews", icon: FaFileAlt, path: "/dashboard/reviews" },
+    { name: "Reviews", icon: FaFileAlt, path: "/dashboard/review-articles" },
     { name: "Role Requests", icon: FaFileAlt, path: "/dashboard/role-requests" },
     { name: "Users", icon: FaUsers, path: "/dashboard/users" },
     { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
