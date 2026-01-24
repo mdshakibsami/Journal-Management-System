@@ -18,7 +18,7 @@ export const myArticleDetails = (id) => {
 };
 
 export const updateArticle = (id, formData) => {
-  return axiosApi.put(`/profile/articles/${id}`, formData, {
+  return axiosApi.put(`/articles/${id}`, formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
@@ -69,6 +69,11 @@ export const removeReviewer = (articleId, reviewerId) => {
 // Accept an article (Editor/Admin)
 export const acceptArticle = (articleId) => {
   return axiosApi.put(`/articles/${articleId}/accept`);
+};
+
+// Request revision for an article (Editor/Admin)
+export const requestRevision = (articleId, message) => {
+  return axiosApi.put(`/articles/${articleId}/revision-required`, { message });
 };
 
 // ==================== REVIEWER APIs ====================

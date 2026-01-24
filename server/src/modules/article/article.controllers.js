@@ -23,7 +23,7 @@ const getPublishedArticlesController = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(
-      new ApiResponse(200, articles, "Published articles fetched successfully")
+      new ApiResponse(200, articles, "Published articles fetched successfully"),
     );
 });
 
@@ -57,8 +57,8 @@ const getPublishedArticleDetailController = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         article,
-        "Published article details fetched successfully"
-      )
+        "Published article details fetched successfully",
+      ),
     );
 });
 
@@ -96,8 +96,8 @@ const getAllArticlesController = asyncHandler(async (req, res) => {
           pages: Math.ceil(total / limit),
         },
       },
-      "Articles fetched successfully"
-    )
+      "Articles fetched successfully",
+    ),
   );
 });
 
@@ -106,41 +106,48 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
 
   const article = await Article.findById(id)
     .select(
-      "_id title abstract keywords authors manuscriptFile status version publishedDate history createdAt updatedAt assignedReviewers"
+      "_id title abstract keywords manuscriptFile status version publishedDate history createdAt updatedAt assignedReviewers",
     )
-    .populate("owner", "name email username")
-    .populate("authors.userId", "name email ORCID")
     .populate(
       "assignedReviewers.userId",
-      "name email username expertise organization ORCID profileImage"
+      "name email username expertise organization ORCID profileImage",
     );
 
   if (!article) throw new ApiError(404, "Article not found");
 
   // Fetch reviews for each assigned reviewer
   const articleWithReviews = article.toObject();
-  
-  if (articleWithReviews.assignedReviewers && articleWithReviews.assignedReviewers.length > 0) {
+
+  if (
+    articleWithReviews.assignedReviewers &&
+    articleWithReviews.assignedReviewers.length > 0
+  ) {
     articleWithReviews.assignedReviewers = await Promise.all(
       articleWithReviews.assignedReviewers.map(async (reviewer) => {
         // Find the review for this reviewer on this article
         const review = await Review.findOne({
           articleId: id,
-          reviewerId: reviewer.userId._id
-        }).select("commentsToEditor commentsToAuthor recommendation reviewFile isCompleted createdAt updatedAt");
+          reviewerId: reviewer.userId._id,
+        }).select(
+          "commentsToEditor commentsToAuthor recommendation reviewFile isCompleted createdAt updatedAt",
+        );
 
         return {
           ...reviewer,
-          review: review || null
+          review: review || null,
         };
-      })
+      }),
     );
   }
 
   return res
     .status(200)
     .json(
-      new ApiResponse(200, articleWithReviews, "Article details fetched successfully")
+      new ApiResponse(
+        200,
+        articleWithReviews,
+        "Article details fetched successfully",
+      ),
     );
 });
 
@@ -216,7 +223,7 @@ const submitArticleController = asyncHandler(async (req, res) => {
     return res
       .status(201)
       .json(
-        new ApiResponse(201, createdArticle, "Article submitted successfully")
+        new ApiResponse(201, createdArticle, "Article submitted successfully"),
       );
   } catch (error) {
     deleteArticleResources();
@@ -226,6 +233,7 @@ const submitArticleController = asyncHandler(async (req, res) => {
 
 // Edit a article by owner
 const updateArticleController = asyncHandler(async (req, res) => {
+  console.log("hit me");
   const articleId = req.params.id;
   const userId = req.user._id;
   const { title, abstract, keywords, authors } = req.body;
@@ -251,7 +259,7 @@ const updateArticleController = asyncHandler(async (req, res) => {
   if (!ALLOWED_STATUSES.includes(article.status)) {
     throw new ApiError(
       400,
-      `Article cannot be updated in '${article.status}' status.`
+      `Article cannot be updated in '${article.status}' status.`,
     );
   }
 
@@ -294,7 +302,9 @@ const updateArticleController = asyncHandler(async (req, res) => {
     // ---------- Update status if revision ----------
     if (article.status === "revision_required") {
       article.status = "revised";
+      console.log("revised");
     }
+    console.log("Not revised");
 
     // ---------- Add history ----------
     article.history.push({
@@ -316,8 +326,8 @@ const updateArticleController = asyncHandler(async (req, res) => {
           version: article.version,
           updatedAt: article.updatedAt,
         },
-        "Article updated successfully"
-      )
+        "Article updated successfully",
+      ),
     );
   } catch (error) {
     rollbackNewFiles();
@@ -368,7 +378,7 @@ const submitReviewController = asyncHandler(async (req, res) => {
   if (!recommendation || !validRecommendations.includes(recommendation)) {
     throw new ApiError(
       400,
-      `Recommendation must be one of: ${validRecommendations.join(", ")}`
+      `Recommendation must be one of: ${validRecommendations.join(", ")}`,
     );
   }
 
@@ -380,7 +390,7 @@ const submitReviewController = asyncHandler(async (req, res) => {
 
   // ------- Check Reviewer Assignment ---------------
   const reviewerAssignment = article.assignedReviewers.find(
-    (r) => r.userId.toString() === currentUser._id.toString()
+    (r) => r.userId.toString() === currentUser._id.toString(),
   );
 
   if (!reviewerAssignment) {
@@ -396,7 +406,7 @@ const submitReviewController = asyncHandler(async (req, res) => {
   if (existingReview) {
     throw new ApiError(
       400,
-      "You have already submitted a review for this article"
+      "You have already submitted a review for this article",
     );
   }
 
@@ -450,7 +460,7 @@ const editReviewController = asyncHandler(async (req, res) => {
   if (!recommendation || !validRecommendations.includes(recommendation)) {
     throw new ApiError(
       400,
-      `Recommendation must be one of: ${validRecommendations.join(", ")}`
+      `Recommendation must be one of: ${validRecommendations.join(", ")}`,
     );
   }
 
@@ -460,7 +470,7 @@ const editReviewController = asyncHandler(async (req, res) => {
 
   // ------- Check Reviewer Assignment ---------------
   const reviewerAssignment = article.assignedReviewers.find(
-    (r) => r.userId.toString() === currentUser._id.toString()
+    (r) => r.userId.toString() === currentUser._id.toString(),
   );
   if (!reviewerAssignment) {
     throw new ApiError(403, "You are not assigned to review this article");
@@ -475,7 +485,7 @@ const editReviewController = asyncHandler(async (req, res) => {
   if (!review) {
     throw new ApiError(
       404,
-      "No existing review found. Submit a new review instead."
+      "No existing review found. Submit a new review instead.",
     );
   }
 
@@ -521,7 +531,7 @@ const getArticleReviewersController = asyncHandler(async (req, res) => {
   // ------- Merge Reviews with Assigned Reviewers ---------------
   const reviewerData = article.assignedReviewers.map((r) => {
     const review = reviews.find(
-      (rev) => rev.reviewerId.toString() === r.userId._id.toString()
+      (rev) => rev.reviewerId.toString() === r.userId._id.toString(),
     );
 
     return {
@@ -542,30 +552,24 @@ const getArticleReviewersController = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         reviewerData,
-        "Reviewers and their reviews fetched successfully"
-      )
+        "Reviewers and their reviews fetched successfully",
+      ),
     );
 });
 
-// ==================== ACCEPTED Article ==========================================
+// ==================== ACCEPTED / REVISION REQUIRED Article ======================
 
 // Accepted article by admin or editor controller
 const acceptArticleController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
   const currentUser = req.user;
 
-  // Fetch the article
   const article = await Article.findById(articleId);
-
   if (!article) throw new ApiError(404, "Article not found");
-
   if (article.status === "accepted")
     throw new ApiError(400, "This is already accepted by the editor");
 
-  // Update article status
   article.status = "accepted";
-
-  // Log history
   article.history.push({
     action: "accepted",
     comment: `Article accepted by ${currentUser.name}`,
@@ -577,6 +581,33 @@ const acceptArticleController = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, article, "Article accepted successfully"));
+});
+
+// Mark revision required by admin or editor controller
+const requestRevisionController = asyncHandler(async (req, res) => {
+  const articleId = req.params.id;
+  const { message } = req.body;
+  const currentUser = req.user;
+
+  if (!message || !message.trim()) {
+    throw new ApiError(400, "Message to author is required");
+  }
+
+  const article = await Article.findById(articleId);
+  if (!article) throw new ApiError(404, "Article not found");
+
+  article.status = "revision_required";
+  article.history.push({
+    action: "revision_required",
+    comment: message.trim(),
+    editorId: currentUser._id,
+  });
+
+  await article.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, article, "Revision requested successfully"));
 });
 
 // Get all articles assigned to the logged-in reviewer (list view)
@@ -596,7 +627,7 @@ const getMyAssignedArticlesController = asyncHandler(async (req, res) => {
 
     // Find the current user's assignment details
     const myAssignment = articleObj.assignedReviewers.find(
-      (reviewer) => reviewer.userId.toString() === reviewerId.toString()
+      (reviewer) => reviewer.userId.toString() === reviewerId.toString(),
     );
 
     return {
@@ -616,8 +647,8 @@ const getMyAssignedArticlesController = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         articlesList,
-        "Assigned articles list fetched successfully"
-      )
+        "Assigned articles list fetched successfully",
+      ),
     );
 });
 
@@ -637,7 +668,7 @@ const getAssignedArticleDetailsController = asyncHandler(async (req, res) => {
     "assignedReviewers.userId": reviewerId,
   })
     .select(
-      "title abstract keywords manuscriptFile authors version status history createdAt assignedReviewers"
+      "title abstract keywords manuscriptFile authors version status history createdAt assignedReviewers",
     )
     .populate({
       path: "authors.userId",
@@ -647,7 +678,7 @@ const getAssignedArticleDetailsController = asyncHandler(async (req, res) => {
   if (!article) {
     throw new ApiError(
       404,
-      "Article not found or you are not assigned as a reviewer"
+      "Article not found or you are not assigned as a reviewer",
     );
   }
 
@@ -655,7 +686,7 @@ const getAssignedArticleDetailsController = asyncHandler(async (req, res) => {
 
   // Find the current user's assignment details
   const myAssignment = articleObj.assignedReviewers.find(
-    (reviewer) => reviewer.userId.toString() === reviewerId.toString()
+    (reviewer) => reviewer.userId.toString() === reviewerId.toString(),
   );
 
   // Check if the reviewer has already submitted a review
@@ -678,16 +709,18 @@ const getAssignedArticleDetailsController = asyncHandler(async (req, res) => {
     createdAt: articleObj.createdAt,
     myReviewStatus: myAssignment?.status || "pending",
     assignedAt: myAssignment?.assignedAt,
-    myReview: existingReview ? {
-      _id: existingReview._id,
-      commentsToEditor: existingReview.commentsToEditor,
-      commentsToAuthor: existingReview.commentsToAuthor,
-      recommendation: existingReview.recommendation,
-      reviewFile: existingReview.reviewFile,
-      isCompleted: existingReview.isCompleted,
-      createdAt: existingReview.createdAt,
-      updatedAt: existingReview.updatedAt,
-    } : null,
+    myReview: existingReview
+      ? {
+          _id: existingReview._id,
+          commentsToEditor: existingReview.commentsToEditor,
+          commentsToAuthor: existingReview.commentsToAuthor,
+          recommendation: existingReview.recommendation,
+          reviewFile: existingReview.reviewFile,
+          isCompleted: existingReview.isCompleted,
+          createdAt: existingReview.createdAt,
+          updatedAt: existingReview.updatedAt,
+        }
+      : null,
   };
 
   return res
@@ -696,8 +729,8 @@ const getAssignedArticleDetailsController = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         detailedArticle,
-        "Article details fetched successfully"
-      )
+        "Article details fetched successfully",
+      ),
     );
 });
 
@@ -710,6 +743,7 @@ export {
   submitReviewController,
   editReviewController,
   acceptArticleController,
+  requestRevisionController,
   getPublishedArticlesController,
   getPublishedArticleDetailController,
   deleteArticleController,

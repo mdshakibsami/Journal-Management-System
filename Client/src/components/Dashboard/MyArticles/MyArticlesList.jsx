@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { myArticles, myArticleDetails, deleteArticle } from "../../../api/article.api";
+import {
+  myArticles,
+  myArticleDetails,
+  deleteArticle,
+} from "../../../api/article.api";
 import { FaFileAlt, FaSpinner, FaEye, FaEdit, FaTrash } from "react-icons/fa";
 import Swal from "sweetalert2";
 import EditArticle from "./EditArticle";
@@ -149,7 +153,7 @@ export default function MyArticlesList({ refresh }) {
     if (result.isConfirmed) {
       try {
         await deleteArticle(id);
-        
+
         Swal.fire({
           icon: "success",
           title: "Deleted!",
@@ -251,7 +255,7 @@ export default function MyArticlesList({ refresh }) {
                 <td className="px-6 py-4">
                   <span
                     className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                      article.status
+                      article.status,
                     )}`}
                   >
                     {getStatusLabel(article.status)}
@@ -302,7 +306,9 @@ export default function MyArticlesList({ refresh }) {
 
                     {/* Delete */}
                     <button
-                      onClick={() => handleDeleteArticle(article._id, article.title)}
+                      onClick={() =>
+                        handleDeleteArticle(article._id, article.title)
+                      }
                       title="Delete article"
                       className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                     >

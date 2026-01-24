@@ -6,6 +6,7 @@ import {
   getRecommendedReviewers,
   assignReviewers,
   acceptArticle,
+  requestRevision,
 } from "../../api/article.api";
 import {
   FaSpinner,
@@ -37,6 +38,7 @@ export default function AllArticleDetailsPage() {
   const [reviewersLoading, setReviewersLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [accepting, setAccepting] = useState(false);
+  const [requestingRevision, setRequestingRevision] = useState(false);
 
   const normalizeId = (value) => (value ? value.toString() : "");
 
@@ -315,6 +317,80 @@ export default function AllArticleDetailsPage() {
     }
   };
 
+  const handleRequestRevision = async () => {
+    if (requestingRevision) return;
+
+    const result = await Swal.fire({
+      title: "Request revision?",
+      input: "textarea",
+      inputLabel: "Message to author",
+      inputPlaceholder: "Explain the required revisions...",
+      inputAttributes: {
+        "aria-label": "Message to author",
+      },
+      inputValidator: (value) => {
+        if (!value || !value.trim()) {
+          return "Message is required";
+        }
+        return null;
+      },
+      showCancelButton: true,
+      confirmButtonColor: "#ea580c",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "Send request",
+      cancelButtonText: "Cancel",
+      customClass: {
+        popup: "rounded-lg",
+        title: "text-lg",
+        htmlContainer: "text-sm",
+      },
+      didOpen: (popup) => {
+        popup.style.padding = "1.5rem";
+      },
+    });
+
+    if (!result.isConfirmed || !result.value) return;
+
+    const message = result.value.trim();
+    try {
+      setRequestingRevision(true);
+      await requestRevision(id, message);
+
+      const response = await getArticleDetails(id);
+      setArticle(response.data.data || response.data);
+
+      Swal.fire({
+        icon: "success",
+        title: "Revision requested",
+        text: "The author has been asked to revise the article.",
+        customClass: {
+          popup: "rounded-lg",
+          title: "text-lg",
+          htmlContainer: "text-sm",
+        },
+        didOpen: (popup) => {
+          popup.style.padding = "1.5rem";
+        },
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "Failed to request revision",
+        text: error.response?.data?.message || "Could not request a revision",
+        customClass: {
+          popup: "rounded-lg",
+          title: "text-lg",
+          htmlContainer: "text-sm",
+        },
+        didOpen: (popup) => {
+          popup.style.padding = "1.5rem";
+        },
+      });
+    } finally {
+      setRequestingRevision(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -357,12 +433,39 @@ export default function AllArticleDetailsPage() {
                 {getStatusLabel(article.status)}
               </span>
 
+              {/* Revision required */}
+              <button
+                onClick={handleRequestRevision}
+                disabled={
+                  requestingRevision ||
+                  article.status === "revision_required" ||
+                  article.status === "accepted" ||
+                  article.status === "published"
+                }
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                  requestingRevision ||
+                  article.status === "revision_required" ||
+                  article.status === "accepted" ||
+                  article.status === "published"
+                    ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+                    : "bg-orange-500 text-white hover:bg-orange-600"
+                }`}
+              >
+                {requestingRevision ? "Sending..." : "Revision Required"}
+              </button>
+
               {/* Accept button */}
               <button
                 onClick={handleAcceptArticle}
-                disabled={accepting || article.status === "accepted" || article.status === "published"}
+                disabled={
+                  accepting ||
+                  article.status === "accepted" ||
+                  article.status === "published"
+                }
                 className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                  accepting || article.status === "accepted" || article.status === "published"
+                  accepting ||
+                  article.status === "accepted" ||
+                  article.status === "published"
                     ? "bg-gray-300 text-gray-600 cursor-not-allowed"
                     : "bg-green-600 text-white hover:bg-green-700"
                 }`}
@@ -397,10 +500,7 @@ export default function AllArticleDetailsPage() {
               {article.owner?.userId && (
                 <div className="flex items-center gap-2">
                   <FaUser className="w-4 h-4" />
-                  <span>
-                    Owner:{" "}
-                    {article.owner.userId.name || article.owner.userId.username}
-                  </span>
+                  <span>{article.owner.userId.username}</span>
                 </div>
               )}
             </div>
@@ -426,45 +526,6 @@ export default function AllArticleDetailsPage() {
                   >
                     {keyword}
                   </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {article.authors && article.authors.length > 0 && (
-            <div className="p-6 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Authors
-              </h3>
-              <div className="space-y-3">
-                {article.authors.map((author, index) => (
-                  <div
-                    key={index}
-                    className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg"
-                  >
-                    <FaUser className="w-4 h-4 text-gray-400 mt-1" />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="font-medium text-gray-900">
-                          {author.name}
-                        </p>
-                        {author.isCorresponding && (
-                          <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
-                            Corresponding
-                          </span>
-                        )}
-                      </div>
-                      {author.affiliation && (
-                        <p className="text-sm text-gray-600">
-                          {author.affiliation}
-                        </p>
-                      )}
-                      <div className="flex gap-3 mt-1 text-xs text-gray-500">
-                        {author.email && <span>{author.email}</span>}
-                        {author.ORCID && <span>ORCID: {author.ORCID}</span>}
-                      </div>
-                    </div>
-                  </div>
                 ))}
               </div>
             </div>

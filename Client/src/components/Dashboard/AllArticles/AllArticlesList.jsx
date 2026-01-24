@@ -1,21 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  getAllArticles,
-  deleteArticleByAdmin,
-  getRecommendedReviewers,
-  assignReviewers,
-} from "../../../api/article.api";
-import {
-  FaFileAlt,
-  FaSpinner,
-  FaEye,
-  FaTrash,
-  FaUser,
-  FaSearch,
-  FaUserPlus,
-  FaTimes,
-} from "react-icons/fa";
+import { getAllArticles, deleteArticleByAdmin } from "../../../api/article.api";
+import { FaFileAlt, FaSpinner, FaEye, FaTrash, FaSearch } from "react-icons/fa";
 import Swal from "sweetalert2";
 
 export default function AllArticlesList({ refresh }) {
@@ -23,13 +9,6 @@ export default function AllArticlesList({ refresh }) {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [showReviewerModal, setShowReviewerModal] = useState(false);
-  const [selectedArticle, setSelectedArticle] = useState(null);
-  const [selectedReviewers, setSelectedReviewers] = useState([]);
-  const [recommendedReviewers, setRecommendedReviewers] = useState([]);
-  const [otherReviewers, setOtherReviewers] = useState([]);
-  const [reviewersLoading, setReviewersLoading] = useState(false);
-  const normalizeId = (id) => (id ? id.toString() : "");
 
   useEffect(() => {
     let isMounted = true;
@@ -82,96 +61,6 @@ export default function AllArticlesList({ refresh }) {
       isMounted = false;
     };
   }, [refresh]);
-
-  const handleOpenReviewerModal = async (article) => {
-    setSelectedArticle(article);
-    setSelectedReviewers([]);
-    setShowReviewerModal(true);
-    setReviewersLoading(true);
-
-    try {
-      const res = await getRecommendedReviewers(article._id);
-      const data = res?.data?.data || {};
-      setRecommendedReviewers(data.recommended || []);
-      setOtherReviewers(data.others || []);
-    } catch (error) {
-      Swal.fire({
-        icon: "error",
-        title: "Failed to load reviewers",
-        text:
-          error.response?.data?.message ||
-          "Could not fetch recommended reviewers",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
-      });
-      setRecommendedReviewers([]);
-      setOtherReviewers([]);
-    } finally {
-      setReviewersLoading(false);
-    }
-  };
-
-  const handleCloseReviewerModal = () => {
-    setShowReviewerModal(false);
-    setSelectedArticle(null);
-    setSelectedReviewers([]);
-    setRecommendedReviewers([]);
-    setOtherReviewers([]);
-  };
-
-  const handleToggleReviewer = (reviewerId) => {
-    const id = normalizeId(reviewerId);
-    if (!id) return;
-    setSelectedReviewers((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const handleAssignReviewers = async () => {
-    if (!selectedArticle) return;
-
-    try {
-      await assignReviewers(selectedArticle._id, selectedReviewers);
-
-      Swal.fire({
-        icon: "success",
-        title: "Reviewers Assigned!",
-        text: `${selectedReviewers.length} reviewer(s) assigned to "${selectedArticle?.title}"`,
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
-      });
-
-      handleCloseReviewerModal();
-    } catch (error) {
-      Swal.fire({
-        icon: "error",
-        title: "Assignment Failed",
-        text:
-          error.response?.data?.message ||
-          "Failed to assign reviewers. Please try again.",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
-      });
-    }
-  };
 
   const filteredArticles = articles.filter((article) => {
     const query = searchQuery.toLowerCase();
@@ -323,9 +212,7 @@ export default function AllArticlesList({ refresh }) {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                     Title
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                    Author
-                  </th>
+
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                     Status
                   </th>
@@ -370,23 +257,11 @@ export default function AllArticlesList({ refresh }) {
                         </div>
                       </td>
 
-                      {/* Author */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <FaUser className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-700">
-                            {article.owner?.userId?.name ||
-                              article.authors?.[0]?.name ||
-                              "Unknown"}
-                          </span>
-                        </div>
-                      </td>
-
                       {/* Status */}
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                            article.status
+                            article.status,
                           )}`}
                         >
                           {getStatusLabel(article.status)}
@@ -408,7 +283,7 @@ export default function AllArticlesList({ refresh }) {
                             year: "numeric",
                             month: "short",
                             day: "numeric",
-                          }
+                          },
                         )}
                       </td>
 
@@ -444,195 +319,6 @@ export default function AllArticlesList({ refresh }) {
           </div>
         </div>
       </div>
-
-      {/* Assign Reviewers Modal */}
-      {showReviewerModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
-            {/* Modal Header */}
-            <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900">
-                  Assign Reviewers
-                </h2>
-                <p className="text-sm text-gray-600 mt-1">
-                  {selectedArticle?.title}
-                </p>
-              </div>
-              <button
-                onClick={handleCloseReviewerModal}
-                className="text-gray-400 hover:text-gray-600 transition"
-              >
-                <FaTimes className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-              {/* Recommended Reviewers Section */}
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">
-                    Recommended
-                  </span>
-                  <span className="text-sm text-gray-500">
-                    Based on article keywords and expertise
-                  </span>
-                </h3>
-                <div className="space-y-2">
-                  {reviewersLoading ? (
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
-                      <FaSpinner className="w-4 h-4 animate-spin text-green-600" />
-                      Loading recommended reviewers...
-                    </div>
-                  ) : recommendedReviewers.length === 0 ? (
-                    <p className="text-sm text-gray-500">
-                      No recommended reviewers found for this article.
-                    </p>
-                  ) : (
-                    recommendedReviewers.map((reviewer) => {
-                      const reviewerId = normalizeId(reviewer._id || reviewer.id);
-                      if (!reviewerId) return null;
-                      return (
-                        <div
-                          key={reviewerId}
-                          className={`border rounded-lg p-4 cursor-pointer transition ${
-                            selectedReviewers.includes(reviewerId)
-                              ? "border-green-500 bg-green-50"
-                              : "border-gray-200 hover:border-green-300 hover:bg-gray-50"
-                          }`}
-                          onClick={() => handleToggleReviewer(reviewerId)}
-                        >
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3">
-                                <input
-                                  type="checkbox"
-                                  checked={selectedReviewers.includes(reviewerId)}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleToggleReviewer(reviewerId);
-                                  }}
-                                  className="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                                />
-                                <div>
-                                  <h4 className="font-medium text-gray-900">
-                                    {reviewer.name}
-                                  </h4>
-                                  <p className="text-sm text-gray-600 mt-1">
-                                    {(reviewer.expertise || []).length > 0
-                                      ? reviewer.expertise.join(", ")
-                                      : "No expertise listed"}
-                                  </p>
-                                  <p className="text-xs text-gray-500 mt-1">
-                                    {reviewer.email}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-
-              {/* Normal Reviewers Section */}
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <span className="bg-gray-100 text-gray-800 px-2 py-1 rounded text-sm">
-                    All Reviewers
-                  </span>
-                </h3>
-                <div className="space-y-2">
-                  {reviewersLoading ? (
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
-                      <FaSpinner className="w-4 h-4 animate-spin text-green-600" />
-                      Loading reviewers...
-                    </div>
-                  ) : otherReviewers.length === 0 ? (
-                    <p className="text-sm text-gray-500">
-                      No additional reviewers found.
-                    </p>
-                  ) : (
-                    otherReviewers.map((reviewer) => {
-                      const reviewerId = normalizeId(reviewer._id || reviewer.id);
-                      if (!reviewerId) return null;
-                      return (
-                        <div
-                          key={reviewerId}
-                          className={`border rounded-lg p-4 cursor-pointer transition ${
-                            selectedReviewers.includes(reviewerId)
-                              ? "border-green-500 bg-green-50"
-                              : "border-gray-200 hover:border-green-300 hover:bg-gray-50"
-                          }`}
-                          onClick={() => handleToggleReviewer(reviewerId)}
-                        >
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3">
-                                <input
-                                  type="checkbox"
-                                  checked={selectedReviewers.includes(reviewerId)}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleToggleReviewer(reviewerId);
-                                  }}
-                                  className="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                                />
-                                <div>
-                                  <h4 className="font-medium text-gray-900">
-                                    {reviewer.name}
-                                  </h4>
-                                  <p className="text-sm text-gray-600 mt-1">
-                                    {(reviewer.expertise || []).length > 0
-                                      ? reviewer.expertise.join(", ")
-                                      : "No expertise listed"}
-                                  </p>
-                                  <p className="text-xs text-gray-500 mt-1">
-                                    {reviewer.email}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-between">
-              <p className="text-sm text-gray-600">
-                {selectedReviewers.length} reviewer(s) selected
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={handleCloseReviewerModal}
-                  className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAssignReviewers}
-                  disabled={selectedReviewers.length === 0}
-                  className={`px-4 py-2 rounded-lg transition ${
-                    selectedReviewers.length === 0
-                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                      : "bg-green-600 text-white hover:bg-green-700"
-                  }`}
-                >
-                  Assign Reviewers
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

@@ -8,6 +8,7 @@ import {
   submitReviewController,
   editReviewController,
   acceptArticleController,
+  requestRevisionController,
   getPublishedArticlesController,
   getPublishedArticleDetailController,
   getPublicSingleArticleController,
@@ -98,6 +99,14 @@ router.put(
   verifyJWT,
   editorOrAdminMiddleware,
   acceptArticleController
+);
+
+// Mark revision required by editor or admin
+router.put(
+  "/:id/revision-required",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  requestRevisionController
 );
 
 export default router;

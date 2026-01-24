@@ -1,9 +1,6 @@
-import React, { useState } from "react";
 import AllArticlesList from "../../components/Dashboard/AllArticles/AllArticlesList";
 
 export default function AllArticles() {
-  const [refreshKey, setRefreshKey] = useState(0);
-
   return (
     <div className="p-6">
       <div className="mb-6">
@@ -13,7 +10,7 @@ export default function AllArticles() {
         </p>
       </div>
 
-      <AllArticlesList refresh={refreshKey} />
+      <AllArticlesList />
     </div>
   );
 }
