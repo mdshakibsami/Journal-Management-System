@@ -26,7 +26,7 @@ router.post("/logout", verifyJWT, logoutController);
 
 router.post("/refresh-token", refreshAccessTokenController);
 
-router.post("/reset-password", verifyJWT, resetPasswordController); // will be implemented in profile
+router.post("/reset-password", verifyJWT, resetPasswordController); 
 
 // forgot-password (public): accepts { email }
 router.post("/forgot-password", forgotPasswordController);

@@ -415,15 +415,6 @@ export default function AllArticlesList({ refresh }) {
                       {/* Actions */}
                       <td className="px-6 py-4">
                         <div className="flex justify-center gap-2">
-                          {/* Assign Reviewers */}
-                          <button
-                            onClick={() => handleOpenReviewerModal(article)}
-                            title="Assign reviewers"
-                            className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition"
-                          >
-                            <FaUserPlus className="w-4 h-4" />
-                          </button>
-
                           {/* View Details */}
                           <button
                             onClick={() => handleArticleDetails(article._id)}

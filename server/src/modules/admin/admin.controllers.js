@@ -19,7 +19,7 @@ const createIssueController = asyncHandler(async (req, res) => {
   if (existingIssue) {
     throw new ApiError(
       409,
-      `Issue Volume ${volume}, Number ${number}, Year ${year} already exists`
+      `Issue Volume ${volume}, Number ${number}, Year ${year} already exists`,
     );
   }
 
@@ -53,14 +53,14 @@ const getAcceptedArticlesController = asyncHandler(async (req, res) => {
     status: "accepted",
   })
     .select(
-      "title abstract authors version acceptedDate createdAt updatedAt status"
+      "title abstract authors version acceptedDate createdAt updatedAt status",
     )
     .sort({ updatedAt: -1 });
 
   return res
     .status(200)
     .json(
-      new ApiResponse(200, articles, "Accepted articles fetched successfully")
+      new ApiResponse(200, articles, "Accepted articles fetched successfully"),
     );
 });
 
@@ -107,7 +107,7 @@ const publishArticleToIssueController = asyncHandler(async (req, res) => {
 
   // Prevent Duplicate Linking
   const alreadyInIssue = issue.articles.some(
-    (id) => id.toString() === article._id.toString()
+    (id) => id.toString() === article._id.toString(),
   );
   if (alreadyInIssue) {
     throw new ApiError(400, "Article already exists in this issue");
@@ -142,8 +142,8 @@ const publishArticleToIssueController = asyncHandler(async (req, res) => {
         status: article.status,
         publishedDate: article.publishedDate,
       },
-      "Article published successfully"
-    )
+      "Article published successfully",
+    ),
   );
 });
 
@@ -193,7 +193,7 @@ const getUsersWithPendingRoleRequestsController = asyncHandler(
       data: result,
       count: result.length,
     });
-  }
+  },
 );
 
 const handleRoleRequestController = asyncHandler(async (req, res) => {
@@ -236,81 +236,72 @@ const handleRoleRequestController = asyncHandler(async (req, res) => {
   });
 });
 
-// Get recommended reviewers for an article based on expertise matching
 const getRecommendedReviewersController = asyncHandler(async (req, res) => {
   const { articleId } = req.params;
+  const { search = "" } = req.query;
 
-  // Find the article to get its keywords
+  // ---------- Fetch Article ----------
   const article = await Article.findById(articleId).select("keywords owner");
-
   if (!article) {
     throw new ApiError(404, "Article not found");
   }
 
   const articleKeywords = article.keywords || [];
-  const articleOwnerId = article.owner?.userId?.toString();
+  const ownerId = article.owner?.userId?.toString();
 
-  // Find recommended users: those who have at least one expertise matching article keywords
-  // Exclude the article owner and only include reviewers/editors
-  const recommendedUsers = await User.find({
-    _id: { $ne: articleOwnerId }, // Exclude article owner
-    role: { $in: ["reviewer"] }, // Only reviewers and editors
-    expertise: {
-      $elemMatch: {
-        $in: articleKeywords.map((keyword) => new RegExp(keyword, "i")),
-      },
-    },
+  // ---------- Base Reviewer Filter ----------
+  const baseFilter = {
+    role: "reviewer",
     isActive: true,
     isBanned: false,
-  })
+    _id: { $ne: ownerId },
+  };
+
+  // ---------- Search Filter ----------
+  if (search) {
+    baseFilter.$or = [
+      { name: new RegExp(search, "i") },
+      { username: new RegExp(search, "i") },
+      { email: new RegExp(search, "i") },
+    ];
+  }
+
+  // ---------- Fetch Reviewers ----------
+  const users = await User.find(baseFilter)
     .select(
-      "name email username expertise organization ORCID profileImage role"
+      "name username email expertise organization ORCID profileImage role",
     )
-    .limit(20); // Limit recommended to 20
+    .limit(50);
 
-  // Get 10 random users (reviewers/editors) regardless of expertise match
-  // Exclude article owner and already recommended users
-  const recommendedUserIds = recommendedUsers.map((user) =>
-    user._id.toString()
-  );
+  // ---------- Keyword Matching Logic ----------
+  const reviewersWithRecommendation = users.map((user) => {
+    const expertise = user.expertise || [];
 
-  const randomUsers = await User.aggregate([
-    {
-      $match: {
-        _id: {
-          $ne: articleOwnerId,
-          $nin: recommendedUsers.map((u) => u._id),
-        },
-        role: { $in: ["reviewer"] },
-        isActive: true,
-        isBanned: false,
-      },
-    },
-    { $sample: { size: 10 } },
-    {
-      $project: {
-        name: 1,
-        email: 1,
-        username: 1,
-        expertise: 1,
-        organization: 1,
-        ORCID: 1,
-        profileImage: 1,
-        role: 1,
-      },
-    },
-  ]);
+    const isRecommended = expertise.some((exp) =>
+      articleKeywords.some((keyword) => new RegExp(keyword, "i").test(exp)),
+    );
 
-  return res.status(200).json(
-    new ApiResponse(
-      200,
-      {
-        recommended: recommendedUsers,
-        others: randomUsers,
-      },
-      "Reviewers fetched successfully"
-    )
-  );
+    return {
+      ...user.toObject(),
+      recommended: isRecommended,
+    };
+  });
+
+  // ---------- Optional Sorting ----------
+  reviewersWithRecommendation.sort((a, b) => {
+    if (b.recommended === a.recommended) return 0;
+    return b.recommended ? -1 : 1;
+  });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        reviewersWithRecommendation,
+        "Reviewers fetched successfully",
+      ),
+    );
 });
 
 // Assigning multiple reviewers to the article
@@ -338,7 +329,7 @@ const assignReviewersController = asyncHandler(async (req, res) => {
   if (article.status !== "submitted") {
     throw new ApiError(
       403,
-      `You cannot assign reviewers to article with ${article.status} status`
+      `You cannot assign reviewers to article with ${article.status} status`,
     );
   }
 
@@ -355,7 +346,7 @@ const assignReviewersController = asyncHandler(async (req, res) => {
 
   // ------- Prepare Append-Only Assignments ---------------
   const existingReviewerIds = new Set(
-    article.assignedReviewers.map((r) => r.userId.toString())
+    article.assignedReviewers.map((r) => r.userId.toString()),
   );
 
   const newAssignments = [];
@@ -414,7 +405,7 @@ const removeReviewerController = asyncHandler(async (req, res) => {
 
   // ----------------- Check Reviewer Assignment -----------------------------------
   const reviewerIndex = article.assignedReviewers.findIndex(
-    (r) => r.userId.toString() === reviewerId
+    (r) => r.userId.toString() === reviewerId,
   );
 
   if (reviewerIndex === -1) {
@@ -432,7 +423,7 @@ const removeReviewerController = asyncHandler(async (req, res) => {
   if (existingReview) {
     throw new ApiError(
       400,
-      "Reviewer has already submitted a review and cannot be removed"
+      "Reviewer has already submitted a review and cannot be removed",
     );
   }
 

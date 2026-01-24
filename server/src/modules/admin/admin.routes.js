@@ -26,7 +26,7 @@ router.get(
   "/all-users",
   verifyJWT,
   editorOrAdminMiddleware,
-  getAllUsersController
+  getAllUsersController,
 );
 
 router.delete("/user/:id", verifyJWT, adminMiddleware, deleteUserController);
@@ -36,7 +36,7 @@ router.get(
   "/recommended-reviewers/:articleId",
   verifyJWT,
   editorOrAdminMiddleware,
-  getRecommendedReviewersController
+  getRecommendedReviewersController,
 );
 
 // ========================= Assigning and deleting reviwer ===============
@@ -45,7 +45,7 @@ router.post(
   "/:id/assign-reviewers",
   verifyJWT,
   editorOrAdminMiddleware,
-  assignReviewersController
+  assignReviewersController,
 );
 
 // Delete a reviewer
@@ -53,7 +53,7 @@ router.delete(
   "/:id/reviewers/:reviewerId",
   verifyJWT,
   editorOrAdminMiddleware,
-  removeReviewerController
+  removeReviewerController,
 );
 
 // ================== Admin ============================
@@ -63,7 +63,7 @@ router.get(
   "/pending-role-requests",
   verifyJWT,
   adminMiddleware,
-  getUsersWithPendingRoleRequestsController
+  getUsersWithPendingRoleRequestsController,
 );
 
 // Admin approves/rejects a role request
@@ -71,9 +71,8 @@ router.patch(
   "/role-request/:userId",
   verifyJWT,
   adminMiddleware,
-  handleRoleRequestController
+  handleRoleRequestController,
 );
-
 
 // Create a new issue
 router.post("/create-issue", verifyJWT, adminMiddleware, createIssueController);
@@ -81,16 +80,13 @@ router.post("/create-issue", verifyJWT, adminMiddleware, createIssueController);
 // Get all the issues
 router.get("/all-issues", verifyJWT, adminMiddleware, getAllIssueIdsController);
 
-
-
-
 // NOTE:
 // Admin: Get all accepted articles (not published)
 router.get(
   "/accepted",
   verifyJWT,
   adminMiddleware,
-  getAcceptedArticlesController
+  getAcceptedArticlesController,
 );
 
 // Admin: Publish an accepted article
@@ -98,7 +94,7 @@ router.put(
   "/:id/publish",
   verifyJWT,
   adminMiddleware,
-  publishArticleToIssueController
+  publishArticleToIssueController,
 );
 
 export default router;

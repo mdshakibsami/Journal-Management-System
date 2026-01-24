@@ -47,8 +47,11 @@ export const deleteArticleByAdmin = (id) => {
 };
 
 // Get recommended reviewers for an article (Editor/Admin)
-export const getRecommendedReviewers = (articleId) => {
-  return axiosApi.get(`/admin/recommended-reviewers/${articleId}`);
+export const getRecommendedReviewers = (articleId, search = "") => {
+  const params = search ? { search } : {};
+  return axiosApi.get(`/admin/recommended-reviewers/${articleId}`, {
+    params,
+  });
 };
 
 // Assign reviewers to an article (Admin)
@@ -61,6 +64,11 @@ export const assignReviewers = (articleId, reviewerIds) => {
 // Delete/Remove a reviewer from an article (Admin)
 export const removeReviewer = (articleId, reviewerId) => {
   return axiosApi.delete(`/admin/${articleId}/reviewers/${reviewerId}`);
+};
+
+// Accept an article (Editor/Admin)
+export const acceptArticle = (articleId) => {
+  return axiosApi.put(`/articles/${articleId}/accept`);
 };
 
 // ==================== REVIEWER APIs ====================
@@ -84,5 +92,3 @@ export const submitReview = (articleId, reviewData) => {
 export const editReview = (articleId, reviewData) => {
   return axiosApi.put(`/articles/${articleId}/reviews`, reviewData);
 };
-
-
