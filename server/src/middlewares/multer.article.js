@@ -27,12 +27,12 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  // Allow PDF for manuscript and images for cover
-  if (file.fieldname === "manuscript") {
+  // Allow PDF for manuscript, proof copy and images for cover
+  if (file.fieldname === "manuscript" || file.fieldname === "proofCopy") {
     if (file.mimetype === "application/pdf") {
       cb(null, true);
     } else {
-      cb(new Error("Manuscript must be a PDF file"), false);
+      cb(new Error("File must be a PDF"), false);
     }
   } else if (file.fieldname === "cover") {
     if (file.mimetype.startsWith("image/")) {

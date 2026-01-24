@@ -37,7 +37,7 @@ router.post(
   "/submit",
   verifyJWT,
   uploadArticle.single("manuscript"),
-  submitArticleController
+  submitArticleController,
 );
 
 // Owner can edit when the status is submitted or revision_required
@@ -45,7 +45,7 @@ router.put(
   "/:id",
   verifyJWT,
   uploadArticle.single("manuscript"),
-  updateArticleController
+  updateArticleController,
 );
 
 // Get all articles by admin or editor
@@ -53,7 +53,7 @@ router.get(
   "/all",
   verifyJWT,
   editorOrAdminMiddleware,
-  getAllArticlesController
+  getAllArticlesController,
 );
 
 // Get single article details by admin or editor
@@ -61,7 +61,7 @@ router.get(
   "/all/:id",
   verifyJWT,
   editorOrAdminMiddleware,
-  getPublicSingleArticleController
+  getPublicSingleArticleController,
 );
 
 // Delete single article by admin or editor
@@ -69,7 +69,7 @@ router.delete(
   "/:id",
   verifyJWT,
   editorOrAdminMiddleware,
-  deleteArticleController
+  deleteArticleController,
 );
 
 // ==================== REVIEWERS/REVIEW ==========================================
@@ -81,7 +81,7 @@ router.get("/my-reviews", verifyJWT, getMyAssignedArticlesController);
 router.get(
   "/assigned-article-details/:id",
   verifyJWT,
-  getAssignedArticleDetailsController
+  getAssignedArticleDetailsController,
 );
 
 // Add a review by a reviewer
@@ -98,7 +98,7 @@ router.put(
   "/:id/accept",
   verifyJWT,
   editorOrAdminMiddleware,
-  acceptArticleController
+  acceptArticleController,
 );
 
 // Mark revision required by editor or admin
@@ -106,7 +106,7 @@ router.put(
   "/:id/revision-required",
   verifyJWT,
   editorOrAdminMiddleware,
-  requestRevisionController
+  requestRevisionController,
 );
 
 export default router;

@@ -23,6 +23,8 @@ import RoleRequests from "../pages/Dashboard/RoleRequests";
 import Users from "../pages/Dashboard/Users";
 import Issues from "../pages/Dashboard/Issues";
 import Publications from "../pages/Dashboard/Publications";
+import AcceptedArticles from "../pages/Dashboard/AcceptedArticles";
+import AcceptedArticleDetailsPage from "../pages/Dashboard/AcceptedArticleDetailsPage";
 import ProfileContainer from "../features/profile/ProfileContainer";
 
 export const router = createBrowserRouter([
@@ -95,6 +97,14 @@ export const router = createBrowserRouter([
           {
             path: "all-articles/:id",
             Component: AllArticleDetailsPage,
+          },
+          {
+            path: "accepted-articles",
+            Component: AcceptedArticles,
+          },
+          {
+            path: "accepted-articles/:id",
+            Component: AcceptedArticleDetailsPage,
           },
           {
             path: "reviews",

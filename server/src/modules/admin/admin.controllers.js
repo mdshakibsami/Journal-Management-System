@@ -448,8 +448,85 @@ const removeReviewerController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, article, "Reviewer removed successfully"));
 });
 
+// Get a specific accepted article details
+const getAcceptedArticlesDetailsController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const article = await Article.findById(id)
+    .populate("owner", "name email username role")
+    .populate("issue", "volume number year");
+
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  if (article.status !== "accepted") {
+    throw new ApiError(400, "Article is not in accepted status");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        article,
+        "Accepted article details fetched successfully",
+      ),
+    );
+});
+
+// Upload proof copy for accepted article
+const uploadProofCopyController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  if (!req.file) {
+    throw new ApiError(400, "Proof copy file is required");
+  }
+
+  const article = await Article.findById(id);
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  if (article.status !== "accepted") {
+    throw new ApiError(400, "Only accepted articles can have proof copy");
+  }
+
+  // Delete old proof copy if exists
+  if (article.proofCopyFile) {
+    const fileDeleting = await import("../../utils/fileDeleting.js");
+    try {
+      fileDeleting.default(article.proofCopyFile);
+    } catch (err) {
+      console.log("Error deleting old proof copy:", err);
+    }
+  }
+
+  // Update article with new proof copy
+  article.proofCopyFile = req.file.filename;
+  article.history.push({
+    action: "Proof copy uploaded",
+    comment: `Proof copy file: ${req.file.filename}`,
+    editorId: req.user?._id,
+  });
+
+  await article.save();
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        article,
+        "Proof copy uploaded successfully",
+      ),
+    );
+});
+
 export {
   getAcceptedArticlesController,
+  getAcceptedArticlesDetailsController,
+  uploadProofCopyController,
   getAllIssueIdsController,
   publishArticleToIssueController,
   createIssueController,

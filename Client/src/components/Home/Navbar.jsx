@@ -58,7 +58,7 @@ export default function Navbar() {
               to="/#journals"
               className={() => navClass(hash === "#journals")}
             >
-              Journals
+              Volumes
             </NavLink>
             <NavLink
               to="/#articles"

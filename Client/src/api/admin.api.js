@@ -32,3 +32,25 @@ export const getAllIssues = () => {
 export const createIssue = (issueData) => {
   return axiosApi.post("/admin/create-issue", issueData);
 };
+
+// Get all accepted articles (Admin only)
+export const getAcceptedArticles = () => {
+  return axiosApi.get("/admin/accepted");
+};
+
+// Get specific accepted article details (Admin only)
+export const getAcceptedArticleDetails = (articleId) => {
+  return axiosApi.get(`/admin/accepted/${articleId}`);
+};
+
+// Publish an accepted article to issue (Admin only)
+export const publishArticle = (articleId, issueId) => {
+  return axiosApi.put(`/admin/${articleId}/publish`, { issueId });
+};
+
+// Upload proof copy for accepted article (Admin only)
+export const uploadProofCopy = (articleId, formData) => {
+  return axiosApi.post(`/admin/accepted/${articleId}/proof-copy`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+};

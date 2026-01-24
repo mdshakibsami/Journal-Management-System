@@ -4,11 +4,14 @@ import {
   editorOrAdminMiddleware,
   verifyJWT,
 } from "../../middlewares/authMiddleware.js";
+import uploadArticle from "../../middlewares/multer.article.js";
 import {
   assignReviewersController,
   createIssueController,
   deleteUserController,
   getAcceptedArticlesController,
+  getAcceptedArticlesDetailsController,
+  uploadProofCopyController,
   getAllIssueIdsController,
   getAllUsersController,
   getRecommendedReviewersController,
@@ -80,13 +83,30 @@ router.post("/create-issue", verifyJWT, adminMiddleware, createIssueController);
 // Get all the issues
 router.get("/all-issues", verifyJWT, adminMiddleware, getAllIssueIdsController);
 
-// NOTE:
 // Admin: Get all accepted articles (not published)
 router.get(
   "/accepted",
   verifyJWT,
   adminMiddleware,
   getAcceptedArticlesController,
+);
+
+// Get all the a specific article details
+router.get(
+  "/accepted/:id",
+  verifyJWT,
+  adminMiddleware,
+  getAcceptedArticlesDetailsController,
+);
+
+
+// Upload proof copy for accepted article
+router.post(
+  "/accepted/:id/proof-copy",
+  verifyJWT,
+  adminMiddleware,
+  uploadArticle.single("proofCopy"),
+  uploadProofCopyController,
 );
 
 // Admin: Publish an accepted article
