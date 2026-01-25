@@ -15,12 +15,15 @@ export default function LoginContainer() {
   const handleSubmit = async (formData) => {
     try {
       setError(null);
+
+      /* formData এখন captchaToken সহ আসছে */
       await login(formData);
-      // If login succeeds, navigate to home
+
       navigate("/");
     } catch (err) {
-      // Extract error message from backend response
-      const errorMessage = err.response?.data?.message || err.message || "Invalid credentials";
+      const errorMessage =
+        err.response?.data?.message || err.message || "Invalid credentials";
+
       console.error("Login error in container:", errorMessage);
       setError(errorMessage);
     }

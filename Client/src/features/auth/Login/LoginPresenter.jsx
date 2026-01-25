@@ -1,27 +1,41 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import Loader from "../../../components/Shared/Loader";
 import loginIllustration from "../../../assets/login.svg";
+import ReCAPTCHA from "react-google-recaptcha";
 
 export default function LoginPresenter({ onSubmit, loading, error }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState(null);
+
+  const recaptchaRef = useRef(null);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
     const isEmail = (value) => {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     };
 
+    let finalEmail = email;
+    let finalUsername = username;
+
     if (!isEmail(email)) {
-      setUsername(email);
-      setEmail("");
+      finalUsername = email;
+      finalEmail = "";
     }
-    console.log("username", email, username);
-    onSubmit({ email, username, password });
+    onSubmit({
+      email: finalEmail,
+      username: finalUsername,
+      password,
+      captchaToken,
+    });
+    recaptchaRef.current.reset();
+    setCaptchaToken(null);
   };
 
   return (
@@ -87,10 +101,17 @@ export default function LoginPresenter({ onSubmit, loading, error }) {
               </div>
             </div>
 
+            {/* 🆕 CAPTCHA UI */}
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+              onChange={(token) => setCaptchaToken(token)}
+            />
+
             <div className="flex items-center justify-between text-sm">
               <Link
                 to="/auth/forget-password"
-                className="text-red-500  hover:text-green-800"
+                className="text-red-500 hover:text-green-800"
               >
                 Forgot password ?
               </Link>
