@@ -263,6 +263,7 @@ const getRecommendedReviewersController = asyncHandler(async (req, res) => {
       { name: new RegExp(search, "i") },
       { username: new RegExp(search, "i") },
       { email: new RegExp(search, "i") },
+      { expertise: new RegExp(search, "i") },
     ];
   }
 
@@ -514,13 +515,7 @@ const uploadProofCopyController = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(
-      new ApiResponse(
-        200,
-        article,
-        "Proof copy uploaded successfully",
-      ),
-    );
+    .json(new ApiResponse(200, article, "Proof copy uploaded successfully"));
 });
 
 export {
