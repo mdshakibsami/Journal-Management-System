@@ -21,10 +21,10 @@ const sendingGeneralEmail = async (options) => {
       subject: options.subject,
       html: options.htmlContent,
     });
+    if (info) console.log("Email send sucessfully.....");
   } catch (err) {
     throw new Error(`Failed to send email: ${err.message}`);
   }
 };
 
 export default sendingGeneralEmail;
-

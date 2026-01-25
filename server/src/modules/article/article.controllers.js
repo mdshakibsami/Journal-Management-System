@@ -7,6 +7,7 @@ import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 import path from "path";
 import { User } from "../../models/user.model.js";
 import { Review } from "../../models/review.model.js";
+import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 
 // ##################### PUBLIC CONTROLLERS #########################################
 
@@ -464,6 +465,49 @@ const submitReviewController = asyncHandler(async (req, res) => {
 
   await article.save();
 
+  // ------- Send Email to Editor ---------------
+  const editorAssignment = article.assignedReviewers.find(
+    (r) => r.userId.toString() === currentUser._id.toString(),
+  );
+  const editorId = editorAssignment?.assignedBy;
+
+  if (editorId) {
+    const editor = await User.findById(editorId);
+    if (editor && editor.email) {
+      const recommendationText = review.recommendation
+        .replace(/_/g, " ")
+        .toUpperCase();
+
+      const emailSubject = `Review Submitted: ${article.title}`;
+      const htmlContent = `
+        <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
+          <h3>Dear ${editor.name},</h3>
+          <p>Reviewer <strong>${currentUser.name}</strong> has submitted a review for the article <strong>"${article.title}"</strong>.</p>
+          <div style="margin: 20px 0; padding: 15px; background: #f3f4f6; border-left: 4px solid #4f46e5;">
+            <p><strong>Recommendation:</strong> ${recommendationText}</p>
+            ${review.commentsToAuthor ? `<p><strong>Comments to Author:</strong></p><p>${review.commentsToAuthor}</p>` : ""}
+            ${review.commentsToEditor ? `<p><strong>Comments to Editor (Private):</strong></p><p>${review.commentsToEditor}</p>` : ""}
+          </div>
+          <p>Please log in to your editor dashboard to view the complete review details.</p>
+          <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
+            This is an automated email from the Journal Management System.
+          </p>
+        </div>
+      `;
+
+      sendingGeneralEmail({
+        email: editor.email,
+        subject: emailSubject,
+        htmlContent,
+      }).catch((err) =>
+        console.error(
+          `Failed to send review notification to ${editor.email}:`,
+          err.message,
+        ),
+      );
+    }
+  }
+
   return res
     .status(201)
     .json(new ApiResponse(201, review, "Review submitted successfully"));
@@ -560,6 +604,50 @@ const respondToReviewInvitationController = asyncHandler(async (req, res) => {
 
   await article.save();
 
+  // ------- Send Email to Editor ---------------
+  const editorId = reviewerAssignment.assignedBy;
+  if (editorId) {
+    const editor = await User.findById(editorId);
+    if (editor && editor.email) {
+      const responseText = response === "accepted" ? "accepted" : "declined";
+      const emailSubject = `Review Invitation ${response.toUpperCase()}: ${article.title}`;
+
+      const htmlContent = `
+        <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
+          <h3>Dear ${editor.name},</h3>
+          <p>Reviewer <strong>${currentUser.name}</strong> has <strong>${responseText}</strong> the review invitation for the article <strong>"${article.title}"</strong>.</p>
+          ${
+            response === "accepted"
+              ? `
+            <div style="margin: 20px 0; padding: 15px; background: #dcfce7; border-left: 4px solid #22c55e;">
+              <p><strong>Status:</strong> The reviewer has accepted and will submit their review by <strong>${reviewerAssignment.reviewDeadline.toLocaleDateString()}</strong>.</p>
+            </div>
+          `
+              : `
+            <div style="margin: 20px 0; padding: 15px; background: #fee2e2; border-left: 4px solid #ef4444;">
+              <p><strong>Status:</strong> The reviewer has declined this review request. You may need to assign another reviewer.</p>
+            </div>
+          `
+          }
+          <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
+            This is an automated email from the Journal Management System.
+          </p>
+        </div>
+      `;
+
+      sendingGeneralEmail({
+        email: editor.email,
+        subject: emailSubject,
+        htmlContent,
+      }).catch((err) =>
+        console.error(
+          `Failed to send invitation response notification to ${editor.email}:`,
+          err.message,
+        ),
+      );
+    }
+  }
+
   return res.status(200).json(
     new ApiResponse(
       200,
@@ -650,6 +738,49 @@ const editReviewController = asyncHandler(async (req, res) => {
 
   await article.save();
 
+  // ------- Send Email to Editor ---------------
+  const editorAssignment = article.assignedReviewers.find(
+    (r) => r.userId.toString() === currentUser._id.toString(),
+  );
+  const editorId = editorAssignment?.assignedBy;
+
+  if (editorId) {
+    const editor = await User.findById(editorId);
+    if (editor && editor.email) {
+      const recommendationText = review.recommendation
+        .replace(/_/g, " ")
+        .toUpperCase();
+
+      const emailSubject = `Review Updated: ${article.title}`;
+      const htmlContent = `
+        <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
+          <h3>Dear ${editor.name},</h3>
+          <p>Reviewer <strong>${currentUser.name}</strong> has updated their review for the article <strong>"${article.title}"</strong>.</p>
+          <div style="margin: 20px 0; padding: 15px; background: #f3f4f6; border-left: 4px solid #4f46e5;">
+            <p><strong>Recommendation:</strong> ${recommendationText}</p>
+            ${review.commentsToAuthor ? `<p><strong>Comments to Author:</strong></p><p>${review.commentsToAuthor}</p>` : ""}
+            ${review.commentsToEditor ? `<p><strong>Comments to Editor (Private):</strong></p><p>${review.commentsToEditor}</p>` : ""}
+          </div>
+          <p>Please log in to your editor dashboard to view the updated review details.</p>
+          <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
+            This is an automated email from the Journal Management System.
+          </p>
+        </div>
+      `;
+
+      sendingGeneralEmail({
+        email: editor.email,
+        subject: emailSubject,
+        htmlContent,
+      }).catch((err) =>
+        console.error(
+          `Failed to send review update notification to ${editor.email}:`,
+          err.message,
+        ),
+      );
+    }
+  }
+
   return res
     .status(200)
     .json(new ApiResponse(200, review, "Review updated successfully"));
@@ -708,7 +839,7 @@ const acceptArticleController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
   const currentUser = req.user;
 
-  const article = await Article.findById(articleId);
+  const article = await Article.findById(articleId).populate("owner.userId");
   if (!article) throw new ApiError(404, "Article not found");
   if (article.status === "accepted")
     throw new ApiError(400, "This is already accepted by the editor");
@@ -721,6 +852,129 @@ const acceptArticleController = asyncHandler(async (req, res) => {
   });
 
   await article.save();
+
+  // ------- Send Congratulation Email to Author -------
+  const author = article.owner.userId;
+  if (author && author.email) {
+    const emailSubject = `Congratulations! Your Article Has Been Accepted: ${article.title}`;
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
+        <h2 style="color: #22c55e;">🎉 Congratulations, ${author.name}!</h2>
+        
+        <p>We are delighted to inform you that your article <strong>"${article.title}"</strong> has been <strong>accepted for publication</strong>!</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: #dcfce7; border-left: 4px solid #22c55e;">
+          <p><strong>Next Steps:</strong></p>
+          <ol style="margin: 10px 0; padding-left: 20px;">
+            <li>Please <strong>review and sign the publication contract</strong> (attached or available in your dashboard)</li>
+            <li>Upload the <strong>proof copy</strong> of your manuscript with any final corrections</li>
+            <li>Submit the signed contract along with the proof copy</li>
+          </ol>
+        </div>
+        
+        <p><strong>What happens next?</strong></p>
+        <ul style="margin: 10px 0; padding-left: 20px;">
+          <li>Our production team will process your proof copy</li>
+          <li>Your article will be assigned to the next available issue</li>
+          <li>You will be notified once your article is published</li>
+          <li>Your article will be available online and in print</li>
+        </ul>
+        
+        <p style="margin-top: 24px; color: #555;">
+          Please log in to your author dashboard to access the contract and submit the proof copy.
+        </p>
+        
+        <p style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #ddd; font-size: 0.9em; color: #666;">
+          If you have any questions regarding the publication process or need assistance with the contract and proof copy submission, please contact our editorial team.
+        </p>
+        
+        <p style="margin-top: 16px; font-size: 0.85em; color: #999;">
+          This is an automated email from the Journal Management System.
+        </p>
+      </div>
+    `;
+
+    sendingGeneralEmail({
+      email: author.email,
+      subject: emailSubject,
+      htmlContent,
+    }).catch((err) =>
+      console.error(
+        `Failed to send acceptance email to ${author.email}:`,
+        err.message,
+      ),
+    );
+  }
+
+  // ------- Send Contract Email to Author -------
+  if (author && author.email) {
+    const emailSubject = `Publication Contract for: ${article.title}`;
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
+        <h3>Publication Contract Agreement</h3>
+        
+        <p>Dear ${author.name},</p>
+        
+        <p>As your article <strong>"${article.title}"</strong> has been accepted for publication, we require you to review and sign the publication contract below.</p>
+        
+        <div style="margin: 20px 0; padding: 20px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px;">
+          <h4 style="margin-top: 0;">PUBLICATION CONTRACT</h4>
+          
+          <p><strong>Article Title:</strong> ${article.title}</p>
+          <p><strong>Authors:</strong> ${article.authors.map((a) => a.name).join(", ")}</p>
+          <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+          
+          <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
+          
+          <h5>Terms of Agreement:</h5>
+          <ol style="font-size: 0.95em; line-height: 1.8;">
+            <li>The author(s) grant the journal exclusive publication rights for the submitted article.</li>
+            <li>The author(s) confirm that the article is original and has not been previously published.</li>
+            <li>The author(s) agree to the editing and publication process as outlined by the journal.</li>
+            <li>The author(s) retain the right to use the article for academic and non-commercial purposes.</li>
+            <li>The author(s) acknowledge receipt of the publication contract and agree to its terms.</li>
+          </ol>
+          
+          <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
+          
+          <p><strong>Signature:</strong> _____________________</p>
+          <p><strong>Date:</strong> _____________________</p>
+        </div>
+        
+        <div style="margin: 20px 0; padding: 15px; background: #fef3c7; border-left: 4px solid #f59e0b;">
+          <p><strong>⚠️ Important:</strong></p>
+          <ul style="margin: 10px 0; padding-left: 20px;">
+            <li>Print and sign this contract, or sign it digitally if available</li>
+            <li>Return the signed contract along with your proof copy</li>
+            <li>Submission deadline: ${new Date(new Date().getTime() + 14 * 24 * 60 * 60 * 1000).toLocaleDateString()} (14 days from now)</li>
+          </ul>
+        </div>
+        
+        <p style="margin-top: 24px; color: #555;">
+          Please log in to your author dashboard to upload the signed contract and proof copy.
+        </p>
+        
+        <p style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #ddd; font-size: 0.9em; color: #666;">
+          If you have any questions about the contract or need clarification on any terms, please contact our editorial office immediately. We are here to help!
+        </p>
+        
+        <p style="margin-top: 16px; font-size: 0.85em; color: #999;">
+          This is an automated email from the Journal Management System.
+        </p>
+      </div>
+    `;
+
+    sendingGeneralEmail({
+      email: author.email,
+      subject: emailSubject,
+      htmlContent,
+    }).catch((err) =>
+      console.error(
+        `Failed to send contract email to ${author.email}:`,
+        err.message,
+      ),
+    );
+  }
 
   return res
     .status(200)
@@ -737,7 +991,7 @@ const requestRevisionController = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Message to author is required");
   }
 
-  const article = await Article.findById(articleId);
+  const article = await Article.findById(articleId).populate("owner.userId");
   if (!article) throw new ApiError(404, "Article not found");
 
   article.status = "revision_required";
@@ -748,6 +1002,43 @@ const requestRevisionController = asyncHandler(async (req, res) => {
   });
 
   await article.save();
+
+  // ------- Send Email to Author ---------------
+  const author = article.owner.userId;
+  if (author && author.email) {
+    const emailSubject = `Revision Required: ${article.title}`;
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
+        <h3>Dear ${author.name},</h3>
+        <p>Your article <strong>"${article.title}"</strong> has been reviewed and requires revisions before it can be accepted.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: #fef3c7; border-left: 4px solid #f59e0b;">
+          <p><strong>Editor's Comments:</strong></p>
+          <p style="white-space: pre-wrap; font-style: italic;">${message.trim()}</p>
+        </div>
+        
+        <p>Please make the necessary revisions and resubmit your article. Once you have completed the revisions, you can update your article through your author dashboard.</p>
+        
+        <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
+          If you have any questions or need clarification on the required revisions, please contact the editor.
+        </p>
+        <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
+          This is an automated email from the Journal Management System.
+        </p>
+      </div>
+    `;
+
+    sendingGeneralEmail({
+      email: author.email,
+      subject: emailSubject,
+      htmlContent,
+    }).catch((err) =>
+      console.error(
+        `Failed to send revision request notification to ${author.email}:`,
+        err.message,
+      ),
+    );
+  }
 
   return res
     .status(200)
