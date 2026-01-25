@@ -29,6 +29,11 @@ export const deleteArticle = (id) => {
   return axiosApi.delete(`/profile/articles/${id}`);
 };
 
+// Get all published articles (Public)
+export const getPublishedArticles = () => {
+  return axiosApi.get("/articles/published");
+};
+
 // ==================== EDITOR/ADMIN APIs ====================
 
 // Get all articles (Editor/Admin)
