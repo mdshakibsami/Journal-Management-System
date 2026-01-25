@@ -91,14 +91,13 @@ router.get(
   getAcceptedArticlesController,
 );
 
-// Get all the a specific article details
+// Get all the a specific accepted article details
 router.get(
   "/accepted/:id",
   verifyJWT,
   adminMiddleware,
   getAcceptedArticlesDetailsController,
 );
-
 
 // Upload proof copy for accepted article
 router.post(

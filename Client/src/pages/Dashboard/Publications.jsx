@@ -122,7 +122,7 @@ export default function Publications() {
                 className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden"
               >
                 {/* Issue Header */}
-                <div className="bg-gradient-to-r from-green-600 to-green-700 px-6 py-4">
+                <div className="bg-linear-to-r from-green-600 to-green-700 px-6 py-4">
                   <div className="flex items-center gap-3 text-white">
                     <FaBook className="w-6 h-6" />
                     <div>

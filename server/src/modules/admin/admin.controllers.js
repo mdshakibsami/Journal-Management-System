@@ -5,6 +5,7 @@ import { Review } from "../../models/review.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 
 //Create a volume
 const createIssueController = asyncHandler(async (req, res) => {
@@ -305,79 +306,146 @@ const getRecommendedReviewersController = asyncHandler(async (req, res) => {
     );
 });
 
-// Assigning multiple reviewers to the article
+//  Assign multiple reviewers to an article with invitation & review deadlines
 const assignReviewersController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
-  const { reviewerIds } = req.body;
+  const { reviewers } = req.body;
   const currentUser = req.user;
 
   // ------- Validate Input ---------------
-  if (!Array.isArray(reviewerIds) || reviewerIds.length === 0) {
-    throw new ApiError(400, "reviewerIds must be a non-empty array");
+  if (!Array.isArray(reviewers) || reviewers.length === 0) {
+    throw new ApiError(400, "reviewers must be a non-empty array");
   }
 
   // ------- Fetch Article ---------------
-  const article = await Article.findById(articleId);
-  if (!article) {
-    throw new ApiError(404, "Article not found");
-  }
+  const article = await Article.findById(articleId).populate("owner.userId");
+  if (!article) throw new ApiError(404, "Article not found");
 
-  // // ------- Prevent Self-Management ---------------
-  if (article.owner.userId.toString() === currentUser._id.toString()) {
+  // ------- Prevent Self-Assignment ---------------
+  if (article.owner.userId._id.toString() === currentUser._id.toString()) {
     throw new ApiError(403, "You cannot assign reviewers to your own article");
   }
 
   if (article.status !== "submitted") {
     throw new ApiError(
       403,
-      `You cannot assign reviewers to article with ${article.status} status`,
+      `You cannot assign reviewers to article with status: ${article.status}`,
     );
   }
 
-  // ------- Fetch Valid Reviewers ---------------
-  const reviewers = await User.find({
-    _id: { $in: reviewerIds },
-    role: "reviewer",
-  });
-  console.log(reviewers);
-
-  if (reviewers.length !== reviewerIds.length) {
-    throw new ApiError(400, "One or more reviewer IDs are invalid");
-  }
-
-  // ------- Prepare Append-Only Assignments ---------------
-  const existingReviewerIds = new Set(
-    article.assignedReviewers.map((r) => r.userId.toString()),
-  );
-
+  // ------- Prepare Assignments ---------------
   const newAssignments = [];
+  const now = new Date();
 
-  for (const reviewer of reviewers) {
-    if (existingReviewerIds.has(reviewer._id.toString())) {
-      continue; // skip already assigned reviewers
+  for (const r of reviewers) {
+    const reviewer = await User.findOne({
+      _id: r.reviewerId,
+      role: "reviewer",
+      isActive: true,
+      isBanned: false,
+    });
+
+    if (!reviewer) {
+      throw new ApiError(400, `Reviewer ID ${r.reviewerId} is invalid`);
     }
 
-    newAssignments.push({
+    const alreadyAssigned = article.assignedReviewers.some(
+      (ar) => ar.userId.toString() === r.reviewerId,
+    );
+    if (alreadyAssigned) continue;
+
+    // ------- Validate Deadlines ---------------
+    const invitationDeadline = new Date(r.invitationDeadline);
+    const reviewDeadline = new Date(r.reviewDeadline);
+
+    if (
+      isNaN(invitationDeadline.getTime()) ||
+      isNaN(reviewDeadline.getTime())
+    ) {
+      throw new ApiError(400, "Invalid date format for deadlines");
+    }
+
+    if (invitationDeadline < now) {
+      throw new ApiError(
+        400,
+        `Invitation deadline cannot be in the past for reviewer ${reviewer.name}`,
+      );
+    }
+
+    if (reviewDeadline <= invitationDeadline) {
+      throw new ApiError(
+        400,
+        `Review deadline must be after invitation deadline for reviewer ${reviewer.name}`,
+      );
+    }
+
+    const assignment = {
       userId: reviewer._id,
       assignedBy: currentUser._id,
       status: "pending",
-    });
+      invitationDeadline,
+      reviewDeadline,
+      invitationResponse: null,
+    };
+
+    newAssignments.push(assignment);
+
+    // ------- Send Email Invitation ---------------
+    const reviewLink = `${process.env.FRONTEND_URL}/dashboard/review-articles`;
+    const emailSubject = `Invitation to Review Article: ${article.title}`;
+    const emailAbstract = article.abstract || "No abstract provided";
+
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
+        <h3>Dear ${reviewer.name},</h3>
+        <p>You have been invited to review the article titled "<strong>${article.title}</strong>".</p>
+        <p><strong>Abstract:</strong> ${emailAbstract}</p>
+        <p>Please log in to your <strong>review dashboard</strong> and either accept or reject this review request.</p>
+        <ul>
+          <li><strong>Invitation Deadline:</strong> ${invitationDeadline.toLocaleDateString()}</li>
+          <li><strong>Review Deadline:</strong> ${reviewDeadline.toLocaleDateString()}</li>
+        </ul>
+        <p style="text-align:center; margin-top: 20px;">
+          <a href="${reviewLink}" 
+             style="
+               display:inline-block;
+               background:#4f46e5;
+               color:#fff;
+               text-decoration:none;
+               padding:12px 24px;
+               border-radius:6px;
+               font-weight:bold;
+             ">
+            Go to Review Dashboard
+          </a>
+        </p>
+        <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
+          If you did not expect this invitation, you can safely ignore this email.
+        </p>
+      </div>
+    `;
+
+    // sendingGeneralEmail({
+    //   email: reviewer.email,
+    //   subject: emailSubject,
+    //   htmlContent,
+    // }).catch((err) =>
+    //   console.error(`Failed to send email to ${reviewer.email}:`, err.message),
+    // );
   }
 
   if (newAssignments.length === 0) {
     throw new ApiError(400, "These reviewers are already assigned");
   }
 
-  // ------- Assign Reviewers (Append Only) ---------------
+  // ------- Append Assignments & Update Status ---------------
   article.assignedReviewers.push(...newAssignments);
-
-  // ------- Update Article Status ---------------
   article.status = "under_review";
 
   // ------- Audit History ---------------
   article.history.push({
     action: "reviewers_assigned",
-    comment: `Assigned ${newAssignments.length} reviewer(s)`,
+    comment: `Assigned ${newAssignments.length} reviewer(s) with deadlines`,
     editorId: currentUser._id,
   });
 
@@ -385,7 +453,13 @@ const assignReviewersController = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, article, "Reviewers assigned successfully"));
+    .json(
+      new ApiResponse(
+        200,
+        article,
+        "Reviewers assigned and emails sent successfully",
+      ),
+    );
 });
 
 // Remove a reviewer

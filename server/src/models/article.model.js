@@ -67,9 +67,17 @@ const ArticleSchema = new mongoose.Schema(
         assignedAt: { type: Date, default: Date.now },
         status: {
           type: String,
-          enum: ["pending", "completed"],
+          enum: ["pending", "accepted", "rejected", "completed"],
           default: "pending",
         },
+        invitationResponse: {
+          type: String,
+          enum: ["accepted", "rejected", "expired"],
+          default: null,
+        },
+        respondedAt: { type: Date, default: null },
+        invitationDeadline: { type: Date, default: null },
+        reviewDeadline: { type: Date, default: null },
       },
     ],
 

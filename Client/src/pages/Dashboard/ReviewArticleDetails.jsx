@@ -14,7 +14,7 @@ import {
   FaCalendar,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
-import { getAssignedArticleDetails, submitReview, editReview } from "../../api/article.api";
+import { getAssignedArticleDetails, submitReview, editReview, respondToReviewInvitation } from "../../api/article.api";
 import { ENV } from "../../utils/env";
 
 export default function ReviewArticleDetails() {
@@ -26,6 +26,7 @@ export default function ReviewArticleDetails() {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [respondingToInvitation, setRespondingToInvitation] = useState(false);
 
   const [reviewData, setReviewData] = useState({
     commentsToEditor: "",
@@ -40,6 +41,7 @@ export default function ReviewArticleDetails() {
     if (searchParams.get("addReview") === "true") {
       setShowReviewModal(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, searchParams]);
 
   const fetchArticleDetails = async () => {
@@ -129,6 +131,47 @@ export default function ReviewArticleDetails() {
     }
   };
 
+  const handleInvitationResponse = async (response) => {
+    const actionText = response === "accepted" ? "accept" : "reject";
+    
+    const result = await Swal.fire({
+      icon: "question",
+      title: `${actionText === "accept" ? "Accept" : "Reject"} Invitation?`,
+      text: `Are you sure you want to ${actionText} this review invitation?`,
+      showCancelButton: true,
+      confirmButtonColor: response === "accepted" ? "#16a34a" : "#dc2626",
+      confirmButtonText: `Yes, ${actionText}`,
+      cancelButtonText: "Cancel",
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      setRespondingToInvitation(true);
+      await respondToReviewInvitation(id, response);
+      
+      Swal.fire({
+        icon: "success",
+        title: "Success",
+        text: `Invitation ${response} successfully!`,
+      });
+      
+      // Refresh article details
+      await fetchArticleDetails();
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          `Failed to ${actionText} invitation`,
+      });
+    } finally {
+      setRespondingToInvitation(false);
+    }
+  };
+
   const handleOpenReviewModal = (editMode = false) => {
     setIsEditMode(editMode);
     if (editMode && article?.myReview) {
@@ -187,28 +230,53 @@ export default function ReviewArticleDetails() {
           <FaArrowLeft />
           Back to Review Articles
         </button>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <FaFileAlt className="text-2xl text-blue-600" />
             <h1 className="text-3xl font-bold text-gray-900">Article Details</h1>
           </div>
-          {article.myReview ? (
-            <button
-              onClick={() => handleOpenReviewModal(true)}
-              className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition"
-            >
-              <FaEdit />
-              Edit Review
-            </button>
-          ) : (
-            <button
-              onClick={() => handleOpenReviewModal(false)}
-              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition"
-            >
-              <FaPlusCircle />
-              Add Review
-            </button>
-          )}
+          <div className="flex items-center gap-3 flex-wrap">
+            {article.invitationResponse === null && article.myReviewStatus === "pending" ? (
+              // Show Accept/Reject buttons for pending invitations
+              <>
+                <button
+                  onClick={() => handleInvitationResponse("rejected")}
+                  disabled={respondingToInvitation}
+                  className="flex items-center gap-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  {respondingToInvitation ? <FaSpinner className="animate-spin" /> : <FaTimes />}
+                  Reject Invitation
+                </button>
+                <button
+                  onClick={() => handleInvitationResponse("accepted")}
+                  disabled={respondingToInvitation}
+                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  {respondingToInvitation ? <FaSpinner className="animate-spin" /> : <FaCheckCircle />}
+                  Accept Invitation
+                </button>
+              </>
+            ) : article.invitationResponse === "accepted" ? (
+              // Show Edit/Add Review buttons only if invitation accepted
+              article.myReview ? (
+                <button
+                  onClick={() => handleOpenReviewModal(true)}
+                  className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  <FaEdit />
+                  Edit Review
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleOpenReviewModal(false)}
+                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  <FaPlusCircle />
+                  Add Review
+                </button>
+              )
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -220,6 +288,18 @@ export default function ReviewArticleDetails() {
             <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(article.status)}`}>
               {article.status.replace(/_/g, " ").toUpperCase()}
             </span>
+            {article.invitationResponse && (
+              <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
+                article.invitationResponse === "accepted"
+                  ? "bg-green-100 text-green-800"
+                  : article.invitationResponse === "rejected"
+                  ? "bg-red-100 text-red-800"
+                  : "bg-gray-100 text-gray-800"
+              }`}>
+                {article.invitationResponse === "accepted" ? <FaCheckCircle /> : <FaTimes />}
+                Invitation {article.invitationResponse.charAt(0).toUpperCase() + article.invitationResponse.slice(1)}
+              </span>
+            )}
             <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
               article.myReviewStatus === "completed"
                 ? "bg-green-100 text-green-800"
@@ -232,7 +312,7 @@ export default function ReviewArticleDetails() {
               Version {article.version}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-sm text-gray-600 mb-4">
+          <div className="flex items-center gap-4 text-sm text-gray-600 mb-4 flex-wrap">
             <div className="flex items-center gap-2">
               <FaCalendar className="text-gray-400" />
               <span>Submitted: {new Date(article.createdAt).toLocaleDateString()}</span>
@@ -241,6 +321,18 @@ export default function ReviewArticleDetails() {
               <div className="flex items-center gap-2">
                 <FaClock className="text-gray-400" />
                 <span>Assigned: {new Date(article.assignedAt).toLocaleDateString()}</span>
+              </div>
+            )}
+            {article.invitationDeadline && (
+              <div className="flex items-center gap-2">
+                <FaCalendar className="text-orange-400" />
+                <span className="font-medium">Invitation Deadline: {new Date(article.invitationDeadline).toLocaleString()}</span>
+              </div>
+            )}
+            {article.reviewDeadline && article.invitationResponse === "accepted" && (
+              <div className="flex items-center gap-2">
+                <FaCalendar className="text-red-400" />
+                <span className="font-medium">Review Deadline: {new Date(article.reviewDeadline).toLocaleString()}</span>
               </div>
             )}
           </div>

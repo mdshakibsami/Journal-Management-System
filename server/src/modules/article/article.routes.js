@@ -15,6 +15,7 @@ import {
   deleteArticleController,
   getMyAssignedArticlesController,
   getAssignedArticleDetailsController,
+  respondToReviewInvitationController,
 } from "./article.controllers.js";
 import {
   editorOrAdminMiddleware,
@@ -73,7 +74,7 @@ router.delete(
 );
 
 // ==================== REVIEWERS/REVIEW ==========================================
-
+// NOTE:
 // Get all articles assigned to the logged-in reviewer (list view)
 router.get("/my-reviews", verifyJWT, getMyAssignedArticlesController);
 
@@ -84,6 +85,13 @@ router.get(
   getAssignedArticleDetailsController,
 );
 
+// Accept or reject the reviewer invite
+router.patch(
+  "/:articleId/invitation-response",
+  verifyJWT,
+  respondToReviewInvitationController,
+);
+
 // Add a review by a reviewer
 router.post("/:id/reviews", verifyJWT, submitReviewController);
 
@@ -92,6 +100,8 @@ router.put("/:id/reviews", verifyJWT, editReviewController);
 
 // Get all the reviews of a article
 router.get("/:id/reviewers", verifyJWT, getArticleReviewersController);
+
+
 
 // Mark accepted by editor or admin
 router.put(

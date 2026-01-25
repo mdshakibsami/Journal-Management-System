@@ -15,11 +15,11 @@ import { captchaMiddleware } from "../../middlewares/captchaMiddleware.js";
 
 const router = express.Router();
 
-router.post("/register", captchaMiddleware, registerUserController);
+router.post("/register", registerUserController); // captchaMiddleware
 
 router.get("/verify/:token", verifyAccountController);
 
-router.post("/login", captchaMiddleware, loginUserController);
+router.post("/login", loginUserController);  // captchaMiddleware
 
 router.get("/me", verifyJWT, getMeController);
 

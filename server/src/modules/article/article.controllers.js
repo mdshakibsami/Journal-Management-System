@@ -133,7 +133,21 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
         );
 
         return {
-          ...reviewer,
+          // Reviewer Info
+          userId: reviewer.userId,
+          assignedBy: reviewer.assignedBy,
+          assignedAt: reviewer.assignedAt,
+
+          // Invitation Response Info
+          invitationResponse: reviewer.invitationResponse || null,
+          respondedAt: reviewer.respondedAt || null,
+          invitationDeadline: reviewer.invitationDeadline || null,
+          reviewDeadline: reviewer.reviewDeadline || null,
+
+          // Assignment Status
+          status: reviewer.status || "pending",
+
+          // Review Content (if submitted)
           review: review || null,
         };
       }),
@@ -397,6 +411,23 @@ const submitReviewController = asyncHandler(async (req, res) => {
     throw new ApiError(403, "You are not assigned to review this article");
   }
 
+  // ------- Ensure Invitation Is Accepted ---------------
+  if (reviewerAssignment.invitationResponse !== "accepted") {
+    throw new ApiError(
+      403,
+      "You must accept the review invitation before submitting a review",
+    );
+  }
+
+  // ------- Check Review Deadline ---------------
+  const now = new Date();
+  if (
+    reviewerAssignment.reviewDeadline &&
+    now > reviewerAssignment.reviewDeadline
+  ) {
+    throw new ApiError(403, "Review submission deadline has passed");
+  }
+
   // ------- Prevent Duplicate Submission ---------------
   const existingReview = await Review.findOne({
     articleId,
@@ -438,6 +469,110 @@ const submitReviewController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, review, "Review submitted successfully"));
 });
 
+// Accept or Reject a Review Invitation
+const respondToReviewInvitationController = asyncHandler(async (req, res) => {
+  const { articleId } = req.params;
+  const response = (req.body?.response || "").toLowerCase();
+  const currentUser = req.user;
+
+  // ------- Role Authorization ---------------
+  if (currentUser.role !== "reviewer") {
+    throw new ApiError(403, "Only reviewers can respond to invitations");
+  }
+
+  // ------- Validate Input ---------------
+  const allowedResponses = ["accepted", "rejected"];
+  if (!response || !allowedResponses.includes(response)) {
+    throw new ApiError(
+      400,
+      `Response must be one of: ${allowedResponses.join(", ")}`,
+    );
+  }
+
+  // ------- Fetch Article ---------------
+  const article = await Article.findById(articleId);
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  // ------- Find Reviewer Assignment ---------------
+  const reviewerAssignment = article.assignedReviewers.find(
+    (r) => r.userId.toString() === currentUser._id.toString(),
+  );
+
+  if (!reviewerAssignment) {
+    throw new ApiError(403, "You are not invited to review this article");
+  }
+
+  // ------- Check Current Invitation Status ---------------
+  if (reviewerAssignment.invitationResponse) {
+    // Idempotent: if same response, treat as success
+    if (reviewerAssignment.invitationResponse === response) {
+      return res.status(200).json(
+        new ApiResponse(
+          200,
+          {
+            articleId,
+            response,
+            reviewDeadline: reviewerAssignment.reviewDeadline,
+          },
+          `Invitation already ${response}`,
+        ),
+      );
+    }
+
+    throw new ApiError(
+      400,
+      `Invitation already ${reviewerAssignment.invitationResponse}`,
+    );
+  }
+
+  // ------- Check Invitation Deadline ---------------
+  const now = new Date();
+  if (
+    reviewerAssignment.invitationDeadline &&
+    now > reviewerAssignment.invitationDeadline
+  ) {
+    reviewerAssignment.invitationResponse = "expired";
+    reviewerAssignment.status = "rejected";
+
+    await article.save();
+
+    throw new ApiError(403, "Invitation deadline has passed");
+  }
+
+  // ------- Update Invitation Status ---------------
+  reviewerAssignment.invitationResponse = response;
+  reviewerAssignment.respondedAt = now;
+
+  if (response === "accepted") {
+    reviewerAssignment.status = "accepted";
+  } else {
+    reviewerAssignment.status = "rejected";
+  }
+
+  // ------- History Log ---------------
+  article.history.push({
+    action: "review_invitation_responded",
+    comment: `Reviewer ${currentUser.name} ${response} the invitation`,
+    editorId: currentUser._id,
+  });
+
+  await article.save();
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        articleId,
+        response,
+        reviewDeadline: reviewerAssignment.reviewDeadline,
+      },
+      `Invitation ${response} successfully`,
+    ),
+  );
+});
+
 // Edit a review by a reviewer
 const editReviewController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
@@ -472,8 +607,17 @@ const editReviewController = asyncHandler(async (req, res) => {
   const reviewerAssignment = article.assignedReviewers.find(
     (r) => r.userId.toString() === currentUser._id.toString(),
   );
+
   if (!reviewerAssignment) {
     throw new ApiError(403, "You are not assigned to review this article");
+  }
+
+  // ------- Ensure Invitation Is Accepted ---------------
+  if (reviewerAssignment.invitationResponse !== "accepted") {
+    throw new ApiError(
+      403,
+      "You must accept the review invitation before editing a review",
+    );
   }
 
   // ------- Fetch Existing Review ---------------
@@ -709,6 +853,9 @@ const getAssignedArticleDetailsController = asyncHandler(async (req, res) => {
     createdAt: articleObj.createdAt,
     myReviewStatus: myAssignment?.status || "pending",
     assignedAt: myAssignment?.assignedAt,
+    invitationResponse: myAssignment?.invitationResponse || null,
+    invitationDeadline: myAssignment?.invitationDeadline || null,
+    reviewDeadline: myAssignment?.reviewDeadline || null,
     myReview: existingReview
       ? {
           _id: existingReview._id,
@@ -749,4 +896,5 @@ export {
   deleteArticleController,
   getMyAssignedArticlesController,
   getAssignedArticleDetailsController,
+  respondToReviewInvitationController,
 };

@@ -60,9 +60,9 @@ export const getRecommendedReviewers = (articleId, search = "") => {
 };
 
 // Assign reviewers to an article (Admin)
-export const assignReviewers = (articleId, reviewerIds) => {
+export const assignReviewers = (articleId, reviewersData) => {
   return axiosApi.post(`/admin/${articleId}/assign-reviewers`, {
-    reviewerIds,
+    reviewers: reviewersData,
   });
 };
 
@@ -101,4 +101,11 @@ export const submitReview = (articleId, reviewData) => {
 // Edit an existing review for an article (Reviewer)
 export const editReview = (articleId, reviewData) => {
   return axiosApi.put(`/articles/${articleId}/reviews`, reviewData);
+};
+
+// Respond to review invitation (Reviewer)
+export const respondToReviewInvitation = (articleId, response) => {
+  return axiosApi.patch(`/articles/${articleId}/invitation-response`, {
+    response,
+  });
 };
