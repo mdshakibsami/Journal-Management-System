@@ -19,7 +19,13 @@ app.use(
 
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
-app.use(helmet());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
 app.use(morgan("dev"));
 app.use(cookieParser());
 
@@ -41,7 +47,7 @@ import adminRouter from "./modules/admin/admin.routes.js";
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/articles", articleRouter);
-app.use("/api/v1/admin",adminRouter);
+app.use("/api/v1/admin", adminRouter);
 
 //======================= Custom 404 and error Middlewares ==========
 

@@ -1,110 +1,202 @@
-import { Link } from "react-router";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { FiMenu, FiX } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { MdDashboard } from "react-icons/md";
 
 export default function Navbar() {
-  const { logout } = useAuth();
-  const links = (
-    <>
-      <li>
-        <Link to="/">Home</Link>
-      </li>
+  const { user } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { hash, pathname } = useLocation();
 
-      <li>
-        <Link to="/articles">Articles</Link>
-      </li>
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
 
-      <li>
-        <Link to="/issues">Issues</Link>
-      </li>
+  const navClass = (active) =>
+    `text-gray-700 font-medium transition pb-1 border-b-2 ${
+      active
+        ? "border-green-600 text-green-700"
+        : "border-transparent hover:text-green-600"
+    }`;
 
-      {/* Dropdown */}
-      <li>
-        <details>
-          <summary>Guidelines</summary>
-          <ul className="p-2">
-            <li>
-              <Link to="/guidelines/authors">Author Guidelines</Link>
-            </li>
-            <li>
-              <Link to="/guidelines/reviewers">Reviewer Guidelines</Link>
-            </li>
-            <li>
-              <Link to="/ethics">Ethics & Policies</Link>
-            </li>
-          </ul>
-        </details>
-      </li>
-
-      <li>
-        <Link to="/editorial-board">Editorial Board</Link>
-      </li>
-
-      <li>
-        <Link to="/about">About</Link>
-      </li>
-
-      <li>
-        <Link to="/contact">Contact</Link>
-      </li>
-    </>
-  );
+  // Close mobile menu on route/hash change for better UX
+  useEffect(() => {
+    if (mobileMenuOpen) setMobileMenuOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, hash]);
 
   return (
-    <div className="sticky top-0 z-50">
-      <div className="navbar bg-base-100 shadow-sm">
-        {/* Navbar Start */}
-        <div className="navbar-start">
-          <div className="dropdown">
-            <label tabIndex={0} className="btn btn-ghost lg:hidden">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h8m-8 6h16"
-                />
-              </svg>
-            </label>
-            {/* Mobile Menu */}
-            <ul
-              tabIndex={0}
-              className="menu menu-sm dropdown-content bg-base-100 rounded-box mt-3 w-60 p-2 shadow"
+    <header className="bg-white/95 backdrop-blur supports-[backdrop-filter]:backdrop-blur shadow-sm py-2 sticky top-0 z-50 border-b-2 border-green-600">
+      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center">
+          {/* Logo & Platform Name */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 hover:opacity-80 transition"
+          >
+            <div className="flex w-20 h-10 items-center justify-center">
+              <img
+                className="object-contain max-h-10"
+                src="JMS_Logo.png"
+                alt="Journal Management System logo"
+              />
+            </div>
+            {/* // <span className="text-xl font-bold text-gray-900">JournalSys</span> */}
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex gap-6 lg:gap-8 items-center">
+            <NavLink
+              to="/"
+              className={() => navClass(pathname === "/" && !hash)}
+              end
             >
-              {links}
-            </ul>
-            +
+              Home
+            </NavLink>
+            <NavLink
+              to="/#journals"
+              className={() => navClass(hash === "#journals")}
+            >
+              Volumes
+            </NavLink>
+            <NavLink
+              to="/#articles"
+              className={() => navClass(hash === "#articles")}
+            >
+              Articles
+            </NavLink>
+            <NavLink to="/#about" className={() => navClass(hash === "#about")}>
+              About
+            </NavLink>
+            <NavLink
+              to="/#contact"
+              className={() => navClass(hash === "#contact")}
+            >
+              Contact
+            </NavLink>
+          </nav>
+
+          {/* Right Side: Auth & CTA */}
+          <div className="hidden md:flex gap-4 items-center">
+            {user ? (
+              <NavLink
+                to="/dashboard"
+                className={({ isActive }) =>
+                  `flex items-center gap-2 px-4 py-2 rounded-lg transition font-medium ${
+                    isActive
+                      ? "bg-green-600 text-white"
+                      : "text-gray-700 hover:bg-green-100"
+                  }`
+                }
+              >
+                <MdDashboard size={22} />
+                <span className="hidden lg:inline">Dashboard</span>
+              </NavLink>
+            ) : (
+              <>
+                <Link
+                  to="/auth/login"
+                  className="text-gray-700 hover:text-green-600 font-medium transition"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/auth/register"
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition"
+                >
+                  Register
+                </Link>
+              </>
+            )}
           </div>
 
-          {/* Logo */}
-          <Link to="/" className="text-xl font-bold">
-            JournalSys
-          </Link>
+          {/* Mobile Menu Button */}
+          <button
+            onClick={toggleMobileMenu}
+            className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition"
+            aria-label="Toggle navigation"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav"
+          >
+            {mobileMenuOpen ? (
+              <FiX className="w-6 h-6" />
+            ) : (
+              <FiMenu className="w-6 h-6" />
+            )}
+          </button>
         </div>
 
-        {/* Navbar Center (Desktop) */}
-        <div className="navbar-center hidden lg:flex">
-          <ul className="menu menu-horizontal px-1 gap-1">{links}</ul>
-        </div>
+        {/* Mobile Navigation */}
+        {mobileMenuOpen && (
+          <nav
+            id="mobile-nav"
+            className="md:hidden mt-3 pb-4 border-t pt-4 space-y-3"
+          >
+            <NavLink
+              to="/"
+              className={() => navClass(pathname === "/" && !hash)}
+              end
+            >
+              Home
+            </NavLink>
+            <NavLink
+              to="/#journals"
+              className={() => navClass(hash === "#journals")}
+            >
+              Journals
+            </NavLink>
+            <NavLink
+              to="/#articles"
+              className={() => navClass(hash === "#articles")}
+            >
+              Articles
+            </NavLink>
+            <NavLink to="/#about" className={() => navClass(hash === "#about")}>
+              About
+            </NavLink>
+            <NavLink
+              to="/#contact"
+              className={() => navClass(hash === "#contact")}
+            >
+              Contact
+            </NavLink>
 
-        {/* Navbar End */}
-        <div className="navbar-end gap-2">
-          <Link to="/auth/login" className="btn btn-ghost">
-            Login
-          </Link>
-          <Link to="/auth/register" className="btn btn-primary">
-            Register
-          </Link>
-          <Link onClick={() => logout()} className="btn btn-primary">
-            Logout
-          </Link>
-        </div>
+            <div className="pt-3 space-y-2 border-t">
+              {user ? (
+                <NavLink
+                  to="/dashboard"
+                  className={({ isActive }) =>
+                    `flex items-center gap-2 px-4 py-2 rounded-lg transition font-medium ${
+                      isActive
+                        ? "bg-green-600 text-white"
+                        : "text-gray-700 hover:bg-green-100"
+                    }`
+                  }
+                >
+                  <MdDashboard size={22} />
+                  Dashboard
+                </NavLink>
+              ) : (
+                <>
+                  <Link
+                    to="/auth/login"
+                    className="block text-center text-gray-700 hover:text-green-600 font-medium transition py-2"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/auth/register"
+                    className="block text-center bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition py-2"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
+            </div>
+          </nav>
+        )}
       </div>
-    </div>
+    </header>
   );
 }

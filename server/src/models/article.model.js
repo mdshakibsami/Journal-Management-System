@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { Review } from "./review.model.js";
 
 const ArticleSchema = new mongoose.Schema(
   {
@@ -9,7 +8,7 @@ const ArticleSchema = new mongoose.Schema(
 
     // Article file PDFs
     manuscriptFile: { type: String, required: true },
-    coverImage: { type: String, required: true }, // Excluded
+    proofCopyFile: { type: String, default: null },
     owner: {
       userId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -103,7 +102,7 @@ const ArticleSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const Article = mongoose.model("Article", ArticleSchema);

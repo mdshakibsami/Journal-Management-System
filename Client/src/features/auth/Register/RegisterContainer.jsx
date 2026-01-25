@@ -1,12 +1,18 @@
 import { registerApi } from "../../../api/auth.api";
 import { useState } from "react";
 import RegisterPresenter from "./RegisterPresenter";
+import { useAuth } from "../../../context/AuthContext";
+import { Navigate } from "react-router";
 
 export default function RegisterContainer() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [showVerify, setShowVerify] = useState(false);
-  // const navigate = useNavigate();
+  const { user } = useAuth();
+
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSubmit = async (formData) => {
     try {
@@ -22,6 +28,14 @@ export default function RegisterContainer() {
         return;
       }
 
+      console.log(formData.password, formData.confirmPassword)
+
+      /* 🛡️ Check password match */
+      if (formData.password !== formData.confirmPassword) {
+        setError("Passwords do not match");
+        return;
+      }
+
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.email)) {
         setError("Invalid email address");
@@ -31,13 +45,18 @@ export default function RegisterContainer() {
       const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
       if (!passwordRegex.test(formData.password)) {
         setError(
-          "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 lowercase letter, and 1 number"
+          "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 lowercase letter, and 1 number",
         );
         return;
       }
 
+      if (!formData.captchaToken) {
+        setError("Please verify captcha");
+        return;
+      }
+
       setLoading(true);
-      await registerApi(formData);
+      await registerApi(formData); // captchaToken sent to backend
       setShowVerify(true);
     } catch (err) {
       console.log(err);

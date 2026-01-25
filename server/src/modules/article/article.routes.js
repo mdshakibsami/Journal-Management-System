@@ -4,18 +4,19 @@ import {
   submitArticleController,
   getAllArticlesController,
   updateArticleController,
-  assignReviewersController,
-  removeReviewerController,
   getArticleReviewersController,
   submitReviewController,
   editReviewController,
   acceptArticleController,
+  requestRevisionController,
   getPublishedArticlesController,
   getPublishedArticleDetailController,
   getPublicSingleArticleController,
+  deleteArticleController,
+  getMyAssignedArticlesController,
+  getAssignedArticleDetailsController,
 } from "./article.controllers.js";
 import {
-  adminMiddleware,
   editorOrAdminMiddleware,
   verifyJWT,
 } from "../../middlewares/authMiddleware.js";
@@ -29,62 +30,58 @@ router.get("/published", getPublishedArticlesController);
 
 router.get("/published/:id", getPublishedArticleDetailController);
 
-// ==============================================================================
-// Get all articles (public listing with pagination)
-router.get(
-  "/all",
-  verifyJWT,
-  editorOrAdminMiddleware,
-  getAllArticlesController
-);
-
-// Get single article details (public view)
-router.get(
-  "/all/:id",
-  verifyJWT,
-  editorOrAdminMiddleware,
-  getPublicSingleArticleController
-);
-
 // ==================== PROTECTED ROUTES (Authentication Required) ====================
 
-// USER submits new article
+// User submits new article
 router.post(
   "/submit",
   verifyJWT,
-  uploadArticle.fields([
-    { name: "manuscript", maxCount: 1 },
-    { name: "cover", maxCount: 1 },
-  ]),
-  submitArticleController
+  uploadArticle.single("manuscript"),
+  submitArticleController,
 );
 
 // Owner can edit when the status is submitted or revision_required
 router.put(
   "/:id",
   verifyJWT,
-  uploadArticle.fields([
-    { name: "manuscript", maxCount: 1 },
-    { name: "cover", maxCount: 1 },
-  ]),
-  updateArticleController
+  uploadArticle.single("manuscript"),
+  updateArticleController,
+);
+
+// Get all articles by admin or editor
+router.get(
+  "/all",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getAllArticlesController,
+);
+
+// Get single article details by admin or editor
+router.get(
+  "/all/:id",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getPublicSingleArticleController,
+);
+
+// Delete single article by admin or editor
+router.delete(
+  "/:id",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  deleteArticleController,
 );
 
 // ==================== REVIEWERS/REVIEW ==========================================
 
-// Editor or Admin can assign reviewers to the article
-router.post(
-  "/:id/assign-reviewers",
-  verifyJWT,
-  adminMiddleware,
-  assignReviewersController
-);
+// Get all articles assigned to the logged-in reviewer (list view)
+router.get("/my-reviews", verifyJWT, getMyAssignedArticlesController);
 
-// Delete a reviewer
-router.delete(
-  "/:id/reviewers/:reviewerId",
+// Get detailed information of a specific assigned article
+router.get(
+  "/assigned-article-details/:id",
   verifyJWT,
-  removeReviewerController
+  getAssignedArticleDetailsController,
 );
 
 // Add a review by a reviewer
@@ -101,7 +98,15 @@ router.put(
   "/:id/accept",
   verifyJWT,
   editorOrAdminMiddleware,
-  acceptArticleController
+  acceptArticleController,
+);
+
+// Mark revision required by editor or admin
+router.put(
+  "/:id/revision-required",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  requestRevisionController,
 );
 
 export default router;

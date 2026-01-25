@@ -11,6 +11,7 @@ const getUserProfileServices = async (id) => {
       "-password -refreshToken -resetPasswordToken -resetPasswordExpires -verificationToken";
     const foundUser = await User.findById(id).select(projection).lean();
 
+    console.log(foundUser)
     if (!foundUser) throw new ApiError(404, "User not found");
 
     return foundUser;
@@ -53,7 +54,11 @@ const updateUserProfileService = async (userId, updatedInfo) => {
     updatedInfo;
 
   const existingUser = await User.findOne(userId);
-  if (existingUser.username === username) {
+  const existingUserWithUsername = await User.findOne({ username });
+
+  // console.log(existingUserWithUsername._id.toString(), "\n", existingUser._id.toString());
+
+  if (existingUser._id.toString() !== existingUserWithUsername._id.toString()) {
     throw new ApiError(409, "User with this username already exists");
   }
 
@@ -106,25 +111,19 @@ const uploadAvatarService = async (userId, file) => {
     }
   }
 
-  console.log(relativePath)
+  console.log(relativePath);
 
   try {
     user.profileImage = relativePath;
     await user.save({ validateBeforeSave: false });
-    return;
+
+    // Return minimal payload so the client can update without another fetch
+    return { profileImage: user.profileImage };
   } catch (err) {
     throw new ApiError(500, "Server error during uploading avatar");
   }
 };
 
-const deleteUserProfileService = async (userId) => {
-  try {
-    const deletedUser = await User.findByIdAndDelete(userId);
-    return true;
-  } catch (err) {
-    throw new ApiError(500, "Server error while deleting account!");
-  }
-};
 
 const sendingChangeEmailService = async (email) => {
   const user = await User.findOne({ email: email.toLowerCase() });
@@ -197,7 +196,6 @@ export {
   verifyEmailSendService,
   updateUserProfileService,
   uploadAvatarService,
-  deleteUserProfileService,
   newEmailVerifyService,
   sendingChangeEmailService,
   resetEmailWithTokenService,

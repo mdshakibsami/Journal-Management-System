@@ -16,16 +16,19 @@ export const AuthProvider = ({ children }) => {
       // Backend sets HttpOnly cookies (access + refresh) and returns user
       const loginRes = await axiosApi.post("/auth/login", formData);
       const user = loginRes.data?.data?.user;
-      
+
       if (user) {
         setUser(user);
         return true;
       }
-      
+
       throw new Error("Invalid response from server");
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
-      return false;
+      const errorMessage =
+        err.response?.data?.message || err.message || "Login failed";
+      console.error("Login error:", errorMessage);
+      setError(errorMessage);
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -48,6 +51,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const res = await axiosApi.get("/auth/me"); // cookies sent automatically
         const user = res.data?.data?.user;
+        console.log("From auth",user)
         setUser(user || null);
       } catch {
         setUser(null);

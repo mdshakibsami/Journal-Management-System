@@ -1,0 +1,38 @@
+export default function HeroSection() {
+  return (
+    <section className="relative py-20 overflow-hidden">
+      {/* Background Image */}
+      <div
+        className="absolute inset-0 bg-cover bg-center "
+        style={{
+          backgroundImage: 'url("journal-1.jpg")',
+        }}
+      ></div>
+
+      {/* Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-800 opacity-85"></div>
+
+      {/* Content */}
+      <div className="relative max-w-7xl mx-auto px-4 text-center z-10">
+        <h1 className="text-5xl font-bold text-white mb-6">
+          A Trusted Platform for Peer-Reviewed Academic Publishing
+        </h1>
+
+        <p className="text-xl text-green-100 mb-10 max-w-2xl mx-auto">
+          Streamline your academic publishing journey. Submit manuscripts,
+          manage peer reviews, and publish groundbreaking research with our
+          comprehensive platform.
+        </p>
+
+        <div className="flex gap-4 justify-center">
+          <button className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+            Browse Articles
+          </button>
+          <button className="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+            Submit Manuscript
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

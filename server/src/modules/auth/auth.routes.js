@@ -11,22 +11,21 @@ import {
   getMeController,
 } from "./auth.controllers.js";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
+import { captchaMiddleware } from "../../middlewares/captchaMiddleware.js";
 
 const router = express.Router();
 
-router.post("/register", registerUserController);
+router.post("/register", captchaMiddleware, registerUserController);
 
 router.get("/verify/:token", verifyAccountController);
 
-router.post("/login", loginUserController);
+router.post("/login", captchaMiddleware, loginUserController);
 
 router.get("/me", verifyJWT, getMeController);
 
 router.post("/logout", verifyJWT, logoutController);
 
 router.post("/refresh-token", refreshAccessTokenController);
-
-
 
 router.post("/reset-password", verifyJWT, resetPasswordController);
 
