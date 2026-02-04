@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   FaEnvelope,
   FaPhone,
@@ -12,8 +12,24 @@ import {
   FaTools,
   FaComments,
 } from "react-icons/fa";
+import { getPublicSettings } from "../api/settings.api";
 
 export default function Contact() {
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const response = await getPublicSettings();
+        setSettings(response.data.data || response.data);
+      } catch (error) {
+        console.error("Failed to fetch settings:", error);
+      }
+    };
+
+    fetchSettings();
+  }, []);
+
   const inquiryTypes = [
     {
       icon: FaFileAlt,
@@ -94,35 +110,39 @@ export default function Contact() {
                 </h2>
               </div>
               <div className="space-y-3 sm:space-y-4">
-                <a
-                  href="mailto:support@jkkniu-journal.org"
-                  className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition group"
-                >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center group-hover:bg-blue-200 transition flex-shrink-0">
-                    <FaEnvelope className="text-blue-600 text-lg sm:text-xl" />
+                {settings?.contractInfo?.email && (
+                  <a
+                    href={`mailto:${settings.contractInfo.email}`}
+                    className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition group"
+                  >
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center group-hover:bg-blue-200 transition flex-shrink-0">
+                      <FaEnvelope className="text-blue-600 text-lg sm:text-xl" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-medium text-gray-900 text-sm sm:text-base">
+                        Email
+                      </p>
+                      <p className="text-blue-600 group-hover:text-blue-700 text-xs sm:text-sm break-all">
+                        {settings.contractInfo.email}
+                      </p>
+                    </div>
+                  </a>
+                )}
+                {settings?.contractInfo?.phone && (
+                  <div className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-gray-50 rounded-lg">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <FaPhone className="text-purple-600 text-lg sm:text-xl" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900 text-sm sm:text-base">
+                        Office
+                      </p>
+                      <p className="text-gray-600 text-xs sm:text-sm">
+                        {settings.contractInfo.phone}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-medium text-gray-900 text-sm sm:text-base">
-                      Email
-                    </p>
-                    <p className="text-blue-600 group-hover:text-blue-700 text-xs sm:text-sm break-all">
-                      support@jkkniu-journal.org
-                    </p>
-                  </div>
-                </a>
-              </div>
-              <div className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-gray-50 rounded-lg mt-3 sm:mt-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <FaPhone className="text-purple-600 text-lg sm:text-xl" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900 text-sm sm:text-base">
-                    Office
-                  </p>
-                  <p className="text-gray-600 text-xs sm:text-sm">
-                    +880 1XXX-XXXXXX
-                  </p>
-                </div>
+                )}
               </div>
             </section>
           </div>

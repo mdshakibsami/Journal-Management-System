@@ -406,6 +406,111 @@ const requestRoleController = asyncHandler(async (req, res) => {
   res.status(200).json({ message: "Role request submitted successfully" });
 });
 
+// ==================== PUBLIC CONTROLLERS (No Auth Required) ====================
+
+/**
+ * Get admin and editors information (public endpoint)
+ * Only returns: name, organization, profileImage
+ * Security: Excludes sensitive data like email, password, tokens, etc.
+ */
+const getPublicStaffInfoController = asyncHandler(async (req, res) => {
+  try {
+    // Fetch admin and editors with specific fields only
+    const staff = await User.find(
+      { role: { $in: ["admin", "editor"] }, isActive: true, isBanned: false },
+      {
+        name: 1,
+        organization: 1,
+        profileImage: 1,
+        role: 1,
+      }
+    ).lean();
+
+    if (!staff || staff.length === 0) {
+      return res
+        .status(200)
+        .json(
+          new ApiResponse(200, { admin: null, editors: [] }, "No staff found")
+        );
+    }
+
+    // Separate admin and editors
+    const admin = staff.find((s) => s.role === "admin") || null;
+    const editors = staff.filter((s) => s.role === "editor");
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, { admin, editors }, "Staff information retrieved")
+      );
+  } catch (error) {
+    throw new ApiError(
+      500,
+      `Error fetching staff information: ${error.message}`
+    );
+  }
+});
+
+/**
+ * Get journal statistics (public endpoint)
+ * Returns: publishedArticles, totalVolumes, totalReviewers, totalUsers
+ * Security: Only returns aggregate counts, no sensitive user/article data
+ */
+const getPublicStatisticsController = asyncHandler(async (req, res) => {
+  try {
+    const { Article: ArticleModel } = await import("../../models/article.model.js");
+    const { Issue: IssueModel } = await import("../../models/issue.model.js");
+
+    // Count published articles
+    const publishedArticles = await ArticleModel.countDocuments({
+      status: "published",
+    });
+
+    // Count total volumes (distinct volumes from published issues)
+    const volumeStats = await IssueModel.aggregate([
+      {
+        $group: {
+          _id: "$volume",
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $count: "totalVolumes",
+      },
+    ]);
+    const totalVolumes = volumeStats[0]?.totalVolumes || 0;
+
+    // Count total users with reviewer role
+    const totalReviewers = await User.countDocuments({
+      role: "reviewer",
+      isActive: true,
+      isBanned: false,
+    });
+
+    // Count total active, non-banned users
+    const totalUsers = await User.countDocuments({
+      isActive: true,
+      isBanned: false,
+    });
+
+    const statistics = {
+      publishedArticles,
+      totalVolumes,
+      totalReviewers,
+      totalUsers,
+    };
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, statistics, "Statistics retrieved"));
+  } catch (error) {
+    throw new ApiError(
+      500,
+      `Error fetching statistics: ${error.message}`
+    );
+  }
+});
+
 export {
   getUserProfileController,
   verifyEmailSendController,
@@ -420,4 +525,6 @@ export {
   deleteArticleController,
   getEditorReviewsController,
   requestRoleController,
+  getPublicStaffInfoController,
+  getPublicStatisticsController,
 };

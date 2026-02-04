@@ -17,7 +17,6 @@ export default function ProfileContainer() {
 
   useEffect(() => {
     handleGetProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleProfileUpdate = async (data) => {
@@ -26,7 +25,7 @@ export default function ProfileContainer() {
       setUpdateError("");
       const result = await profileUpdate(data);
       setProfile(result.data.data);
-      await handleGetProfile(); // Refresh profile data
+      await handleGetProfile(); 
       return { success: true };
     } catch (err) {
       const errorMessage =

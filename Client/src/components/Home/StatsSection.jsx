@@ -1,25 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { FiBook, FiBookOpen, FiUsers, FiGlobe } from "react-icons/fi";
 import useCountUp from "../../hooks/useCountUp";
-
-const stats = [
-  {
-    label: "Articles Published",
-    value: 12450,
-    icon: FiBook,
-  },
-  {
-    label: "Active Journals",
-    value: 28,
-    icon: FiBookOpen,
-  },
-  {
-    label: "Peer Reviewers",
-    value: 3200,
-    suffix: "+",
-    icon: FiUsers,
-  },
-];
+import { getStatistics } from "../../api/public.api";
 
 const StatCard = ({ stat, isVisible }) => {
   const IconComponent = stat.icon;
@@ -43,6 +25,70 @@ const StatCard = ({ stat, isVisible }) => {
 export default function StatsSection() {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [stats, setStats] = useState([
+    {
+      label: "Articles Published",
+      value: 0,
+      icon: FiBook,
+    },
+    {
+      label: "Total Volumes",
+      value: 0,
+      icon: FiBookOpen,
+    },
+    {
+      label: "Peer Reviewers",
+      value: 0,
+      suffix: "+",
+      icon: FiUsers,
+    },
+    {
+      label: "Total Users",
+      value: 0,
+      suffix: "+",
+      icon: FiGlobe,
+    },
+  ]);
+
+  // Fetch statistics from API
+  useEffect(() => {
+    const fetchStatistics = async () => {
+      try {
+        const response = await getStatistics();
+        const data = response.data.data || response.data;
+
+        setStats([
+          {
+            label: "Articles Published",
+            value: data.publishedArticles || 0,
+            icon: FiBook,
+          },
+          {
+            label: "Total Volumes",
+            value: data.totalVolumes || 0,
+            icon: FiBookOpen,
+          },
+          {
+            label: "Peer Reviewers",
+            value: data.totalReviewers || 0,
+            suffix: "+",
+            icon: FiUsers,
+          },
+          {
+            label: "Total Users",
+            value: data.totalUsers || 0,
+            suffix: "+",
+            icon: FiGlobe,
+          },
+        ]);
+      } catch (error) {
+        console.error("Failed to fetch statistics:", error);
+        // Keep default values on error
+      }
+    };
+
+    fetchStatistics();
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -67,16 +113,21 @@ export default function StatsSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-12 md:py-16 bg-green-600 text-white">
-      <div className="max-w-7xl mx-auto px-4">
+    <section
+      ref={sectionRef}
+      className="py-12 md:py-16 bg-green-600 text-white"
+    >
+      <div className="max-w-11/12 mx-auto px-4">
         <div className="text-center mb-8 md:mb-12">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold ibm-plex-sans mb-2 md:mb-4">Our Impact</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold ibm-plex-sans mb-2 md:mb-4">
+            Our Impact
+          </h2>
           <p className="text-sm md:text-base libre-baskerville text-green-100">
             Supporting global academic research and innovation
           </p>
         </div>
 
-        <div className="grid gap-6 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, index) => (
             <StatCard key={index} stat={stat} isVisible={isVisible} />
           ))}

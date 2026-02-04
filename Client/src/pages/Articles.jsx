@@ -117,7 +117,9 @@ export default function Articles() {
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-green-700 to-green-900 text-white py-16">
         <div className="max-w-6xl mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans mb-4">Current Issue</h1>
+          <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans mb-4">
+            Current Issue
+          </h1>
           <p className="text-xl text-green-100">
             Volume {currentIssue.volume}, Issue {currentIssue.issue} •{" "}
             {currentIssue.month} {currentIssue.year}
@@ -180,7 +182,9 @@ export default function Articles() {
 
         {/* Articles List */}
         <div className="space-y-6">
-          <h3 className=\"text-xl font-bold ibm-plex-sans text-gray-900\">Table of Contents</h3>
+          <h3 className="text-xl font-bold ibm-plex-sans text-gray-900">
+            Table of Contents
+          </h3>
 
           {filteredArticles.map((article, index) => (
             <div

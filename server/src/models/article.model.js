@@ -97,6 +97,9 @@ const ArticleSchema = new mongoose.Schema(
 
     publishedDate: Date,
 
+    // Digital Object Identifier for scholarly identification
+    doi: { type: String, unique: true, sparse: true },
+
     // Editor's comments to author when requesting revision (stored as array for multiple rounds)
     editorCommentsToAuthor: [
       {

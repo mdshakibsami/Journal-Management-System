@@ -20,7 +20,6 @@ import ReviewArticleDetails from "../pages/Dashboard/ReviewArticleDetails";
 import RoleRequests from "../pages/Dashboard/RoleRequests";
 import Users from "../pages/Dashboard/Users";
 import Issues from "../pages/Dashboard/Issues";
-import Publications from "../pages/Dashboard/Publications";
 import AcceptedArticles from "../pages/Dashboard/AcceptedArticles";
 import AcceptedArticleDetailsPage from "../pages/Dashboard/AcceptedArticleDetailsPage";
 import Settings from "../pages/Dashboard/Settings";
@@ -179,10 +178,6 @@ export const router = createBrowserRouter([
           {
             path: "issues",
             Component: Issues,
-          },
-          {
-            path: "publications",
-            Component: Publications,
           },
           {
             path: "settings",

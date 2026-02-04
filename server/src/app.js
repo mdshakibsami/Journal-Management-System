@@ -37,11 +37,13 @@ import authRouter from "./modules/auth/auth.routes.js";
 import profileRouter from "./modules/profile/profile.routes.js";
 import articleRouter from "./modules/article/article.routes.js";
 import adminRouter from "./modules/admin/admin.routes.js";
+import settingsRouter from "./modules/settings/settings.routes.js";
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/articles", articleRouter);
 app.use("/api/v1/admin", adminRouter);
+app.use("/api/v1/settings", settingsRouter);
 
 //======================= Custom 404 and error Middlewares ==========
 

@@ -13,6 +13,7 @@ import {
   FaUniversity,
   FaEnvelope,
   FaIdBadge,
+  FaExternalLinkAlt,
 } from "react-icons/fa";
 import { getPublishedArticleByIssue } from "../api/article.api";
 import { ENV } from "../utils/env";
@@ -258,6 +259,25 @@ export default function PublishedArticleDetail() {
                     </div>
                   </div>
                 )}
+                <div className="flex items-start gap-3">
+                  <FaIdBadge className="text-green-600 mt-1" />
+                  <div>
+                    <p className="text-gray-500">DOI</p>
+                    {article?.doi ? (
+                      <a
+                        href={`https://doi.org/${article.doi}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-green-600 hover:text-green-700 flex items-center gap-1 transition"
+                      >
+                        {article.doi}
+                        <FaExternalLinkAlt className="text-xs" />
+                      </a>
+                    ) : (
+                      <p className="font-medium text-gray-500">No DOI</p>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 

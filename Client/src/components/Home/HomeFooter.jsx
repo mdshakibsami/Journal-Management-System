@@ -1,6 +1,26 @@
 import { FaLinkedin, FaFacebook } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { getPublicSettings } from "../../api/settings.api";
 
 export default function HomeFooter() {
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const response = await getPublicSettings();
+        setSettings(response.data.data || response.data);
+      } catch (error) {
+        console.error("Failed to fetch settings:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSettings();
+  }, []);
+
   return (
     <footer className="bg-gray-900 text-gray-300 border-t-4 border-green-600">
       <div className="max-w-11/12 mx-auto px-4 py-8 md:py-12">
@@ -81,10 +101,19 @@ export default function HomeFooter() {
               Contact
             </h3>
             <ul className="space-y-2 text-xs md:text-sm">
-              <li>Email: info@journalpublishing.com</li>
-              <li>Phone: +1 (555) 123-4567</li>
+              {settings?.contractInfo ? (
+                <>
+                  <li>Email: {settings.contractInfo.email}</li>
+                  <li>Phone: {settings.contractInfo.phone}</li>
+                </>
+              ) : (
+                <>
+                  <li>Email: info@journalpublishing.com</li>
+                  <li>Phone: +1 (555) 123-4567</li>
+                </>
+              )}
               <li>
-                <a href="#" className="hover:text-green-600 transition">
+                <a href="/contact" className="hover:text-green-600 transition">
                   Contact Form
                 </a>
               </li>
@@ -99,22 +128,28 @@ export default function HomeFooter() {
               © 2026 Journal Management System. All rights reserved.
             </p>
             <div className="flex gap-4 items-center">
-              <a
-                href="https://www.linkedin.com"
-                target="_blank"
-                className=" hover:text-green-600 transition"
-                title="LinkedIn"
-              >
-                <FaLinkedin className="text-lg" />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                className="hover:text-green-600 transition"
-                title="Facebook"
-              >
-                <FaFacebook className="text-lg" />
-              </a>
+              {settings?.socialLinks?.linkedin && (
+                <a
+                  href={settings.socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-green-600 transition"
+                  title="LinkedIn"
+                >
+                  <FaLinkedin className="text-lg" />
+                </a>
+              )}
+              {settings?.socialLinks?.facebook && (
+                <a
+                  href={settings.socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-green-600 transition"
+                  title="Facebook"
+                >
+                  <FaFacebook className="text-lg" />
+                </a>
+              )}
             </div>
           </div>
         </div>

@@ -21,7 +21,7 @@ import { FiEdit2, FiExternalLink } from "react-icons/fi";
 import { SiGooglescholar, SiLinkedin, SiResearchgate } from "react-icons/si";
 import { BsGlobe } from "react-icons/bs";
 import Loader from "../../components/Shared/Loader";
-import profileCover from "../../assets/profileCover.jpg";
+import profileCover from "../../assets/about.jpg";
 import { roleRequest, emailChangeRequest } from "../../api/profile.api";
 import { ENV } from "../../utils/env";
 

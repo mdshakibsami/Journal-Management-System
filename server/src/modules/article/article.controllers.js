@@ -15,7 +15,7 @@ import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 // Get all published articles (minimal info)
 const getPublishedArticlesController = asyncHandler(async (req, res) => {
   const articles = await Article.find({ status: "published" })
-    .select("title abstract authors publishedDate issue")
+    .select("title abstract authors publishedDate issue doi")
     .populate({
       path: "issue",
       select: "volume number year",
@@ -36,16 +36,18 @@ const getPublishedArticleDetailController = asyncHandler(async (req, res) => {
   const article = await Article.findOne({
     _id: articleId,
     status: "published",
-  }).populate([
-    { path: "issue", select: "volume number year coverImage description" },
-    { path: "authors.userId", select: "_id name affiliation ORCID email" },
-    {
-      path: "reviews",
-      select:
-        "reviewerId commentsToAuthor recommendation reviewFile isCompleted",
-      populate: { path: "reviewerId", select: "name email" },
-    },
-  ]);
+  })
+    .select("title abstract keywords doi authors publishedDate issue manuscriptFile proofCopyFile")
+    .populate([
+      { path: "issue", select: "volume number year coverImage description" },
+      { path: "authors.userId", select: "_id name affiliation ORCID email" },
+      {
+        path: "reviews",
+        select:
+          "reviewerId commentsToAuthor recommendation reviewFile isCompleted",
+        populate: { path: "reviewerId", select: "name email" },
+      },
+    ]);
 
   if (!article) {
     return res

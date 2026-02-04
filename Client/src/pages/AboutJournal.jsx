@@ -17,20 +17,52 @@ import {
   FaEnvelope,
   FaDownload,
 } from "react-icons/fa";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ENV } from "../utils/env";
+import { getPublicSettings } from "../api/settings.api";
+import { getStaffInfo } from "../api/public.api";
 
 export default function AboutJournal() {
+  const [settings, setSettings] = useState(null);
+  const [staffInfo, setStaffInfo] = useState({ admin: null, editors: [] });
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const response = await getPublicSettings();
+        setSettings(response.data.data || response.data);
+      } catch (error) {
+        console.error("Failed to fetch settings:", error);
+      }
+    };
+
+    const fetchStaffInfo = async () => {
+      try {
+        const response = await getStaffInfo();
+        const data = response.data.data || response.data;
+        setStaffInfo({
+          admin: data.admin || null,
+          editors: data.editors || [],
+        });
+      } catch (error) {
+        console.error("Failed to fetch staff information:", error);
+      }
+    };
+
+    fetchSettings();
+    fetchStaffInfo();
+  }, []);
+
   const handleDownloadPDF = async () => {
     try {
       const response = await fetch(
-        `${ENV.BACKEND_URL}/uploads/cfp/CallForPaper.pdf`,
+        `${ENV.BACKEND_URL}/uploads/cfp/call-for-paper.pdf`,
       );
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "CallForPaper.pdf";
+      link.download = "call-for-paper.pdf";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -39,31 +71,6 @@ export default function AboutJournal() {
       console.error("Download failed:", error);
     }
   };
-  const editorInChief = {
-    name: "Dr. Mohammad Abdul Karim",
-    affiliation: "Department of Computer Science & Engineering",
-    institution: "Jatiya Kabi Kazi Nazrul Islam University",
-    country: "Bangladesh",
-    email: "editor@jkkniu-journal.org",
-  };
-
-  const associateEditors = [
-    {
-      name: "Dr. Fatima Begum",
-      affiliation: "Department of Mathematics",
-      institution: "JKKNIU",
-    },
-    {
-      name: "Dr. Ahmed Rahman",
-      affiliation: "Department of Physics",
-      institution: "JKKNIU",
-    },
-    {
-      name: "Dr. Kamal Hossain",
-      affiliation: "Department of Chemistry",
-      institution: "JKKNIU",
-    },
-  ];
 
   // Handle scroll to anchor on page load and when hash changes
   useEffect(() => {
@@ -88,39 +95,6 @@ export default function AboutJournal() {
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
-  //   { name: "Dr. James Wilson", institution: "MIT", country: "USA" },
-  //   {
-  //     name: "Dr. Sarah Chen",
-  //     institution: "Stanford University",
-  //     country: "USA",
-  //   },
-  //   { name: "Dr. Rajesh Kumar", institution: "IIT Delhi", country: "India" },
-  //   {
-  //     name: "Dr. Maria Garcia",
-  //     institution: "University of Barcelona",
-  //     country: "Spain",
-  //   },
-  //   {
-  //     name: "Dr. Liu Wei",
-  //     institution: "Tsinghua University",
-  //     country: "China",
-  //   },
-  //   {
-  //     name: "Dr. Ahmed Hassan",
-  //     institution: "Cairo University",
-  //     country: "Egypt",
-  //   },
-  //   {
-  //     name: "Dr. Tanaka Yuki",
-  //     institution: "University of Tokyo",
-  //     country: "Japan",
-  //   },
-  //   {
-  //     name: "Dr. Rahman Ali",
-  //     institution: "University of Dhaka",
-  //     country: "Bangladesh",
-  //   },
-  // ];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -133,7 +107,9 @@ export default function AboutJournal() {
         <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-800 opacity-85"></div>
         <div className="relative max-w-11/12 mx-auto px-4 py-10 sm:py-12 md:py-16">
           <div className="flex items-center gap-3 mb-4">
-            <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans">About Journal</h1>
+            <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans">
+              About Journal
+            </h1>
           </div>
           <p className="text-xl libre-baskerville text-green-100">
             Advancing knowledge through rigorous research and scholarly
@@ -156,7 +132,7 @@ export default function AboutJournal() {
               Journal Overview
             </h2>
           </div>
-          <p className="text-gray-700 libre-baskerville leading-relaxed text-lg">
+          <p className="text-gray-700 libre-baskerville leading-relaxed text-lg text-justify">
             The <strong>Journal of Nazrul University </strong> is a
             peer-reviewed academic journal dedicated to publishing high-quality
             original research and scholarly articles in the field of science and
@@ -172,7 +148,9 @@ export default function AboutJournal() {
         >
           <div className="flex items-center gap-3 mb-6">
             <FaGlobe className="text-3xl text-blue-600" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">Aims and Scope</h2>
+            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">
+              Aims and Scope
+            </h2>
           </div>
           <p className="text-gray-700 libre-baskerville mb-4">
             The journal publishes research in the following areas:
@@ -388,29 +366,48 @@ export default function AboutJournal() {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-serif text-green-700">Aa</span>
               </div>
-              <p className="text-sm text-gray-500 mb-1 libre-baskerville">Font</p>
-              <p className="font-semibold text-gray-800">Times New Roman</p>
+              <p className="text-sm text-gray-500 mb-1 libre-baskerville">
+                Font
+              </p>
+              <p className="font-semibold text-gray-800">
+                {settings?.formatting?.font || "Times New Roman"}
+              </p>
             </div>
             <div className="text-center p-6 bg-gray-50 rounded-xl">
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-blue-700">12</span>
+                <span className="text-2xl font-bold text-blue-700">
+                  {settings?.formatting?.fontSize || "12"}
+                </span>
               </div>
               <p className="text-sm text-gray-500 mb-1">Font Size</p>
-              <p className="font-semibold text-gray-800">12 pt</p>
+              <p className="font-semibold text-gray-800">
+                {settings?.formatting?.fontSize || "12"} pt
+              </p>
             </div>
             <div className="text-center p-6 bg-gray-50 rounded-xl">
               <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-purple-700">1.5</span>
+                <span className="text-2xl font-bold text-purple-700">
+                  {settings?.formatting?.lineSpacing || "1.5"}
+                </span>
               </div>
               <p className="text-sm text-gray-500 mb-1">Line Spacing</p>
-              <p className="font-semibold text-gray-800">1.5 lines</p>
+              <p className="font-semibold text-gray-800">
+                {settings?.formatting?.lineSpacing || "1.5"} lines
+              </p>
             </div>
             <div className="text-center p-6 bg-gray-50 rounded-xl">
               <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-lg font-bold text-orange-700">APA</span>
+                <span className="text-lg font-bold text-orange-700">
+                  {(settings?.formatting?.citationStyle || "APA").substring(
+                    0,
+                    3,
+                  )}
+                </span>
               </div>
               <p className="text-sm text-gray-500 mb-1">Citation Style</p>
-              <p className="font-semibold text-gray-800">APA 7th Edition</p>
+              <p className="font-semibold text-gray-800">
+                {settings?.formatting?.citationStyle || "APA 7th Edition"}
+              </p>
             </div>
           </div>
         </section>
@@ -422,7 +419,9 @@ export default function AboutJournal() {
         >
           <div className="flex items-center gap-3 mb-6">
             <FaCheckCircle className="text-3xl text-green-600" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-green-800">AI Score</h2>
+            <h2 className="text-2xl font-bold ibm-plex-sans text-green-800">
+              AI Score
+            </h2>
           </div>
           <div className="space-y-4">
             <p className="text-green-700 libre-baskerville">
@@ -431,7 +430,9 @@ export default function AboutJournal() {
             </p>
             <div className="flex items-center gap-4 p-4 bg-white rounded-lg">
               <div className="text-center">
-                <p className="text-3xl font-bold text-green-600">15%</p>
+                <p className="text-3xl font-bold text-green-600">
+                  {settings?.aiScore || "15"}%
+                </p>
                 <p className="text-sm text-gray-600">Maximum AI Score</p>
               </div>
               <div className="border-l border-gray-300 pl-4">
@@ -462,7 +463,9 @@ export default function AboutJournal() {
             </p>
             <div className="flex items-center gap-4 p-4 bg-white rounded-lg">
               <div className="text-center">
-                <p className="text-3xl font-bold text-red-600">20%</p>
+                <p className="text-3xl font-bold text-red-600">
+                  {settings?.plagiarismScore || "20"}%
+                </p>
                 <p className="text-sm text-gray-600">Maximum Similarity</p>
               </div>
               <div className="border-l border-gray-300 pl-4">
@@ -515,7 +518,9 @@ export default function AboutJournal() {
 
         <div className="flex items-center gap-3 my-10 mb-8">
           <FaFileAlt className="text-4xl text-green-600" />
-          <h2 className="text-3xl font-bold ibm-plex-sans text-gray-900">Call for Papers</h2>
+          <h2 className="text-3xl font-bold ibm-plex-sans text-gray-900">
+            Call for Papers
+          </h2>
         </div>
 
         <section
@@ -526,7 +531,7 @@ export default function AboutJournal() {
             {/* PDF Preview */}
             <div className="flex-1 bg-gray-100 rounded-lg border-2 border-red-500 overflow-hidden h-[500px] lg:h-[600px]">
               <iframe
-                src={`${ENV.BACKEND_URL}/uploads/cfp/CallForPaper.pdf`}
+                src={`${ENV.BACKEND_URL}/uploads/cfp/call-for-paper.pdf`}
                 className="w-full h-full"
                 title="Call for Papers PDF"
               />
@@ -565,37 +570,45 @@ export default function AboutJournal() {
 
         <div className="flex items-center gap-3 mb-8">
           <FaUsers className="text-4xl text-green-600" />
-          <h2 className="text-3xl font-bold ibm-plex-sans text-gray-900">Editorial Board</h2>
+          <h2 className="text-3xl font-bold ibm-plex-sans text-gray-900">
+            Editorial Board
+          </h2>
         </div>
 
         {/* Editor-in-Chief */}
-        <section className="bg-white rounded-xl shadow-md p-8 mb-8">
-          <div className="flex items-center gap-3 mb-6">
+        <section className="bg-white rounded-xl shadow-md p-8 mb-8 max-w-md mx-auto">
+          <div className="flex items-center justify-center gap-3 mb-6">
             <FaUserTie className="text-3xl text-green-600" />
             <h2 className="text-2xl font-bold text-gray-900">
               Editor-in-Chief
             </h2>
           </div>
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-            <div className="w-32 h-32 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center shadow-lg">
-              <FaUserTie className="text-5xl text-white" />
-            </div>
-            <div className="text-center md:text-left">
+
+          {staffInfo.admin ? (
+            <div className="flex flex-col items-center text-center py-4">
+              {staffInfo.admin.profileImage ? (
+                <img
+                  src={`${ENV.BACKEND_URL}/${staffInfo.admin.profileImage}`}
+                  alt={staffInfo.admin.name}
+                  className="w-32 h-32 rounded-full object-cover shadow-lg mb-4"
+                />
+              ) : (
+                <div className="w-32 h-32 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center shadow-lg mb-4">
+                  <FaUserTie className="text-5xl text-white" />
+                </div>
+              )}
               <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                {editorInChief.name}
+                {staffInfo.admin.name}
               </h3>
-              <p className="text-gray-600 mb-1">{editorInChief.affiliation}</p>
-              <p className="text-gray-600 mb-1">{editorInChief.institution}</p>
-              <p className="text-gray-500 mb-3">{editorInChief.country}</p>
-              <a
-                href={`mailto:${editorInChief.email}`}
-                className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-medium"
-              >
-                <FaEnvelope />
-                {editorInChief.email}
-              </a>
+              {staffInfo.admin.organization && (
+                <p className="text-gray-600">{staffInfo.admin.organization}</p>
+              )}
             </div>
-          </div>
+          ) : (
+            <p className="text-gray-500 text-center py-8">
+              Editor-in-Chief information not available
+            </p>
+          )}
         </section>
 
         {/* Associate Editors */}
@@ -609,23 +622,40 @@ export default function AboutJournal() {
               Associate Editors
             </h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {associateEditors.map((editor, index) => (
-              <div
-                key={index}
-                className="text-center p-6 bg-gray-50 rounded-xl hover:shadow-md transition"
-              >
-                <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <FaUserGraduate className="text-3xl text-blue-600" />
+          {staffInfo.editors && staffInfo.editors.length > 0 ? (
+            <div className="grid md:grid-cols-3 gap-6">
+              {staffInfo.editors.map((editor, index) => (
+                <div
+                  key={index}
+                  className="text-center p-6 bg-gray-50 rounded-xl hover:shadow-md transition"
+                >
+                  {editor.profileImage ? (
+                    <img
+                      src={`${ENV.BACKEND_URL}/${editor.profileImage}`}
+                      alt={editor.name}
+                      className="w-20 h-20 rounded-full object-cover mx-auto mb-4"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <FaUserGraduate className="text-3xl text-blue-600" />
+                    </div>
+                  )}
+                  <h3 className="font-semibold text-gray-900 mb-1">
+                    {editor.name}
+                  </h3>
+                  {editor.organization && (
+                    <p className="text-gray-600 text-sm">
+                      {editor.organization}
+                    </p>
+                  )}
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-1">
-                  {editor.name}
-                </h3>
-                <p className="text-gray-600 text-sm">{editor.affiliation}</p>
-                <p className="text-gray-500 text-sm">{editor.institution}</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-500 text-center py-8">
+              No associate editors currently assigned
+            </p>
+          )}
         </section>
 
         {/* Editorial Board Members
