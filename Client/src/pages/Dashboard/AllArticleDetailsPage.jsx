@@ -26,8 +26,12 @@ import {
   FaStar,
   FaBan,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { ENV } from "../../utils/env";
+import StatusBadge from "../../components/Shared/StatusBadge";
+import AlertModal from "../../components/Shared/AlertModal";
+import ConfirmModal from "../../components/Shared/ConfirmModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import { useAlert, useConfirm } from "../../hooks/useModals";
 
 export default function AllArticleDetailsPage() {
   const { id } = useParams();
@@ -49,6 +53,8 @@ export default function AllArticleDetailsPage() {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [rejectMessage, setRejectMessage] = useState("");
+  const { alertState, showAlert, closeAlert } = useAlert();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   const normalizeId = (value) => (value ? value.toString() : "");
 
@@ -59,19 +65,11 @@ export default function AllArticleDetailsPage() {
         const response = await getArticleDetails(id);
         setArticle(response.data.data || response.data);
       } catch (error) {
-        Swal.fire({
-          icon: "error",
+        showAlert({
+          type: "error",
           title: "Error",
-          text:
+          message:
             error.response?.data?.message || "Failed to fetch article details",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
         });
         navigate("/dashboard/all-articles");
       } finally {
@@ -82,34 +80,6 @@ export default function AllArticleDetailsPage() {
     fetchArticleDetails();
   }, [id, navigate]);
 
-  const getStatusColor = (status) => {
-    const statusColors = {
-      submitted: "bg-blue-100 text-blue-800",
-      editor_assigned: "bg-purple-100 text-purple-800",
-      under_review: "bg-yellow-100 text-yellow-800",
-      revision_required: "bg-orange-100 text-orange-800",
-      revised: "bg-cyan-100 text-cyan-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      published: "bg-emerald-100 text-emerald-800",
-    };
-    return statusColors[status] || "bg-gray-100 text-gray-800";
-  };
-
-  const getStatusLabel = (status) => {
-    const labels = {
-      submitted: "Submitted",
-      editor_assigned: "Editor Assigned",
-      under_review: "Under Review",
-      revision_required: "Revision Required",
-      revised: "Revised",
-      accepted: "Accepted",
-      rejected: "Rejected",
-      published: "Published",
-    };
-    return labels[status] || status;
-  };
-
   const fetchReviewers = async (query = "") => {
     setReviewersLoading(true);
     try {
@@ -117,20 +87,12 @@ export default function AllArticleDetailsPage() {
       const reviewers = res?.data?.data || res?.data || [];
       setAllReviewers(reviewers);
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Failed to load reviewers",
-        text:
+        message:
           error.response?.data?.message ||
           "Could not fetch recommended reviewers",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
       });
       setAllReviewers([]);
     } finally {
@@ -185,18 +147,10 @@ export default function AllArticleDetailsPage() {
   const handleAssignReviewers = async () => {
     if (selectedReviewers.length === 0) return;
     if (!invitationDeadline || !reviewDeadline) {
-      Swal.fire({
-        icon: "warning",
+      showAlert({
+        type: "warning",
         title: "Missing Deadlines",
-        text: "Please set both invitation and review deadlines",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Please set both invitation and review deadlines",
       });
       return;
     }
@@ -207,35 +161,19 @@ export default function AllArticleDetailsPage() {
     const now = new Date();
 
     if (invitationDate < now) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Invalid Invitation Deadline",
-        text: "Invitation deadline cannot be in the past.",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Invitation deadline cannot be in the past.",
       });
       return;
     }
 
     if (reviewDate <= invitationDate) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Invalid Review Deadline",
-        text: "Review deadline must be after the invitation deadline.",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Review deadline must be after the invitation deadline.",
       });
       return;
     }
@@ -248,160 +186,80 @@ export default function AllArticleDetailsPage() {
       }));
 
       await assignReviewers(id, reviewersData);
-
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Reviewers Assigned!",
-        text: `${selectedReviewers.length} reviewer(s) assigned successfully`,
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: `${selectedReviewers.length} reviewer(s) assigned successfully`,
       });
 
       const response = await getArticleDetails(id);
       setArticle(response.data.data || response.data);
       handleCloseReviewerModal();
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Assignment Failed",
-        text: error.response?.data?.message || "Failed to assign reviewers",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: error.response?.data?.message || "Failed to assign reviewers",
       });
     }
   };
 
   const handleRemoveReviewer = async (reviewerId, reviewerName) => {
-    const result = await Swal.fire({
+    showConfirm({
       title: "Remove Reviewer?",
-      html: `Are you sure you want to remove <strong>${reviewerName}</strong> from this article?`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, remove",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
+      message: `Are you sure you want to remove ${reviewerName} from this article?`,
+      confirmText: "Yes, remove",
+      confirmButtonColor: "bg-red-600 hover:bg-red-700",
+      onConfirm: async () => {
+        try {
+          await removeReviewer(id, reviewerId);
+          showAlert({
+            type: "success",
+            title: "Removed!",
+            message: `${reviewerName} has been removed from this article`,
+          });
+          const response = await getArticleDetails(id);
+          setArticle(response.data.data || response.data);
+        } catch (error) {
+          showAlert({
+            type: "error",
+            title: "Remove Failed",
+            message: error.response?.data?.message || "Failed to remove reviewer",
+          });
+        }
       },
     });
-
-    if (result.isConfirmed) {
-      try {
-        await removeReviewer(id, reviewerId);
-
-        Swal.fire({
-          icon: "success",
-          title: "Removed!",
-          text: `${reviewerName} has been removed from this article`,
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
-
-        const response = await getArticleDetails(id);
-        setArticle(response.data.data || response.data);
-      } catch (error) {
-        Swal.fire({
-          icon: "error",
-          title: "Remove Failed",
-          text: error.response?.data?.message || "Failed to remove reviewer",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
-      }
-    }
   };
 
   const handleAcceptArticle = async () => {
     if (accepting) return;
-
-    const result = await Swal.fire({
+    showConfirm({
       title: "Accept this article?",
-      text: "This will mark the article as accepted.",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#16a34a",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, accept",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
+      message: "This will mark the article as accepted.",
+      confirmText: "Yes, accept",
+      confirmButtonColor: "bg-green-600 hover:bg-green-700",
+      onConfirm: async () => {
+        try {
+          setAccepting(true);
+          await acceptArticle(id);
+          const response = await getArticleDetails(id);
+          setArticle(response.data.data || response.data);
+          showAlert({
+            type: "success",
+            title: "Article accepted",
+            message: "The article has been marked as accepted.",
+          });
+        } catch (error) {
+          showAlert({
+            type: "error",
+            title: "Failed to accept",
+            message: error.response?.data?.message || "Could not accept the article",
+          });
+        } finally {
+          setAccepting(false);
+        }
       },
     });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      setAccepting(true);
-      await acceptArticle(id);
-
-      const response = await getArticleDetails(id);
-      setArticle(response.data.data || response.data);
-
-      Swal.fire({
-        icon: "success",
-        title: "Article accepted",
-        text: "The article has been marked as accepted.",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
-      });
-    } catch (error) {
-      Swal.fire({
-        icon: "error",
-        title: "Failed to accept",
-        text: error.response?.data?.message || "Could not accept the article",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
-      });
-    } finally {
-      setAccepting(false);
-    }
   };
 
   const handleOpenRevisionModal = () => {
@@ -420,21 +278,19 @@ export default function AllArticleDetailsPage() {
     if (requestingRevision) return;
 
     if (!revisionType) {
-      Swal.fire({
-        icon: "warning",
+      showAlert({
+        type: "warning",
         title: "Revision Type Required",
-        text: "Please select either Minor or Major revision.",
-        customClass: { popup: "rounded-lg" },
+        message: "Please select either Minor or Major revision.",
       });
       return;
     }
 
     if (!revisionComments.trim()) {
-      Swal.fire({
-        icon: "warning",
+      showAlert({
+        type: "warning",
         title: "Comments Required",
-        text: "Please provide comments explaining the required revisions.",
-        customClass: { popup: "rounded-lg" },
+        message: "Please provide comments explaining the required revisions.",
       });
       return;
     }
@@ -454,33 +310,16 @@ export default function AllArticleDetailsPage() {
       setArticle(response.data.data || response.data);
 
       handleCloseRevisionModal();
-
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Revision Requested",
-        text: `The author has been asked to make ${revisionType === "minor_revision" ? "minor" : "major"} revisions.`,
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: `The author has been asked to make ${revisionType === "minor_revision" ? "minor" : "major"} revisions.`,
       });
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Failed to request revision",
-        text: error.response?.data?.message || "Could not request a revision",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: error.response?.data?.message || "Could not request a revision",
       });
     } finally {
       setRequestingRevision(false);
@@ -502,11 +341,10 @@ export default function AllArticleDetailsPage() {
     if (rejecting) return;
 
     if (!rejectMessage.trim()) {
-      Swal.fire({
-        icon: "warning",
+      showAlert({
+        type: "warning",
         title: "Message Required",
-        text: "Please provide a rejection message explaining the reason.",
-        customClass: { popup: "rounded-lg" },
+        message: "Please provide a rejection message explaining the reason.",
       });
       return;
     }
@@ -519,33 +357,16 @@ export default function AllArticleDetailsPage() {
       setArticle(response.data.data || response.data);
 
       handleCloseRejectModal();
-
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Article Rejected",
-        text: "The article has been rejected and the author has been notified via email.",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "The article has been rejected and the author has been notified via email.",
       });
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Failed to reject",
-        text: error.response?.data?.message || "Could not reject the article",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: error.response?.data?.message || "Could not reject the article",
       });
     } finally {
       setRejecting(false);
@@ -553,11 +374,7 @@ export default function AllArticleDetailsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!article) {
@@ -586,13 +403,7 @@ export default function AllArticleDetailsPage() {
 
             <div className="flex items-center gap-3">
               {/* Status badge */}
-              <span
-                className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(
-                  article.status,
-                )}`}
-              >
-                {getStatusLabel(article.status)}
-              </span>
+              <StatusBadge status={article.status} />
 
               {/* Reject button */}
               <button
@@ -1531,6 +1342,25 @@ export default function AllArticleDetailsPage() {
           </div>
         </div>
       )}
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+      />
     </>
   );
 }

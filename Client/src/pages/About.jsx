@@ -39,7 +39,7 @@ export default function About() {
             </h2>
           </div>
           <p className="text-gray-700 leading-relaxed text-lg">
-            The <strong>JKKNIU Journal of Science and Technology</strong> is a
+            The <strong>Journal of Nazrul University</strong> is a
             peer-reviewed academic journal dedicated to publishing high-quality
             original research and scholarly articles in various fields of
             science and technology. The journal aims to promote research

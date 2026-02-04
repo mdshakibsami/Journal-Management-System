@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Outlet, Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import Swal from "sweetalert2";
 import {
   FaBars,
   FaTimes,
@@ -14,37 +13,27 @@ import {
 } from "react-icons/fa";
 import { MdDashboard, MdArticle } from "react-icons/md";
 import { CgProfile } from "react-icons/cg";
+import ConfirmModal from "../components/Shared/ConfirmModal";
+import { useConfirm } from "../hooks/useModals";
 
 export default function DashboardLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, isAuthenticated } = useAuth();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   const handleLogout = async () => {
-    const result = await Swal.fire({
+    showConfirm({
       title: "Logout?",
-      text: "Are you sure you want to logout?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, logout",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
+      message: "Are you sure you want to logout?",
+      confirmText: "Yes, logout",
+      confirmButtonColor: "bg-red-600 hover:bg-red-700",
+      onConfirm: async () => {
+        await logout();
+        navigate("/auth/login");
       },
     });
-
-    if (result.isConfirmed) {
-      await logout();
-      navigate("/auth/login");
-    }
   };
 
   console.log("Rendering DashboardLayout", user, isAuthenticated);
@@ -133,7 +122,7 @@ export default function DashboardLayout() {
                 />
               </div>
               <span className="text-lg font-bold text-gray-900">
-                JKKNIU Journal
+                Journal of Nazrul University
               </span>
             </Link>
           </div>
@@ -192,6 +181,17 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+      />
     </div>
   );
 }

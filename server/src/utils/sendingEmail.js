@@ -109,7 +109,7 @@ const sendingEmail = async (options) => {
       to: options.email,
       subject: options.subject,
       html: verifyEmailTemplate({
-        appName: "JKKNIU Journal",
+        appName: "Journal of Nazrul University",
         userEmail: options.email,
         verifyUrl,
       }),

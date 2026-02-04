@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { FaTimes, FaPlus, FaTrash, FaUser, FaFileUpload } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { submitArticle } from "../../../api/article.api";
+import AlertModal from "../../Shared/AlertModal";
+import { useAlert } from "../../../hooks/useModals";
 
 export default function AddArticle({ isOpen, onClose }) {
   const [formData, setFormData] = useState({
@@ -23,6 +24,7 @@ export default function AddArticle({ isOpen, onClose }) {
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   const validateForm = () => {
     const newErrors = {};
@@ -182,18 +184,10 @@ export default function AddArticle({ isOpen, onClose }) {
     e.preventDefault();
 
     if (!validateForm()) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Validation Error",
-        text: "Please fix all errors before submitting",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Please fix all errors before submitting",
       });
       return;
     }
@@ -211,18 +205,10 @@ export default function AddArticle({ isOpen, onClose }) {
       console.log("Froneted article",data);
       await submitArticle(data);
 
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Success!",
-        text: "Article submitted successfully",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Article submitted successfully",
       });
 
       // Reset form
@@ -244,18 +230,10 @@ export default function AddArticle({ isOpen, onClose }) {
       setErrors({});
       onClose();
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Submission Failed",
-        text: error.response?.data?.message || "Failed to submit article",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: error.response?.data?.message || "Failed to submit article",
       });
     } finally {
       setIsSubmitting(false);
@@ -265,9 +243,10 @@ export default function AddArticle({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
+    <>
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+          {/* Header */}
         <div className="flex justify-between items-center p-6 border-b">
           <h2 className="text-2xl font-bold text-gray-900">Submit New Article</h2>
           <button
@@ -539,5 +518,14 @@ export default function AddArticle({ isOpen, onClose }) {
         </div>
       </div>
     </div>
+
+    <AlertModal
+      isOpen={alertState.isOpen}
+      onClose={closeAlert}
+      type={alertState.type}
+      title={alertState.title}
+      message={alertState.message}
+    />
+  </>
   );
 }

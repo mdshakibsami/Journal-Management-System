@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { myArticleDetails } from "../../api/article.api";
 import {
-  FaSpinner,
   FaArrowLeft,
   FaCalendar,
   FaUser,
@@ -11,14 +10,18 @@ import {
   FaCommentAlt,
   FaEdit,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { ENV } from "../../utils/env";
+import StatusBadge from "../../components/Shared/StatusBadge";
+import AlertModal from "../../components/Shared/AlertModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import { useAlert } from "../../hooks/useModals";
 
 export default function MyArticleDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
     // If no id provided, redirect to articles list
@@ -34,19 +37,11 @@ export default function MyArticleDetailsPage() {
         console.log("response ", response);
         setArticle(response.data.data || response.data);
       } catch (error) {
-        Swal.fire({
-          icon: "error",
+        showAlert({
+          type: "error",
           title: "Error",
-          text:
+          message:
             error.response?.data?.message || "Failed to fetch article details",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
         });
         navigate("/dashboard/articles");
       } finally {
@@ -57,40 +52,8 @@ export default function MyArticleDetailsPage() {
     fetchArticleDetails();
   }, [id, navigate]);
 
-  const getStatusColor = (status) => {
-    const statusColors = {
-      submitted: "bg-blue-100 text-blue-800",
-      editor_assigned: "bg-purple-100 text-purple-800",
-      under_review: "bg-yellow-100 text-yellow-800",
-      revision_required: "bg-orange-100 text-orange-800",
-      revised: "bg-cyan-100 text-cyan-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      published: "bg-emerald-100 text-emerald-800",
-    };
-    return statusColors[status] || "bg-gray-100 text-gray-800";
-  };
-
-  const getStatusLabel = (status) => {
-    const labels = {
-      submitted: "Submitted",
-      editor_assigned: "Editor Assigned",
-      under_review: "Under Review",
-      revision_required: "Revision Required",
-      revised: "Revised",
-      accepted: "Accepted",
-      rejected: "Rejected",
-      published: "Published",
-    };
-    return labels[status] || status;
-  };
-
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!article) {
@@ -102,7 +65,8 @@ export default function MyArticleDetailsPage() {
     : null;
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
+    <>
+      <div className="p-8 max-w-5xl mx-auto">
       {/* Header with Back Button */}
       <div className="mb-6">
         <button
@@ -114,13 +78,7 @@ export default function MyArticleDetailsPage() {
         </button>
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold text-gray-900">Article Details</h1>
-          <span
-            className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(
-              article.status,
-            )}`}
-          >
-            {getStatusLabel(article.status)}
-          </span>
+          <StatusBadge status={article.status} />
         </div>
       </div>
 
@@ -390,6 +348,15 @@ export default function MyArticleDetailsPage() {
             </div>
           )}
       </div>
-    </div>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+    </>
   );
 }

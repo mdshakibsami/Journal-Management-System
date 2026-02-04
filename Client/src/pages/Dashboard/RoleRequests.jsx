@@ -8,14 +8,20 @@ import {
   FaClock,
   FaUserTag,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { getPendingRoleRequests, handleRoleRequest } from "../../api/admin.api";
+import AlertModal from "../../components/Shared/AlertModal";
+import ConfirmModal from "../../components/Shared/ConfirmModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import EmptyState from "../../components/Shared/EmptyState";
+import { useAlert, useConfirm } from "../../hooks/useModals";
 
 export default function RoleRequests() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState({});
   const [filterRole, setFilterRole] = useState("all");
+  const { alertState, showAlert, closeAlert } = useAlert();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   useEffect(() => {
     fetchPendingRequests();
@@ -27,10 +33,10 @@ export default function RoleRequests() {
       const response = await getPendingRoleRequests();
       setRequests(response.data?.data || []);
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text: error.response?.data?.message || "Failed to fetch role requests",
+        message: error.response?.data?.message || "Failed to fetch role requests",
       });
     } finally {
       setLoading(false);
@@ -40,55 +46,53 @@ export default function RoleRequests() {
   const handleApproveReject = async (userId, action) => {
     const isApprove = action === "approve";
     const title = isApprove ? "Approve Role Request?" : "Reject Role Request?";
-
-    const { isConfirmed, value: reason } = await Swal.fire({
+    showConfirm({
       title,
-      input: !isApprove ? "text" : undefined,
-      inputPlaceholder: !isApprove ? "Reason for rejection..." : undefined,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: isApprove ? "Approve" : "Reject",
-      confirmButtonColor: isApprove ? "#10b981" : "#ef4444",
-      cancelButtonColor: "#6b7280",
+      message: `Are you sure you want to ${isApprove ? "approve" : "reject"} this role request?`,
+      confirmText: isApprove ? "Approve" : "Reject",
+      confirmButtonColor: isApprove
+        ? "bg-green-600 hover:bg-green-700"
+        : "bg-red-600 hover:bg-red-700",
+      input: !isApprove,
+      inputLabel: !isApprove ? "Reason for rejection" : "",
+      inputPlaceholder: !isApprove ? "Reason for rejection..." : "",
+      inputType: !isApprove ? "textarea" : "text",
+      inputRequired: !isApprove,
+      onConfirm: async (reason) => {
+        try {
+          setActionLoading((prev) => ({ ...prev, [userId]: true }));
+          const response = await handleRoleRequest(userId, action, reason || "");
+          console.log("API Response:", response);
+
+          showAlert({
+            type: "success",
+            title: "Success",
+            message: `Role request ${
+              isApprove ? "approved" : "rejected"
+            } successfully!`,
+          });
+
+          setRequests((prev) => prev.filter((req) => req.userId._id !== userId));
+        } catch (error) {
+          console.error("Full error object:", error);
+          console.error("Error response:", error.response?.data);
+
+          const errorMessage =
+            error.response?.data?.message ||
+            error.response?.data?.error ||
+            error.message ||
+            "Failed to process request";
+
+          showAlert({
+            type: "error",
+            title: "Error",
+            message: errorMessage,
+          });
+        } finally {
+          setActionLoading((prev) => ({ ...prev, [userId]: false }));
+        }
+      },
     });
-
-    if (isConfirmed) {
-      try {
-        setActionLoading((prev) => ({ ...prev, [userId]: true }));
-        console.log("Sending request:", { userId, action, reason });
-
-        const response = await handleRoleRequest(userId, action, reason || "");
-        console.log("API Response:", response);
-
-        Swal.fire({
-          icon: "success",
-          title: "Success",
-          text: `Role request ${
-            isApprove ? "approved" : "rejected"
-          } successfully!`,
-        });
-
-        // Remove the request from the list
-        setRequests((prev) => prev.filter((req) => req.userId._id !== userId));
-      } catch (error) {
-        console.error("Full error object:", error);
-        console.error("Error response:", error.response?.data);
-
-        const errorMessage =
-          error.response?.data?.message ||
-          error.response?.data?.error ||
-          error.message ||
-          "Failed to process request";
-
-        Swal.fire({
-          icon: "error",
-          title: "Error",
-          text: errorMessage,
-        });
-      } finally {
-        setActionLoading((prev) => ({ ...prev, [userId]: false }));
-      }
-    }
   };
 
   const filteredRequests =
@@ -107,11 +111,12 @@ export default function RoleRequests() {
   };
 
   return (
-    <div className="p-8">
+    <>
+      <div className="p-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <FaFileAlt className="text-2xl text-blue-600" />
+          <FaFileAlt className="text-2xl text-green-600" />
           <h1 className="text-3xl font-bold text-gray-900">Role Requests</h1>
         </div>
         <p className="text-gray-600">
@@ -125,7 +130,7 @@ export default function RoleRequests() {
           onClick={() => setFilterRole("all")}
           className={`px-4 py-2 rounded-lg font-medium transition ${
             filterRole === "all"
-              ? "bg-blue-600 text-white"
+              ? "bg-green-600 text-white"
               : "bg-gray-200 text-gray-800 hover:bg-gray-300"
           }`}
         >
@@ -141,7 +146,7 @@ export default function RoleRequests() {
               onClick={() => setFilterRole(role)}
               className={`px-4 py-2 rounded-lg font-medium transition capitalize ${
                 filterRole === role
-                  ? "bg-blue-600 text-white"
+                  ? "bg-green-600 text-white"
                   : "bg-gray-200 text-gray-800 hover:bg-gray-300"
               }`}
             >
@@ -153,21 +158,17 @@ export default function RoleRequests() {
 
       {/* Loading State */}
       {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <FaSpinner className="text-4xl text-blue-600 animate-spin" />
-        </div>
+        <LoadingSpinner />
       ) : filteredRequests.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-          <FaFileAlt className="text-5xl text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-600 mb-2">
-            No Role Requests
-          </h3>
-          <p className="text-gray-500">
-            {filterRole === "all"
+        <EmptyState
+          icon={FaFileAlt}
+          title="No Role Requests"
+          description={
+            filterRole === "all"
               ? "No pending role requests at the moment."
-              : `No pending ${filterRole} role requests.`}
-          </p>
-        </div>
+              : `No pending ${filterRole} role requests.`
+          }
+        />
       ) : (
         <div className="grid gap-4">
           {filteredRequests.map((request) => (
@@ -179,7 +180,7 @@ export default function RoleRequests() {
                 <div className="flex-1">
                   {/* User Info */}
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white font-bold text-lg">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">
                       {request.userId.name?.charAt(0).toUpperCase() || "U"}
                     </div>
                     <div>
@@ -292,6 +293,32 @@ export default function RoleRequests() {
           ))}
         </div>
       )}
-    </div>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+        input={confirmState.input}
+        inputLabel={confirmState.inputLabel}
+        inputPlaceholder={confirmState.inputPlaceholder}
+        inputType={confirmState.inputType}
+        inputDefaultValue={confirmState.inputDefaultValue}
+        inputRequired={confirmState.inputRequired}
+      />
+    </>
   );
 }

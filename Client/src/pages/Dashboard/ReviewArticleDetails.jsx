@@ -13,7 +13,6 @@ import {
   FaClock,
   FaCalendar,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import {
   getAssignedArticleDetails,
   submitReview,
@@ -21,6 +20,12 @@ import {
   respondToReviewInvitation,
 } from "../../api/article.api";
 import { ENV } from "../../utils/env";
+import StatusBadge from "../../components/Shared/StatusBadge";
+import BaseModal from "../../components/Shared/BaseModal";
+import AlertModal from "../../components/Shared/AlertModal";
+import ConfirmModal from "../../components/Shared/ConfirmModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import { useAlert, useConfirm } from "../../hooks/useModals";
 
 export default function ReviewArticleDetails() {
   const { id } = useParams();
@@ -32,6 +37,8 @@ export default function ReviewArticleDetails() {
   const [submitting, setSubmitting] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [respondingToInvitation, setRespondingToInvitation] = useState(false);
+  const { alertState, showAlert, closeAlert } = useAlert();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   const [reviewData, setReviewData] = useState({
     commentsToEditor: "",
@@ -72,11 +79,10 @@ export default function ReviewArticleDetails() {
         });
       }
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text:
-          error.response?.data?.message || "Failed to fetch article details",
+        message: error.response?.data?.message || "Failed to fetch article details",
       });
       navigate("/dashboard/review-articles");
     } finally {
@@ -96,10 +102,10 @@ export default function ReviewArticleDetails() {
     e.preventDefault();
 
     if (!reviewData.recommendation) {
-      Swal.fire({
-        icon: "warning",
+      showAlert({
+        type: "warning",
         title: "Validation Error",
-        text: "Please select a recommendation",
+        message: "Please select a recommendation",
       });
       return;
     }
@@ -114,10 +120,10 @@ export default function ReviewArticleDetails() {
         await submitReview(id, reviewData);
       }
 
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Success",
-        text: isEditMode
+        message: isEditMode
           ? "Review updated successfully!"
           : "Review submitted successfully!",
       });
@@ -135,10 +141,10 @@ export default function ReviewArticleDetails() {
       await fetchArticleDetails();
       navigate("/dashboard/review-articles");
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text: error.response?.data?.message || "Failed to submit review",
+        message: error.response?.data?.message || "Failed to submit review",
       });
     } finally {
       setSubmitting(false);
@@ -148,42 +154,38 @@ export default function ReviewArticleDetails() {
   const handleInvitationResponse = async (response) => {
     const actionText = response === "accepted" ? "accept" : "reject";
 
-    const result = await Swal.fire({
-      icon: "question",
+    showConfirm({
       title: `${actionText === "accept" ? "Accept" : "Reject"} Invitation?`,
-      text: `Are you sure you want to ${actionText} this review invitation?`,
-      showCancelButton: true,
-      confirmButtonColor: response === "accepted" ? "#16a34a" : "#dc2626",
-      confirmButtonText: `Yes, ${actionText}`,
-      cancelButtonText: "Cancel",
+      message: `Are you sure you want to ${actionText} this review invitation?`,
+      confirmText: `Yes, ${actionText}`,
+      confirmButtonColor:
+        response === "accepted"
+          ? "bg-green-600 hover:bg-green-700"
+          : "bg-red-600 hover:bg-red-700",
+      onConfirm: async () => {
+        try {
+          setRespondingToInvitation(true);
+          await respondToReviewInvitation(id, response);
+          showAlert({
+            type: "success",
+            title: "Success",
+            message: `Invitation ${response} successfully!`,
+          });
+          await fetchArticleDetails();
+        } catch (error) {
+          showAlert({
+            type: "error",
+            title: "Error",
+            message:
+              error.response?.data?.message ||
+              error.message ||
+              `Failed to ${actionText} invitation`,
+          });
+        } finally {
+          setRespondingToInvitation(false);
+        }
+      },
     });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      setRespondingToInvitation(true);
-      await respondToReviewInvitation(id, response);
-
-      Swal.fire({
-        icon: "success",
-        title: "Success",
-        text: `Invitation ${response} successfully!`,
-      });
-
-      // Refresh article details
-      await fetchArticleDetails();
-    } catch (error) {
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text:
-          error.response?.data?.message ||
-          error.message ||
-          `Failed to ${actionText} invitation`,
-      });
-    } finally {
-      setRespondingToInvitation(false);
-    }
   };
 
   const handleOpenReviewModal = (editMode = false) => {
@@ -208,25 +210,8 @@ export default function ReviewArticleDetails() {
     setShowReviewModal(true);
   };
 
-  const getStatusColor = (status) => {
-    const colors = {
-      submitted: "bg-blue-100 text-blue-800",
-      under_review: "bg-yellow-100 text-yellow-800",
-      revision_required: "bg-orange-100 text-orange-800",
-      revised: "bg-purple-100 text-purple-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      published: "bg-indigo-100 text-indigo-800",
-    };
-    return colors[status] || "bg-gray-100 text-gray-800";
-  };
-
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <FaSpinner className="text-4xl text-blue-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!article) {
@@ -234,7 +219,8 @@ export default function ReviewArticleDetails() {
   }
 
   return (
-    <div className="p-8">
+    <>
+      <div className="p-8">
       {/* Header */}
       <div className="mb-6">
         <button
@@ -312,11 +298,7 @@ export default function ReviewArticleDetails() {
             {article.title}
           </h2>
           <div className="flex flex-wrap gap-2 mb-4">
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(article.status)}`}
-            >
-              {article.status?.replace(/_/g, " ").toUpperCase() || "UNKNOWN"}
-            </span>
+            <StatusBadge status={article.status} />
             {article.invitationResponse && (
               <span
                 className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
@@ -558,112 +540,125 @@ export default function ReviewArticleDetails() {
       </div>
 
       {/* Review Modal */}
-      {showReviewModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white">
-              <h2 className="text-xl font-bold text-gray-900">
-                {isEditMode ? "Edit Review" : "Submit Review"}
-              </h2>
-              <button
-                onClick={() => setShowReviewModal(false)}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <FaTimes className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitReview} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Recommendation <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="recommendation"
-                  value={reviewData.recommendation}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="">Select recommendation...</option>
-                  <option value="accept">Accept</option>
-                  <option value="minor_revision">Minor Revision</option>
-                  <option value="major_revision">Major Revision</option>
-                  <option value="reject">Reject</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Comments to Editor (Private)
-                </label>
-                <textarea
-                  name="commentsToEditor"
-                  value={reviewData.commentsToEditor}
-                  onChange={handleInputChange}
-                  placeholder="Private notes for the editor..."
-                  rows="4"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Comments to Author
-                </label>
-                <textarea
-                  name="commentsToAuthor"
-                  value={reviewData.commentsToAuthor}
-                  onChange={handleInputChange}
-                  placeholder="Feedback for the author..."
-                  rows="4"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Review File (Optional)
-                </label>
-                <input
-                  type="text"
-                  name="reviewFile"
-                  value={reviewData.reviewFile}
-                  onChange={handleInputChange}
-                  placeholder="URL or path to review document..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
-                  type="button"
-                  onClick={() => setShowReviewModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className={`flex-1 px-4 py-2 ${isEditMode ? "bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400" : "bg-green-600 hover:bg-green-700 disabled:bg-green-400"} text-white rounded-lg font-medium transition flex items-center justify-center gap-2`}
-                >
-                  {submitting ? (
-                    <>
-                      <FaSpinner className="animate-spin" />
-                      {isEditMode ? "Updating..." : "Submitting..."}
-                    </>
-                  ) : isEditMode ? (
-                    "Update Review"
-                  ) : (
-                    "Submit Review"
-                  )}
-                </button>
-              </div>
-            </form>
+      <BaseModal
+        isOpen={showReviewModal}
+        onClose={() => setShowReviewModal(false)}
+        title={isEditMode ? "Edit Review" : "Submit Review"}
+        size="xl"
+      >
+        <form onSubmit={handleSubmitReview} className="space-y-4">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Recommendation <span className="text-red-500">*</span>
+            </label>
+            <select
+              name="recommendation"
+              value={reviewData.recommendation}
+              onChange={handleInputChange}
+              required
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            >
+              <option value="">Select recommendation...</option>
+              <option value="accept">Accept</option>
+              <option value="minor_revision">Minor Revision</option>
+              <option value="major_revision">Major Revision</option>
+              <option value="reject">Reject</option>
+            </select>
           </div>
-        </div>
-      )}
-    </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Comments to Editor (Private)
+            </label>
+            <textarea
+              name="commentsToEditor"
+              value={reviewData.commentsToEditor}
+              onChange={handleInputChange}
+              placeholder="Private notes for the editor..."
+              rows="4"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Comments to Author
+            </label>
+            <textarea
+              name="commentsToAuthor"
+              value={reviewData.commentsToAuthor}
+              onChange={handleInputChange}
+              placeholder="Feedback for the author..."
+              rows="4"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Review File (Optional)
+            </label>
+            <input
+              type="text"
+              name="reviewFile"
+              value={reviewData.reviewFile}
+              onChange={handleInputChange}
+              placeholder="URL or path to review document..."
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={() => setShowReviewModal(false)}
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`flex-1 px-4 py-2 ${
+                isEditMode
+                  ? "bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400"
+                  : "bg-green-600 hover:bg-green-700 disabled:bg-green-400"
+              } text-white rounded-lg font-medium transition flex items-center justify-center gap-2`}
+            >
+              {submitting ? (
+                <>
+                  <FaSpinner className="animate-spin" />
+                  {isEditMode ? "Updating..." : "Submitting..."}
+                </>
+              ) : isEditMode ? (
+                "Update Review"
+              ) : (
+                "Submit Review"
+              )}
+            </button>
+          </div>
+        </form>
+      </BaseModal>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+      />
+    </>
   );
 }

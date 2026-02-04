@@ -67,7 +67,7 @@ export default function Contact() {
               <div className="space-y-4">
                 <div className="p-4 bg-gray-50 rounded-lg">
                   <p className="font-semibold text-gray-900 text-lg">
-                    JKKNIU Journal 
+                    Journal of Nazrul University 
                   </p>
                   <p className="text-gray-600 mt-2">
                     Jatiya Kabi Kazi Nazrul Islam University

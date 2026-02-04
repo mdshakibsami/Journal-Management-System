@@ -54,7 +54,7 @@ export default function VerifySuccess() {
 
           {/* Subtitle */}
           <p className="text-sm uppercase tracking-wide text-green-700 font-semibold text-center mb-6">
-            Welcome to JKKNIU Journal
+            Welcome to Journal of Nazrul University
           </p>
 
           {/* Description */}

@@ -39,12 +39,12 @@ export default function Navbar() {
               <img
                 className="object-contain w-full h-full"
                 src="/JMS_Logo.png"
-                alt="JKKNIU Journal Logo"
+                alt="Journal of Nazrul University Logo"
               />
             </div>
             <div className="hidden sm:block">
               <span className="text-lg font-bold text-gray-900 leading-tight block">
-                JKKNIU Journal
+                Journal of Nazrul University
               </span>
               {/* <span className="text-xs text-gray-500 leading-tight">
                 Science & Technology

@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { getAllArticles } from "../../../api/article.api";
-import { FaFileAlt, FaClock, FaSpinner } from "react-icons/fa";
-import Swal from "sweetalert2";
+import { FaFileAlt, FaClock } from "react-icons/fa";
+import StatusBadge from "../../Shared/StatusBadge";
+import LoadingSpinner from "../../Shared/LoadingSpinner";
+import EmptyState from "../../Shared/EmptyState";
+import AlertModal from "../../Shared/AlertModal";
+import { useAlert } from "../../../hooks/useModals";
 
 export default function ArticlesList({ refresh }) {
   const [articles, setArticles] = useState([]);
@@ -12,6 +16,7 @@ export default function ArticlesList({ refresh }) {
     total: 0,
     pages: 0,
   });
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
     let isMounted = true;
@@ -29,7 +34,7 @@ export default function ArticlesList({ refresh }) {
               limit: 10,
               total: 0,
               pages: 0,
-            }
+            },
           );
         }
       } catch (error) {
@@ -41,18 +46,11 @@ export default function ArticlesList({ refresh }) {
           ) {
             setArticles([]);
           } else {
-            Swal.fire({
-              icon: "error",
+            showAlert({
+              type: "error",
               title: "Error",
-              text: error.response?.data?.message || "Failed to fetch articles",
-              customClass: {
-                popup: "rounded-lg",
-                title: "text-lg",
-                htmlContainer: "text-sm",
-              },
-              didOpen: (popup) => {
-                popup.style.padding = "1.5rem";
-              },
+              message:
+                error.response?.data?.message || "Failed to fetch articles",
             });
           }
         }
@@ -77,80 +75,27 @@ export default function ArticlesList({ refresh }) {
       setArticles(response.data.data.articles || []);
       setPagination(response.data.data.pagination || pagination);
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text: error.response?.data?.message || "Failed to fetch articles",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: error.response?.data?.message || "Failed to fetch articles",
       });
     } finally {
       setLoading(false);
     }
   };
 
-  const getStatusBadge = (status) => {
-    const statusConfig = {
-      submitted: { color: "bg-blue-100 text-blue-800", label: "Submitted" },
-      editor_assigned: {
-        color: "bg-purple-100 text-purple-800",
-        label: "Editor Assigned",
-      },
-      under_review: {
-        color: "bg-yellow-100 text-yellow-800",
-        label: "Under Review",
-      },
-      revision_required: {
-        color: "bg-orange-100 text-orange-800",
-        label: "Revision Required",
-      },
-      revised: { color: "bg-cyan-100 text-cyan-800", label: "Revised" },
-      accepted: { color: "bg-green-100 text-green-800", label: "Accepted" },
-      rejected: { color: "bg-red-100 text-red-800", label: "Rejected" },
-      published: {
-        color: "bg-emerald-100 text-emerald-800",
-        label: "Published",
-      },
-    };
-
-    const config = statusConfig[status] || {
-      color: "bg-gray-100 text-gray-800",
-      label: status,
-    };
-    return (
-      <span
-        className={`px-3 py-1 rounded-full text-xs font-medium ${config.color}`}
-      >
-        {config.label}
-      </span>
-    );
-  };
-
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!articles || articles.length === 0) {
     return (
-      <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-        <FaFileAlt className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
-          No Articles Yet
-        </h3>
-        <p className="text-gray-500">
-          Submit your first article to get started
-        </p>
-      </div>
+      <EmptyState
+        icon={FaFileAlt}
+        title="No Articles Yet"
+        description="Submit your first article to get started"
+      />
     );
   }
 
@@ -172,7 +117,9 @@ export default function ArticlesList({ refresh }) {
                   {article.abstract}
                 </p>
               </div>
-              <div className="ml-4">{getStatusBadge(article.status)}</div>
+              <div className="ml-4">
+                <StatusBadge status={article.status} />
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2 mb-3">
@@ -226,6 +173,15 @@ export default function ArticlesList({ refresh }) {
           </button>
         </div>
       )}
+
+      {/* Alert Modal */}
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
     </div>
   );
 }

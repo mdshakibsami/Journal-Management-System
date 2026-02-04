@@ -1,20 +1,24 @@
 import React, { useEffect, useState } from "react";
 import { getAllUsers, deleteUser } from "../../api/admin.api";
 import {
-  FaSpinner,
   FaUser,
   FaTrash,
   FaSearch,
   FaEnvelope,
   FaUserTag,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { ENV } from "../../utils/env";
+import AlertModal from "../../components/Shared/AlertModal";
+import ConfirmModal from "../../components/Shared/ConfirmModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import { useAlert, useConfirm } from "../../hooks/useModals";
 
 export default function Users() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const { alertState, showAlert, closeAlert } = useAlert();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   useEffect(() => {
     fetchUsers();
@@ -26,18 +30,10 @@ export default function Users() {
       const response = await getAllUsers();
       setUsers(response.data.data || []);
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text: error.response?.data?.message || "Failed to fetch users",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: error.response?.data?.message || "Failed to fetch users",
       });
     } finally {
       setLoading(false);
@@ -45,61 +41,29 @@ export default function Users() {
   };
 
   const handleDeleteUser = async (userId, userName) => {
-    const result = await Swal.fire({
+    showConfirm({
       title: "Delete User?",
-      html: `Are you sure you want to delete <strong>${userName}</strong>?<br/>This action cannot be undone.`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, delete",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
+      message: `Are you sure you want to delete ${userName}? This action cannot be undone.`,
+      confirmText: "Yes, delete",
+      confirmButtonColor: "bg-red-600 hover:bg-red-700",
+      onConfirm: async () => {
+        try {
+          await deleteUser(userId);
+          showAlert({
+            type: "success",
+            title: "Deleted!",
+            message: `${userName} has been deleted successfully`,
+          });
+          fetchUsers();
+        } catch (error) {
+          showAlert({
+            type: "error",
+            title: "Delete Failed",
+            message: error.response?.data?.message || "Failed to delete user",
+          });
+        }
       },
     });
-
-    if (result.isConfirmed) {
-      try {
-        await deleteUser(userId);
-
-        Swal.fire({
-          icon: "success",
-          title: "Deleted!",
-          text: `${userName} has been deleted successfully`,
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
-
-        // Refresh users list
-        fetchUsers();
-      } catch (error) {
-        Swal.fire({
-          icon: "error",
-          title: "Delete Failed",
-          text: error.response?.data?.message || "Failed to delete user",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
-      }
-    }
   };
 
   const getRoleBadgeColor = (role) => {
@@ -123,15 +87,12 @@ export default function Users() {
   });
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
-    <div className="p-8">
+    <>
+      <div className="p-8">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Users Management</h1>
         <p className="text-gray-600 mt-2">
@@ -283,6 +244,26 @@ export default function Users() {
           {filteredUsers.filter((u) => u.role === "author").length}
         </div>
       </div>
-    </div>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+      />
+    </>
   );
 }

@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
-import { FaCheckCircle, FaEnvelope } from "react-icons/fa";
+import { FaEnvelope } from "react-icons/fa";
 import axiosApi from "../../api/axios.config";
+import AlertModal from "../../components/Shared/AlertModal";
+import { useAlert } from "../../hooks/useModals";
 
 export default function VerifyNewEmail() {
   const location = useLocation();
@@ -10,23 +11,16 @@ export default function VerifyNewEmail() {
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
   const email = location.state?.email || "";
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   const handleVerify = async (e) => {
     e.preventDefault();
     
     if (!token.trim()) {
-      Swal.fire({
-        icon: "warning",
+      showAlert({
+        type: "warning",
         title: "Token Required",
-        text: "Please enter the verification token",
-        confirmButtonColor: "#16a34a",
-        customClass: {
-          popup: "rounded-lg shadow-md",
-          title: "text-lg font-semibold",
-          htmlContainer: "text-sm",
-          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
-        },
-        padding: "1.5rem",
+        message: "Please enter the verification token",
       });
       return;
     }
@@ -34,35 +28,18 @@ export default function VerifyNewEmail() {
     try {
       setLoading(true);
       await axiosApi.post(`/profile/new-email-verify/${token}`);
-      
-      Swal.fire({
-        icon: "success",
+
+      showAlert({
+        type: "success",
         title: "Email Verified",
-        text: "Your email has been successfully updated!",
-        confirmButtonColor: "#16a34a",
-        customClass: {
-          popup: "rounded-lg shadow-md",
-          title: "text-lg font-semibold",
-          htmlContainer: "text-sm",
-          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
-        },
-        padding: "1.5rem",
-      }).then(() => {
-        navigate("/profile");
+        message: "Your email has been successfully updated!",
       });
+      setTimeout(() => navigate("/profile"), 1200);
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Verification Failed",
-        text: error.response?.data?.message || "Invalid or expired token",
-        confirmButtonColor: "#dc2626",
-        customClass: {
-          popup: "rounded-lg shadow-md",
-          title: "text-lg font-semibold",
-          htmlContainer: "text-sm",
-          confirmButton: "px-6 py-2 text-sm font-medium rounded-md",
-        },
-        padding: "1.5rem",
+        message: error.response?.data?.message || "Invalid or expired token",
       });
     } finally {
       setLoading(false);
@@ -70,9 +47,10 @@ export default function VerifyNewEmail() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-gray-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 space-y-6">
+    <>
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-gray-50 flex items-center justify-center px-4">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
             <div className="flex justify-center">
@@ -127,5 +105,14 @@ export default function VerifyNewEmail() {
         </div>
       </div>
     </div>
+
+    <AlertModal
+      isOpen={alertState.isOpen}
+      onClose={closeAlert}
+      type={alertState.type}
+      title={alertState.title}
+      message={alertState.message}
+    />
+  </>
   );
 }

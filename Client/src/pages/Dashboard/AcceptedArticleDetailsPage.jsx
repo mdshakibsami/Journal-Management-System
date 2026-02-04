@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
-  FaSpinner,
   FaArrowLeft,
   FaDownload,
   FaCheckCircle,
@@ -11,9 +10,12 @@ import {
   FaTag,
   FaUsers,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { getAcceptedArticleDetails, uploadProofCopy, publishArticle } from "../../api/admin.api";
 import PublishArticleModal from "../../components/Dashboard/AcceptedArticles/PublishArticleModal";
+import BaseModal from "../../components/Shared/BaseModal";
+import AlertModal from "../../components/Shared/AlertModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import { useAlert } from "../../hooks/useModals";
 
 export default function AcceptedArticleDetailsPage() {
   const { id } = useParams();
@@ -22,6 +24,10 @@ export default function AcceptedArticleDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showPublishModal, setShowPublishModal] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [proofFile, setProofFile] = useState(null);
+  const [proofError, setProofError] = useState("");
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -30,19 +36,11 @@ export default function AcceptedArticleDetailsPage() {
         const response = await getAcceptedArticleDetails(id);
         setArticle(response.data?.data);
       } catch (error) {
-        Swal.fire({
-          icon: "error",
+        showAlert({
+          type: "error",
           title: "Failed to Load Article",
-          text:
+          message:
             error.response?.data?.message || "Could not fetch article details",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
         });
         navigate("/dashboard/accepted-articles");
       } finally {
@@ -53,93 +51,52 @@ export default function AcceptedArticleDetailsPage() {
     fetchArticle();
   }, [id, navigate]);
 
-  const handleUploadProofCopy = async () => {
-    const { value: file } = await Swal.fire({
-      title: "Upload Proof Copy",
-      html: `
-        <div class="text-left">
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Upload PDF (Proof Copy)
-          </label>
-          <input 
-            id="proof-file" 
-            type="file" 
-            accept=".pdf"
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-          />
-          <p class="text-xs text-gray-500 mt-2">Maximum file size: 5MB</p>
-        </div>
-      `,
-      showCancelButton: true,
-      confirmButtonText: "Upload",
-      confirmButtonColor: "#16a34a",
-      cancelButtonColor: "#6b7280",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-left text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
-      },
-      preConfirm: () => {
-        const fileInput = document.getElementById("proof-file");
-        if (!fileInput.files[0]) {
-          Swal.showValidationMessage("Please select a file");
-          return null;
-        }
-        if (fileInput.files[0].type !== "application/pdf") {
-          Swal.showValidationMessage("File must be a PDF");
-          return null;
-        }
-        return fileInput.files[0];
-      },
-    });
+  const handleUploadProofCopy = () => {
+    setProofError("");
+    setProofFile(null);
+    setShowUploadModal(true);
+  };
 
-    if (file) {
-      setUploading(true);
-      try {
-        const formData = new FormData();
-        formData.append("proofCopy", file);
+  const handleConfirmUpload = async () => {
+    if (!proofFile) {
+      setProofError("Please select a PDF file");
+      return;
+    }
+    if (proofFile.type !== "application/pdf") {
+      setProofError("File must be a PDF");
+      return;
+    }
+    if (proofFile.size > 5 * 1024 * 1024) {
+      setProofError("Maximum file size is 5MB");
+      return;
+    }
 
-        await uploadProofCopy(id, formData);
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("proofCopy", proofFile);
 
-        Swal.fire({
-          icon: "success",
-          title: "Proof Copy Uploaded!",
-          text: "Proof copy has been uploaded successfully",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
+      await uploadProofCopy(id, formData);
 
-        // Refresh article data
-        const response = await getAcceptedArticleDetails(id);
-        setArticle(response.data?.data);
-      } catch (error) {
-        Swal.fire({
-          icon: "error",
-          title: "Upload Failed",
-          text:
-            error.response?.data?.message ||
-            "Failed to upload proof copy. Please try again.",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
-      } finally {
-        setUploading(false);
-      }
+      showAlert({
+        type: "success",
+        title: "Proof Copy Uploaded!",
+        message: "Proof copy has been uploaded successfully",
+      });
+
+      const response = await getAcceptedArticleDetails(id);
+      setArticle(response.data?.data);
+      setShowUploadModal(false);
+    } catch (error) {
+      showAlert({
+        type: "error",
+        title: "Upload Failed",
+        message:
+          error.response?.data?.message ||
+          "Failed to upload proof copy. Please try again.",
+      });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -151,47 +108,27 @@ export default function AcceptedArticleDetailsPage() {
     try {
       await publishArticle(id, issueId);
 
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Published!",
-        text: "Article has been published successfully",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Article has been published successfully",
       });
 
       setShowPublishModal(false);
       navigate("/dashboard/accepted-articles");
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Publish Failed",
-        text:
+        message:
           error.response?.data?.message ||
           "Failed to publish article. Please try again.",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
       });
     }
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!article) {
@@ -203,21 +140,22 @@ export default function AcceptedArticleDetailsPage() {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      {/* Header with Back Button */}
-      <div className="mb-6">
-        <button
-          onClick={() => navigate("/dashboard/accepted-articles")}
-          className="flex items-center gap-2 text-green-600 hover:text-green-700 font-medium mb-4"
-        >
-          <FaArrowLeft className="w-4 h-4" />
-          Back to Accepted Articles
-        </button>
-      </div>
+    <>
+      <div className="p-6 bg-gray-50 min-h-screen">
+        {/* Header with Back Button */}
+        <div className="mb-6">
+          <button
+            onClick={() => navigate("/dashboard/accepted-articles")}
+            className="flex items-center gap-2 text-green-600 hover:text-green-700 font-medium mb-4"
+          >
+            <FaArrowLeft className="w-4 h-4" />
+            Back to Accepted Articles
+          </button>
+        </div>
 
-      {/* Main Content */}
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Article Header */}
+        {/* Main Content */}
+        <div className="max-w-6xl mx-auto space-y-6">
+          {/* Article Header */}
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
           <h1 className="text-3xl font-bold text-gray-900 mb-4">
             {article.title}
@@ -473,6 +411,60 @@ export default function AcceptedArticleDetailsPage() {
           onConfirm={handleConfirmPublish}
         />
       )}
-    </div>
+      </div>
+
+      {/* Upload Proof Copy Modal */}
+      <BaseModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        title="Upload Proof Copy"
+        size="md"
+        footer={
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => setShowUploadModal(false)}
+              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleConfirmUpload}
+              disabled={uploading}
+              className={`px-4 py-2 rounded-lg transition font-medium ${
+                uploading
+                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  : "bg-green-600 text-white hover:bg-green-700"
+              }`}
+            >
+              {uploading ? "Uploading..." : "Upload"}
+            </button>
+          </div>
+        }
+      >
+        <div className="text-sm text-gray-700 mb-3">
+          Upload PDF (Proof Copy). Maximum file size: 5MB.
+        </div>
+        <input
+          type="file"
+          accept=".pdf"
+          onChange={(e) => {
+            setProofError("");
+            setProofFile(e.target.files?.[0] || null);
+          }}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+        />
+        {proofError && (
+          <p className="text-xs text-red-600 mt-2">{proofError}</p>
+        )}
+      </BaseModal>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+    </>
   );
 }

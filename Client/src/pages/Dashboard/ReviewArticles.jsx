@@ -9,13 +9,18 @@ import {
   FaClock,
   FaCheckCircle,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { getMyAssignedArticles } from "../../api/article.api";
+import StatusBadge from "../../components/Shared/StatusBadge";
+import AlertModal from "../../components/Shared/AlertModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import EmptyState from "../../components/Shared/EmptyState";
+import { useAlert } from "../../hooks/useModals";
 
 export default function ReviewArticles() {
   const navigate = useNavigate();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
     fetchAssignedArticles();
@@ -27,27 +32,15 @@ export default function ReviewArticles() {
       const response = await getMyAssignedArticles();
       setArticles(response.data?.data || []);
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text: error.response?.data?.message || "Failed to fetch assigned articles",
+        message:
+          error.response?.data?.message || "Failed to fetch assigned articles",
       });
     } finally {
       setLoading(false);
     }
-  };
-
-  const getStatusColor = (status) => {
-    const colors = {
-      submitted: "bg-blue-100 text-blue-800",
-      under_review: "bg-yellow-100 text-yellow-800",
-      revision_required: "bg-orange-100 text-orange-800",
-      revised: "bg-purple-100 text-purple-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      published: "bg-indigo-100 text-indigo-800",
-    };
-    return colors[status] || "bg-gray-100 text-gray-800";
   };
 
   const getReviewStatusBadge = (status) => {
@@ -68,7 +61,8 @@ export default function ReviewArticles() {
   };
 
   return (
-    <div className="p-8">
+    <>
+      <div className="p-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
@@ -82,19 +76,13 @@ export default function ReviewArticles() {
 
       {/* Loading State */}
       {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <FaSpinner className="text-4xl text-blue-600 animate-spin" />
-        </div>
+        <LoadingSpinner />
       ) : articles.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-          <FaFileAlt className="text-5xl text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-600 mb-2">
-            No Articles Assigned
-          </h3>
-          <p className="text-gray-500">
-            You haven't been assigned any articles to review yet.
-          </p>
-        </div>
+        <EmptyState
+          icon={FaFileAlt}
+          title="No Articles Assigned"
+          description="You haven't been assigned any articles to review yet."
+        />
       ) : (
         <div className="grid gap-6">
           {articles.map((article) => (
@@ -109,9 +97,7 @@ export default function ReviewArticles() {
                   </h3>
 
                   <div className="flex flex-wrap gap-2 mb-3">
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(article.status)}`}>
-                      {article.status.replace(/_/g, " ").toUpperCase()}
-                    </span>
+                    <StatusBadge status={article.status} />
                     {getReviewStatusBadge(article.myReviewStatus)}
                     <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-800 text-xs font-semibold">
                       Version {article.version}
@@ -175,6 +161,15 @@ export default function ReviewArticles() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+    </>
   );
 }

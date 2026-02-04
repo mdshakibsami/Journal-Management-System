@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaFileAlt,
-  FaSpinner,
   FaEye,
   FaDownload,
   FaNewspaper,
@@ -10,14 +9,18 @@ import {
   FaUser,
   FaBook,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { getPublishedArticles } from "../../api/article.api";
+import AlertModal from "../../components/Shared/AlertModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import EmptyState from "../../components/Shared/EmptyState";
+import { useAlert } from "../../hooks/useModals";
 
 export default function Publications() {
   const navigate = useNavigate();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [groupedByIssue, setGroupedByIssue] = useState({});
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
     const fetchPublishedArticles = async () => {
@@ -45,20 +48,12 @@ export default function Publications() {
         setGroupedByIssue(grouped);
       } catch (error) {
         console.error("Error fetching publications:", error);
-        Swal.fire({
-          icon: "error",
+        showAlert({
+          type: "error",
           title: "Failed to Load Publications",
-          text:
+          message:
             error.response?.data?.message ||
             "Could not fetch published articles",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
         });
       } finally {
         setLoading(false);
@@ -74,11 +69,7 @@ export default function Publications() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (articles.length === 0) {
@@ -98,7 +89,8 @@ export default function Publications() {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <>
+      <div className="p-6 bg-gray-50 min-h-screen">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Publications</h1>
         <p className="text-gray-600 mt-2">
@@ -243,6 +235,15 @@ export default function Publications() {
             );
           })}
       </div>
-    </div>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+    </>
   );
 }
