@@ -34,7 +34,7 @@ const BaseModal = ({
         >
           <div className="flex items-center gap-3">
             {Icon && <Icon className="w-5 h-5 text-green-600" />}
-            <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
+            <h2 className="text-xl font-semibold ibm-plex-sans text-gray-900">{title}</h2>
           </div>
           {showClose && (
             <button

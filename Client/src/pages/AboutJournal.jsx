@@ -1,4 +1,3 @@
-import React from "react";
 import {
   FaBook,
   FaGlobe,
@@ -16,11 +15,30 @@ import {
   FaUserTie,
   FaUserGraduate,
   FaEnvelope,
-  FaUniversity,
-  FaHandshake,
+  FaDownload,
 } from "react-icons/fa";
+import { useEffect } from "react";
+import { ENV } from "../utils/env";
 
 export default function AboutJournal() {
+  const handleDownloadPDF = async () => {
+    try {
+      const response = await fetch(
+        `${ENV.BACKEND_URL}/uploads/cfp/CallForPaper.pdf`,
+      );
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "CallForPaper.pdf";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download failed:", error);
+    }
+  };
   const editorInChief = {
     name: "Dr. Mohammad Abdul Karim",
     affiliation: "Department of Computer Science & Engineering",
@@ -47,86 +65,116 @@ export default function AboutJournal() {
     },
   ];
 
-  const editorialBoardMembers = [
-    { name: "Dr. James Wilson", institution: "MIT", country: "USA" },
-    {
-      name: "Dr. Sarah Chen",
-      institution: "Stanford University",
-      country: "USA",
-    },
-    { name: "Dr. Rajesh Kumar", institution: "IIT Delhi", country: "India" },
-    {
-      name: "Dr. Maria Garcia",
-      institution: "University of Barcelona",
-      country: "Spain",
-    },
-    {
-      name: "Dr. Liu Wei",
-      institution: "Tsinghua University",
-      country: "China",
-    },
-    {
-      name: "Dr. Ahmed Hassan",
-      institution: "Cairo University",
-      country: "Egypt",
-    },
-    {
-      name: "Dr. Tanaka Yuki",
-      institution: "University of Tokyo",
-      country: "Japan",
-    },
-    {
-      name: "Dr. Rahman Ali",
-      institution: "University of Dhaka",
-      country: "Bangladesh",
-    },
-  ];
+  // Handle scroll to anchor on page load and when hash changes
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.substring(1);
+      if (hash) {
+        const element = document.getElementById(hash);
+        if (element) {
+          setTimeout(() => {
+            // Scroll the element to appear 100px from the top
+            const elementPosition = element.offsetTop - 150;
+            window.scrollTo({ top: elementPosition, behavior: "smooth" });
+          }, 100);
+        }
+      }
+    };
+
+    // Handle initial load
+    handleHashChange();
+
+    // Listen for hash changes
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+  //   { name: "Dr. James Wilson", institution: "MIT", country: "USA" },
+  //   {
+  //     name: "Dr. Sarah Chen",
+  //     institution: "Stanford University",
+  //     country: "USA",
+  //   },
+  //   { name: "Dr. Rajesh Kumar", institution: "IIT Delhi", country: "India" },
+  //   {
+  //     name: "Dr. Maria Garcia",
+  //     institution: "University of Barcelona",
+  //     country: "Spain",
+  //   },
+  //   {
+  //     name: "Dr. Liu Wei",
+  //     institution: "Tsinghua University",
+  //     country: "China",
+  //   },
+  //   {
+  //     name: "Dr. Ahmed Hassan",
+  //     institution: "Cairo University",
+  //     country: "Egypt",
+  //   },
+  //   {
+  //     name: "Dr. Tanaka Yuki",
+  //     institution: "University of Tokyo",
+  //     country: "Japan",
+  //   },
+  //   {
+  //     name: "Dr. Rahman Ali",
+  //     institution: "University of Dhaka",
+  //     country: "Bangladesh",
+  //   },
+  // ];
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-green-700 to-green-900 text-white py-16">
-        <div className="max-w-6xl mx-auto px-4">
+      <div className="relative text-white">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: 'url("/about.jpg")' }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-800 opacity-85"></div>
+        <div className="relative max-w-11/12 mx-auto px-4 py-10 sm:py-12 md:py-16">
           <div className="flex items-center gap-3 mb-4">
-            <FaBook className="text-4xl" />
-            <h1 className="text-4xl md:text-5xl font-bold">
-              About the Journal
-            </h1>
+            <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans">About Journal</h1>
           </div>
-          <p className="text-xl text-green-100">
+          <p className="text-xl libre-baskerville text-green-100">
             Advancing knowledge through rigorous research and scholarly
             excellence
           </p>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-11/12 mx-auto px-4 py-12">
         {/* ==================== JOURNAL OVERVIEW SECTION ==================== */}
 
         {/* Journal Overview */}
-        <section className="bg-white rounded-xl shadow-md p-8 mb-8">
+        <section
+          id="journal-overview"
+          className="bg-white rounded-xl shadow-md p-8 mb-8"
+        >
           <div className="flex items-center gap-3 mb-6">
             <FaBook className="text-3xl text-green-600" />
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">
               Journal Overview
             </h2>
           </div>
-          <p className="text-gray-700 leading-relaxed text-lg">
-            The <strong>Journal of Nazrul University </strong> is a peer-reviewed academic
-            journal dedicated to publishing high-quality original research and
-            scholarly articles in the field of science and technology. The
-            journal aims to promote research excellence and the dissemination of
-            knowledge at national and international levels.
+          <p className="text-gray-700 libre-baskerville leading-relaxed text-lg">
+            The <strong>Journal of Nazrul University </strong> is a
+            peer-reviewed academic journal dedicated to publishing high-quality
+            original research and scholarly articles in the field of science and
+            technology. The journal aims to promote research excellence and the
+            dissemination of knowledge at national and international levels.
           </p>
         </section>
 
         {/* Aims and Scope */}
-        <section className="bg-white rounded-xl shadow-md p-8 mb-8">
+        <section
+          id="aims-and-scope"
+          className="bg-white rounded-xl shadow-md p-8 mb-8"
+        >
           <div className="flex items-center gap-3 mb-6">
             <FaGlobe className="text-3xl text-blue-600" />
-            <h2 className="text-2xl font-bold text-gray-900">Aims and Scope</h2>
+            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">Aims and Scope</h2>
           </div>
-          <p className="text-gray-700 mb-4">
+          <p className="text-gray-700 libre-baskerville mb-4">
             The journal publishes research in the following areas:
           </p>
           <ul className="grid md:grid-cols-2 gap-3">
@@ -151,7 +199,10 @@ export default function AboutJournal() {
         {/* Policies Grid */}
         <div className="grid md:grid-cols-2 gap-8 mb-8">
           {/* Peer Review Policy */}
-          <section className="bg-white rounded-xl shadow-md p-8">
+          <section
+            id="peer-review"
+            className="bg-white rounded-xl shadow-md p-8"
+          >
             <div className="flex items-center gap-3 mb-6">
               <FaUserShield className="text-3xl text-purple-600" />
               <h2 className="text-xl font-bold text-gray-900">
@@ -178,7 +229,7 @@ export default function AboutJournal() {
           <section className="bg-white rounded-xl shadow-md p-8">
             <div className="flex items-center gap-3 mb-6">
               <FaCalendarAlt className="text-3xl text-orange-600" />
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold ibm-plex-sans text-gray-900">
                 Publication Frequency
               </h2>
             </div>
@@ -192,7 +243,7 @@ export default function AboutJournal() {
           <section className="bg-white rounded-xl shadow-md p-8">
             <div className="flex items-center gap-3 mb-6">
               <FaUnlock className="text-3xl text-green-600" />
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold ibm-plex-sans text-gray-900">
                 Open Access Policy
               </h2>
             </div>
@@ -208,7 +259,7 @@ export default function AboutJournal() {
           <section className="bg-white rounded-xl shadow-md p-8">
             <div className="flex items-center gap-3 mb-6">
               <FaBalanceScale className="text-3xl text-red-600" />
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold ibm-plex-sans text-gray-900">
                 Ethics Statement
               </h2>
             </div>
@@ -224,22 +275,25 @@ export default function AboutJournal() {
 
         <div className="border-t-4 border-green-600 my-12"></div>
 
-        <div className="flex items-center gap-3 mb-8">
+        <div id="author-guidelines" className="flex items-center gap-3 mb-8">
           <FaPenFancy className="text-4xl text-green-600" />
-          <h2 className="text-3xl font-bold text-gray-900">
+          <h2 className="text-3xl font-bold ibm-plex-sans text-gray-900">
             Author Guidelines
           </h2>
         </div>
 
         {/* Submission Requirements */}
-        <section className="bg-white rounded-xl shadow-md p-8 mb-8">
+        <section
+          id="submission-requirements"
+          className="bg-white rounded-xl shadow-md p-8 mb-8"
+        >
           <div className="flex items-center gap-3 mb-6">
             <FaClipboardList className="text-3xl text-green-600" />
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">
               Submission Requirements
             </h2>
           </div>
-          <p className="text-gray-700 mb-4">
+          <p className="text-gray-700 libre-baskerville mb-4">
             Authors are requested to ensure that their manuscripts meet the
             following requirements:
           </p>
@@ -248,7 +302,7 @@ export default function AboutJournal() {
               "Original and unpublished work",
               "Written in clear academic English",
               "Properly cited and referenced",
-              "Free from plagiarism (maximum 15-20% similarity)",
+              "Free from plagiarism (maximum 20% similarity)",
               "Follows the journal's formatting guidelines",
             ].map((req, index) => (
               <li key={index} className="flex items-center gap-3 text-gray-700">
@@ -263,11 +317,11 @@ export default function AboutJournal() {
         <section className="bg-white rounded-xl shadow-md p-8 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaFileAlt className="text-3xl text-blue-600" />
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">
               Manuscript Structure
             </h2>
           </div>
-          <p className="text-gray-700 mb-6">
+          <p className="text-gray-700 libre-baskerville mb-6">
             Please structure your manuscript according to the following format:
           </p>
           <div className="grid md:grid-cols-2 gap-4">
@@ -325,7 +379,7 @@ export default function AboutJournal() {
         <section className="bg-white rounded-xl shadow-md p-8 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaPenFancy className="text-3xl text-purple-600" />
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">
               Formatting Guidelines
             </h2>
           </div>
@@ -334,7 +388,7 @@ export default function AboutJournal() {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-serif text-green-700">Aa</span>
               </div>
-              <p className="text-sm text-gray-500 mb-1">Font</p>
+              <p className="text-sm text-gray-500 mb-1 libre-baskerville">Font</p>
               <p className="font-semibold text-gray-800">Times New Roman</p>
             </div>
             <div className="text-center p-6 bg-gray-50 rounded-xl">
@@ -361,22 +415,54 @@ export default function AboutJournal() {
           </div>
         </section>
 
+        {/* AI Score Policy */}
+        <section
+          id="ai-score"
+          className="bg-green-50 border border-green-200 rounded-xl p-8 mb-8"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <FaCheckCircle className="text-3xl text-green-600" />
+            <h2 className="text-2xl font-bold ibm-plex-sans text-green-800">AI Score</h2>
+          </div>
+          <div className="space-y-4">
+            <p className="text-green-700 libre-baskerville">
+              All submissions are assessed using AI-detection tools to ensure
+              originality and proper authorship.
+            </p>
+            <div className="flex items-center gap-4 p-4 bg-white rounded-lg">
+              <div className="text-center">
+                <p className="text-3xl font-bold text-green-600">15%</p>
+                <p className="text-sm text-gray-600">Maximum AI Score</p>
+              </div>
+              <div className="border-l border-gray-300 pl-4">
+                <p className="text-gray-700">
+                  Manuscripts exceeding this threshold may be returned for
+                  clarification or revision.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Plagiarism Policy */}
-        <section className="bg-red-50 border border-red-200 rounded-xl p-8 mb-8">
+        <section
+          id="plagiarism-policy"
+          className="bg-red-50 border border-red-200 rounded-xl p-8 mb-8"
+        >
           <div className="flex items-center gap-3 mb-6">
             <FaExclamationTriangle className="text-3xl text-red-600" />
-            <h2 className="text-2xl font-bold text-red-800">
+            <h2 className="text-2xl font-bold ibm-plex-sans text-red-800">
               Plagiarism Policy
             </h2>
           </div>
           <div className="space-y-4">
-            <p className="text-red-700">
+            <p className="text-red-700 libre-baskerville">
               All submissions are checked using plagiarism detection software
               before the review process.
             </p>
             <div className="flex items-center gap-4 p-4 bg-white rounded-lg">
               <div className="text-center">
-                <p className="text-3xl font-bold text-red-600">15-20%</p>
+                <p className="text-3xl font-bold text-red-600">20%</p>
                 <p className="text-sm text-gray-600">Maximum Similarity</p>
               </div>
               <div className="border-l border-gray-300 pl-4">
@@ -393,11 +479,11 @@ export default function AboutJournal() {
         <section className="bg-white rounded-xl shadow-md p-8 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaUpload className="text-3xl text-green-600" />
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">
               Submission Process
             </h2>
           </div>
-          <p className="text-gray-700 mb-6">
+          <p className="text-gray-700 libre-baskerville mb-6">
             Online submission through the journal system. Follow these steps:
           </p>
           <div className="grid md:grid-cols-3 gap-6">
@@ -425,13 +511,61 @@ export default function AboutJournal() {
           </div>
         </section>
 
+        {/* ==================== CALL FOR PAPER SECTION ==================== */}
+
+        <div className="flex items-center gap-3 my-10 mb-8">
+          <FaFileAlt className="text-4xl text-green-600" />
+          <h2 className="text-3xl font-bold ibm-plex-sans text-gray-900">Call for Papers</h2>
+        </div>
+
+        <section
+          id="call-for-papers"
+          className="bg-white rounded-xl my-10   shadow-md p-5 sm:p-6 md:p-8 mb-8"
+        >
+          <div className="flex flex-col lg:flex-row  gap-6">
+            {/* PDF Preview */}
+            <div className="flex-1 bg-gray-100 rounded-lg border-2 border-red-500 overflow-hidden h-[500px] lg:h-[600px]">
+              <iframe
+                src={`${ENV.BACKEND_URL}/uploads/cfp/CallForPaper.pdf`}
+                className="w-full h-full"
+                title="Call for Papers PDF"
+              />
+            </div>
+
+            {/* Download Section */}
+            <div className="flex flex-col justify-between w-full lg:w-64">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">
+                  Download Call for Papers
+                </h3>
+                <p className="text-sm sm:text-base text-gray-700 mb-6">
+                  Access the complete Call for Papers document with all
+                  submission guidelines, important dates, and author
+                  requirements.
+                </p>
+              </div>
+
+              <button
+                onClick={handleDownloadPDF}
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition w-full text-sm sm:text-base"
+              >
+                <FaDownload />
+                Download PDF
+              </button>
+            </div>
+          </div>
+        </section>
+
         {/* ==================== EDITORIAL BOARD SECTION ==================== */}
 
-        <div className="border-t-4 border-green-600 my-12"></div>
+        <div
+          id="editorial-board"
+          className="border-t-4 border-green-600 my-12"
+        ></div>
 
         <div className="flex items-center gap-3 mb-8">
           <FaUsers className="text-4xl text-green-600" />
-          <h2 className="text-3xl font-bold text-gray-900">Editorial Board</h2>
+          <h2 className="text-3xl font-bold ibm-plex-sans text-gray-900">Editorial Board</h2>
         </div>
 
         {/* Editor-in-Chief */}
@@ -465,7 +599,10 @@ export default function AboutJournal() {
         </section>
 
         {/* Associate Editors */}
-        <section className="bg-white rounded-xl shadow-md p-8 mb-8">
+        <section
+          id="associate-editors"
+          className="bg-white rounded-xl shadow-md p-8 mb-8"
+        >
           <div className="flex items-center gap-3 mb-6">
             <FaUserGraduate className="text-3xl text-blue-600" />
             <h2 className="text-2xl font-bold text-gray-900">
@@ -491,7 +628,7 @@ export default function AboutJournal() {
           </div>
         </section>
 
-        {/* Editorial Board Members */}
+        {/* Editorial Board Members
         <section className="bg-white rounded-xl shadow-md p-8 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaUsers className="text-3xl text-purple-600" />
@@ -519,31 +656,7 @@ export default function AboutJournal() {
               </div>
             ))}
           </div>
-        </section>
-
-        {/* Reviewer Panel */}
-        <section className="bg-white rounded-xl shadow-md p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <FaHandshake className="text-3xl text-teal-600" />
-            <h2 className="text-2xl font-bold text-gray-900">Reviewer Panel</h2>
-          </div>
-          <p className="text-gray-700 mb-6">
-            The journal is supported by experienced reviewers from academic and
-            research institutions worldwide. Our reviewers are experts in their
-            respective fields and play a crucial role in maintaining the quality
-            and integrity of published research.
-          </p>
-          <div className="bg-teal-50 border border-teal-200 rounded-lg p-6">
-            <h3 className="font-semibold text-teal-800 mb-3">
-              Interested in becoming a reviewer?
-            </h3>
-            <p className="text-teal-700">
-              We welcome applications from researchers and academics who wish to
-              contribute to the peer review process. Reviewers gain recognition
-              and contribute to advancing scientific knowledge.
-            </p>
-          </div>
-        </section>
+        </section> */}
       </div>
     </div>
   );

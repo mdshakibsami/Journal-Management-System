@@ -77,7 +77,7 @@ export default function MyArticleDetailsPage() {
           <span>Back to Articles</span>
         </button>
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold text-gray-900">Article Details</h1>
+          <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">Article Details</h1>
           <StatusBadge status={article.status} />
         </div>
       </div>

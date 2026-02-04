@@ -40,143 +40,123 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-green-700 to-green-900 text-white py-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center gap-3 mb-4">
-            <FaHeadset className="text-4xl" />
-            <h1 className="text-4xl md:text-5xl font-bold">Contact Us</h1>
+      <div className="relative text-white">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: 'url("/contractUs.jpg")' }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-800 opacity-85"></div>
+        <div className="relative max-w-11/12 mx-auto px-4 py-10 sm:py-12 md:py-16">
+          <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold ibm-plex-sans">
+              Contact Us
+            </h1>
           </div>
-          <p className="text-xl text-green-100">
+          <p className="text-base sm:text-lg md:text-xl libre-baskerville text-green-100">
             Get in touch with our editorial team
           </p>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="grid lg:grid-cols-2 gap-8">
+      <div className="max-w-11/12 mx-auto px-4 py-8 sm:py-10 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Contact Information */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6 flex flex-col">
             {/* Editorial Office */}
-            <section className="bg-white rounded-xl shadow-md p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <FaMapMarkerAlt className="text-3xl text-green-600" />
-                <h2 className="text-2xl font-bold text-gray-900">
+            <section className="bg-white rounded-xl shadow-md p-5 sm:p-6 md:p-8">
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                <FaMapMarkerAlt className="text-2xl sm:text-3xl text-green-600" />
+                <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-gray-900">
                   Editorial Office
                 </h2>
               </div>
               <div className="space-y-4">
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <p className="font-semibold text-gray-900 text-lg">
-                    Journal of Nazrul University 
+                <div className="p-3 sm:p-4 bg-gray-50 rounded-lg">
+                  <p className="font-semibold text-gray-900 text-base sm:text-lg">
+                    Journal of Nazrul University
                   </p>
-                  <p className="text-gray-600 mt-2">
+                  <p className="text-sm sm:text-base text-gray-600 mt-2">
                     Jatiya Kabi Kazi Nazrul Islam University
                   </p>
-                  <p className="text-gray-600">Trishal, Mymensingh,Bangladesh</p>
+                  <p className="text-sm sm:text-base text-gray-600">
+                    Trishal, Mymensingh,Bangladesh
+                  </p>
                 </div>
               </div>
             </section>
 
             {/* Email Contacts */}
-            <section className="bg-white rounded-xl shadow-md p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <FaEnvelope className="text-3xl text-blue-600" />
-                <h2 className="text-2xl font-bold text-gray-900">Email</h2>
+            <section className="bg-white rounded-xl shadow-md p-5 sm:p-6 md:p-8 flex-1">
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                <FaHeadset className="text-2xl sm:text-3xl text-blue-600" />
+                <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-gray-900">
+                  Support
+                </h2>
               </div>
-              <div className="space-y-4">
-                <a
-                  href="mailto:editor@jkkniu-journal.org"
-                  className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-green-50 transition group"
-                >
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center group-hover:bg-green-200 transition">
-                    <FaEnvelope className="text-green-600 text-xl" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900">Editor</p>
-                    <p className="text-green-600 group-hover:text-green-700">
-                      editor@jkkniu-journal.org
-                    </p>
-                  </div>
-                </a>
-
+              <div className="space-y-3 sm:space-y-4">
                 <a
                   href="mailto:support@jkkniu-journal.org"
-                  className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition group"
+                  className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition group"
                 >
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center group-hover:bg-blue-200 transition">
-                    <FaHeadset className="text-blue-600 text-xl" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center group-hover:bg-blue-200 transition flex-shrink-0">
+                    <FaEnvelope className="text-blue-600 text-lg sm:text-xl" />
                   </div>
-                  <div>
-                    <p className="font-medium text-gray-900">Support</p>
-                    <p className="text-blue-600 group-hover:text-blue-700">
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-900 text-sm sm:text-base">
+                      Email
+                    </p>
+                    <p className="text-blue-600 group-hover:text-blue-700 text-xs sm:text-sm break-all">
                       support@jkkniu-journal.org
                     </p>
                   </div>
                 </a>
               </div>
-              <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                  <FaPhone className="text-purple-600 text-xl" />
+              <div className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-gray-50 rounded-lg mt-3 sm:mt-4">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <FaPhone className="text-purple-600 text-lg sm:text-xl" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900">Office</p>
-                  <p className="text-gray-600">+880 1XXX-XXXXXX</p>
+                  <p className="font-medium text-gray-900 text-sm sm:text-base">
+                    Office
+                  </p>
+                  <p className="text-gray-600 text-xs sm:text-sm">
+                    +880 1XXX-XXXXXX
+                  </p>
                 </div>
               </div>
             </section>
           </div>
 
           {/* Right Column */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Inquiry Types */}
-            <section className="bg-white rounded-xl shadow-md p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <FaQuestionCircle className="text-3xl text-orange-600" />
-                <h2 className="text-2xl font-bold text-gray-900">
+            <section className="bg-white rounded-xl shadow-md p-5 sm:p-6 md:p-8 h-full flex flex-col">
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                <FaQuestionCircle className="text-2xl sm:text-3xl text-orange-600" />
+                <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-gray-900">
                   Types of Inquiries
                 </h2>
               </div>
-              <div className="grid gap-4">
+              <div className="flex flex-col justify-between gap-5 sm:gap-6 md:gap-7 flex-1">
                 {inquiryTypes.map((type, index) => (
                   <div
                     key={index}
-                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
+                    className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
                   >
-                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <type.icon className="text-green-600 text-xl" />
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <type.icon className="text-green-600 text-lg sm:text-xl" />
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-gray-900 text-sm sm:text-base">
                         {type.title}
                       </h3>
-                      <p className="text-gray-600 text-sm">{type.desc}</p>
+                      <p className="text-gray-600 text-xs sm:text-sm">
+                        {type.desc}
+                      </p>
                     </div>
-                    <FaCheckCircle className="text-green-500 ml-auto flex-shrink-0" />
+                    <FaCheckCircle className="text-green-500 flex-shrink-0 text-sm sm:text-base" />
                   </div>
                 ))}
-              </div>
-            </section>
-
-            {/* Response Time */}
-            <section className="bg-green-50 border border-green-200 rounded-xl p-8">
-              <div className="flex items-center gap-3 mb-4">
-                <FaClock className="text-3xl text-green-600" />
-                <h2 className="text-2xl font-bold text-gray-900">
-                  Response Time
-                </h2>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="text-center">
-                  <p className="text-4xl font-bold text-green-600">2-3</p>
-                  <p className="text-gray-600">Working Days</p>
-                </div>
-                <div className="border-l border-green-300 pl-4">
-                  <p className="text-gray-700">
-                    We aim to respond to all inquiries within 2-3 working days.
-                    For urgent matters, please mention "URGENT" in your email
-                    subject line.
-                  </p>
-                </div>
               </div>
             </section>
           </div>

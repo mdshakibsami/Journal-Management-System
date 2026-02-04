@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export default function HeroSection() {
   return (
-    <section className="relative py-10 overflow-hidden">
+    <section className="relative py-5 md:p-10 overflow-hidden">
       {/* Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center "
@@ -16,26 +16,26 @@ export default function HeroSection() {
 
       {/* Content */}
       <div className="relative max-w-7xl mx-auto px-4 text-center z-10">
-        <h1 className="text-5xl font-bold text-white mb-6">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold ibm-plex-sans text-white mb-4 md:mb-6">
           A Trusted Platform for Peer-Reviewed Academic Publishing
         </h1>
 
-        <p className="text-xl text-green-100 mb-10 max-w-3xl mx-auto">
+        <p className="text-base sm:text-lg md:text-xl libre-baskerville text-green-100 mb-6 md:mb-10 max-w-4xl mx-auto">
           Streamline your academic publishing journey. Submit manuscripts,
           manage peer reviews, and publish groundbreaking research with our
           comprehensive platform.
         </p>
 
-        <div className="flex gap-4 justify-center">
-          <Link
-            to="/archives"
-            className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+          <a
+            href="/about-journal#call-for-papers"
+            className="bg-white text-green-600 px-6 py-2 md:py-3 rounded-lg font-semibold hover:bg-gray-100 transition text-sm md:text-base"
           >
             Call For Paper
-          </Link>
+          </a>
           <Link
             to="/dashboard/articles"
-            className="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition"
+            className="border-2 border-white text-white px-6 py-2 md:py-3 rounded-lg font-semibold hover:bg-green-700 transition text-sm md:text-base"
           >
             Submit Manuscript
           </Link>

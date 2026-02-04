@@ -1,8 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&display=swap");
+
 @import "tailwindcss";
 @plugin "daisyui" {
   themes: light --default;
 }
 
+/* Font utility classes */
+.ibm-plex-sans {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-optical-sizing: auto;
+}
+
+.libre-baskerville {
+  font-family: "Libre Baskerville", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+:root {
+  font-family: "IBM Plex Sans", sans-serif;
+}
 /* Custom animations for modals */
 @keyframes fadeIn {
   from {
@@ -17,4 +34,10 @@
 
 .animate-fadeIn {
   animation: fadeIn 0.2s ease-out;
+}
+
+/* Hide native password reveal icon (Edge/IE) to use custom toggle */
+.no-native-password-toggle::-ms-reveal,
+.no-native-password-toggle::-ms-clear {
+  display: none;
 }

@@ -9,9 +9,9 @@ export default function HomePage() {
     <div className="bg-white">
       <HeroSection />
       <JournalsSection />
+      <StatsSection />
       <LatestArticles />
       <PublishingWorkflow />
-      <StatsSection />
     </div>
   );
 }

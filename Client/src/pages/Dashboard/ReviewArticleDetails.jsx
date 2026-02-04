@@ -233,7 +233,7 @@ export default function ReviewArticleDetails() {
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <FaFileAlt className="text-2xl text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">
               Article Details
             </h1>
           </div>
@@ -294,7 +294,7 @@ export default function ReviewArticleDetails() {
       {/* Article Information */}
       <div className="bg-white rounded-lg shadow-md p-8 mb-6">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900 mb-4">
             {article.title}
           </h2>
           <div className="flex flex-wrap gap-2 mb-4">

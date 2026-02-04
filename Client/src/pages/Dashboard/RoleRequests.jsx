@@ -117,7 +117,7 @@ export default function RoleRequests() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <FaFileAlt className="text-2xl text-green-600" />
-          <h1 className="text-3xl font-bold text-gray-900">Role Requests</h1>
+          <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">Role Requests</h1>
         </div>
         <p className="text-gray-600">
           Review and manage user role requests below

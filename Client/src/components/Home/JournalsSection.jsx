@@ -29,7 +29,7 @@ export default function JournalsSection() {
 
   if (loading) {
     return (
-      <section id="journals" className="py-16 bg-gray-50">
+      <section id="journals" className="py-12 md:py-16 bg-gray-50">
         <div className="max-w-11/12 mx-auto px-4 text-center">
           <FaSpinner className="text-4xl text-green-600 animate-spin mx-auto" />
         </div>
@@ -42,45 +42,45 @@ export default function JournalsSection() {
   }
 
   return (
-    <section id="journals" className="py-16 bg-gray-50">
+    <section id="journals" className="py-12 md:py-16 bg-gray-50">
       <div className="max-w-11/12 mx-auto px-4">
-        <h2 className="text-4xl font-bold text-gray-900 mb-4">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold ibm-plex-sans text-gray-900 mb-2 md:mb-4">
           Latest Volumes
         </h2>
-        <p className="text-gray-600 mb-12">
+        <p className="text-sm libre-baskerville md:text-base text-gray-600 mb-8 md:mb-12">
           Browse our recently published volumes and issues
         </p>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {issues.map((issue) => (
             <div
               key={issue._id}
-              className="bg-white rounded-lg border-2 border-gray-200 p-6 hover:border-green-600 transition"
+              className="bg-white rounded-lg border-2 border-gray-200 p-4 md:p-6 hover:border-green-600 transition"
             >
-              <div className="flex gap-4 items-start mb-4">
-                <div className="w-16 h-20 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
-                  <FaBookAtlas className="text-white text-6xl" />
+              <div className="flex gap-3 md:gap-4 items-start mb-4">
+                <div className="w-14 md:w-16 h-16 md:h-20 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
+                  <FaBookAtlas className="text-white text-4xl md:text-6xl" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
+                <div className="min-w-0">
+                  <h3 className="text-base md:text-lg font-semibold ibm-plex-sans text-gray-900">
                     Volume {issue.volume}, Issue {issue.number}
                   </h3>
-                  <p className="text-gray-600 flex items-center gap-1 mt-1">
-                    <FaCalendarAlt className="text-gray-400" />
+                  <p className="text-sm text-gray-600 flex items-center gap-1 mt-1">
+                    <FaCalendarAlt className="text-gray-400 flex-shrink-0" />
                     {issue.year}
                   </p>
                 </div>
               </div>
 
               {issue.description && (
-                <p className="text-gray-700 mb-4 line-clamp-2">
+                <p className="text-sm text-gray-700 mb-4 line-clamp-2">
                   {issue.description}
                 </p>
               )}
 
               <Link
                 to={`/archives/${issue.volume}/${issue.number}`}
-                className="text-green-600 font-medium hover:text-green-700 transition flex items-center gap-2"
+                className="text-green-600 text-sm font-medium hover:text-green-700 transition flex items-center gap-2"
               >
                 View Articles
                 <span className="mt-1">
@@ -91,10 +91,10 @@ export default function JournalsSection() {
           ))}
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-8 md:mt-12 text-center">
           <Link
             to="/archives"
-            className="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition inline-block"
+            className="bg-green-600 text-white px-6 md:px-8 py-2 md:py-3 rounded-lg font-semibold hover:bg-green-700 transition inline-block text-sm md:text-base"
           >
             View All Archives
           </Link>

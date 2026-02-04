@@ -110,7 +110,7 @@ export default function ArticlesList({ refresh }) {
           >
             <div className="flex justify-between items-start mb-3">
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                <h3 className="text-lg font-semibold ibm-plex-sans text-gray-900 mb-2">
                   {article.title}
                 </h3>
                 <p className="text-sm text-gray-600 line-clamp-2">

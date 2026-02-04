@@ -157,7 +157,7 @@ export default function AcceptedArticleDetailsPage() {
         <div className="max-w-6xl mx-auto space-y-6">
           {/* Article Header */}
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">
+          <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900 mb-4">
             {article.title}
           </h1>
           <p className="text-gray-600 leading-relaxed mb-4">

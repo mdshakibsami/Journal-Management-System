@@ -60,7 +60,7 @@ export default function RegisterPresenter({
                 ✓
               </div>
             </div>
-            <h2 className="text-2xl font-semibold text-gray-900">
+            <h2 className="text-2xl font-semibold ibm-plex-sans text-gray-900">
               Verify your email
             </h2>
             <p className="text-gray-600">

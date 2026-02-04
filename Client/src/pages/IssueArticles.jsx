@@ -80,7 +80,7 @@ export default function IssueArticles() {
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex items-center gap-3 mb-4">
             <FaBook className="text-4xl" />
-            <h1 className="text-4xl md:text-5xl font-bold">
+            <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans">
               Volume {volume}, Issue {number}
             </h1>
           </div>
@@ -113,7 +113,7 @@ export default function IssueArticles() {
                     </div>
                   </div>
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                    <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900 mb-2">
                       Volume {issueInfo.volume}, Issue {issueInfo.number}
                     </h2>
                     <p className="text-gray-600 mb-4">Year: {issueInfo.year}</p>
@@ -149,7 +149,7 @@ export default function IssueArticles() {
 
             {/* Articles List */}
             <div className="space-y-6">
-              <h3 className="text-xl font-bold text-gray-900">
+              <h3 className="text-xl font-bold ibm-plex-sans text-gray-900">
                 Table of Contents
               </h3>
 
@@ -167,7 +167,7 @@ export default function IssueArticles() {
                           </span>
                         </div>
                         <div className="flex-1">
-                          <h4 className="text-lg font-semibold text-gray-900 mb-2 hover:text-green-600 transition cursor-pointer">
+                          <h4 className="text-lg font-semibold ibm-plex-sans text-gray-900 mb-2 hover:text-green-600 transition cursor-pointer">
                             {article.title}
                           </h4>
 

@@ -94,7 +94,7 @@ export default function PublishedArticleDetail() {
               {issueInfo?.year && ` (${issueInfo.year})`}
             </span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold leading-tight">
+          <h1 className="text-3xl md:text-4xl font-bold ibm-plex-sans leading-tight">
             {article?.title}
           </h1>
         </div>

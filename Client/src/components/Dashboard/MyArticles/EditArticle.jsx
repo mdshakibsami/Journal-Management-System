@@ -266,7 +266,7 @@ export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
         <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
           {/* Header */}
         <div className="flex justify-between items-center p-6 border-b">
-          <h2 className="text-2xl font-bold text-gray-900">Edit Article</h2>
+          <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">Edit Article</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition"

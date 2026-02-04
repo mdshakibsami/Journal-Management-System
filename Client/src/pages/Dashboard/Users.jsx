@@ -94,7 +94,7 @@ export default function Users() {
     <>
       <div className="p-8">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Users Management</h1>
+        <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">Users Management</h1>
         <p className="text-gray-600 mt-2">
           Manage all users in the system ({users.length} total)
         </p>

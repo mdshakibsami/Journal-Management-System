@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   FaFileAlt,
@@ -77,14 +77,20 @@ export default function CurrentIssue() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-green-700 to-green-900 text-white py-16">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center gap-3 mb-4">
-            <FaFileAlt className="text-4xl" />
-            <h1 className="text-4xl md:text-5xl font-bold">Current Issue</h1>
+      <div className="relative text-white">
+        <div
+          className="absolute inset-0 bg-cover bg-bottom"
+          style={{ backgroundImage: 'url("/latest-article.jpg")' }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-800 opacity-85"></div>
+        <div className="relative max-w-11/12 mx-auto px-4 py-10 sm:py-12 md:py-16">
+          <div className="flex items-center gap-3 mb-3 md:mb-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold ibm-plex-sans">
+              Current Issue
+            </h1>
           </div>
           {currentIssue && (
-            <p className="text-xl text-green-100">
+            <p className="text-base sm:text-lg md:text-xl libre-baskerville text-green-100">
               Volume {currentIssue.volume}, Issue {currentIssue.issue} •{" "}
               {currentIssue.year}
             </p>
@@ -92,7 +98,7 @@ export default function CurrentIssue() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-11/12 mx-auto px-4 py-8 sm:py-10 md:py-12">
         {error ? (
           <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center">
             <p className="text-red-600">{error}</p>
@@ -107,10 +113,10 @@ export default function CurrentIssue() {
         ) : (
           <>
             {/* Issue Info Card */}
-            <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div className="bg-white rounded-xl shadow-md p-5 sm:p-6 mb-6 sm:mb-8">
               <div className="flex flex-col md:flex-row gap-6 items-start">
                 {/* Cover Image Placeholder */}
-                <div className="w-32 h-44 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
+                <div className="w-28 h-40 sm:w-32 sm:h-44 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center shadow-lg flex-shrink-0">
                   <div className="text-center text-white">
                     <FaBook className="text-3xl mx-auto mb-2" />
                     <p className="text-sm font-bold">
@@ -120,10 +126,10 @@ export default function CurrentIssue() {
                   </div>
                 </div>
                 <div className="flex-1">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-gray-900 mb-2">
                     Latest Published Issue
                   </h2>
-                  <p className="text-gray-600 mb-4">
+                  <p className="text-sm sm:text-base libre-baskerville text-gray-600 mb-4">
                     Volume {currentIssue.volume}, Issue {currentIssue.issue} (
                     {currentIssue.year})
                   </p>
@@ -133,11 +139,11 @@ export default function CurrentIssue() {
                     <div className="flex items-start gap-2">
                       <FaQuoteLeft className="text-green-500 mt-1 flex-shrink-0" />
                       <div>
-                        <p className="text-gray-700 italic">
+                        <p className="text-sm sm:text-base text-gray-700 italic">
                           {currentIssue.description ||
                             "We are pleased to present our latest issue featuring groundbreaking research in science and technology."}
                         </p>
-                        <p className="text-gray-600 text-sm mt-2 font-medium">
+                        <p className="text-gray-600 text-xs sm:text-sm mt-2 font-medium">
                           — Editor-in-Chief
                         </p>
                       </div>
@@ -159,7 +165,7 @@ export default function CurrentIssue() {
             </div>
 
             {/* Search */}
-            <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div className="bg-white rounded-xl shadow-md p-5 sm:p-6 mb-6 sm:mb-8">
               <div className="relative">
                 <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
@@ -167,14 +173,14 @@ export default function CurrentIssue() {
                   placeholder="Search articles by title, author, or keyword..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-full pl-12 pr-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
               </div>
             </div>
 
             {/* Articles List */}
             <div className="space-y-6">
-              <h3 className="text-xl font-bold text-gray-900">
+              <h3 className="text-lg sm:text-xl font-bold ibm-plex-sans text-gray-900">
                 Table of Contents
               </h3>
 
@@ -192,12 +198,12 @@ export default function CurrentIssue() {
                           </span>
                         </div>
                         <div className="flex-1">
-                          <h4 className="text-lg font-semibold text-gray-900 mb-2 hover:text-green-600 transition cursor-pointer">
+                          <h4 className="text-base sm:text-lg font-semibold ibm-plex-sans text-gray-900 mb-2 hover:text-green-600 transition cursor-pointer">
                             {article.title}
                           </h4>
 
                           {/* Authors */}
-                          <div className="flex flex-wrap items-center gap-2 text-gray-600 mb-3">
+                          <div className="flex flex-wrap items-center gap-2 text-sm sm:text-base text-gray-600 mb-3">
                             <FaUser className="text-gray-400" />
                             {article.authors?.map((author, i) => (
                               <span key={i}>
@@ -266,7 +272,7 @@ export default function CurrentIssue() {
                                 </span>
                               )}
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                               <Link
                                 to={`/archives/${currentIssue?.volume}/${currentIssue?.issue}/${article._id}`}
                                 className="flex items-center gap-1 px-3 py-1.5 text-green-600 hover:bg-green-50 rounded-lg transition text-sm font-medium"
@@ -305,10 +311,10 @@ export default function CurrentIssue() {
             </div>
 
             {/* Browse Archives Link */}
-            <div className="mt-12 text-center">
+            <div className="mt-10 sm:mt-12 text-center">
               <Link
                 to="/archives"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-900 text-white rounded-lg font-medium transition"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition"
               >
                 <FaBook />
                 Browse All Archives

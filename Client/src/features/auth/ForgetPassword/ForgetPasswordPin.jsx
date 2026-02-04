@@ -49,7 +49,7 @@ export default function ResetPassword() {
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
           <div className="space-y-2 mb-6 text-center">
           <p className="text-sm uppercase tracking-wide text-green-700 font-semibold">Reset password</p>
-          <h2 className="text-3xl font-semibold text-gray-900">Enter your reset token</h2>
+          <h2 className="text-3xl font-semibold ibm-plex-sans text-gray-900">Enter your reset token</h2>
           <p className="text-gray-600">Paste the token from your email and set a new password.</p>
           </div>
 

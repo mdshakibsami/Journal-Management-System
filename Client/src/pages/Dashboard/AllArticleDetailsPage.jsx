@@ -397,7 +397,7 @@ export default function AllArticleDetailsPage() {
             <span>Back to All Articles</span>
           </button>
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">
               Article Details
             </h1>
 

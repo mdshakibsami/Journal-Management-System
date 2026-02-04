@@ -58,7 +58,7 @@ export default function VerifyNewEmail() {
                 <FaEnvelope className="text-green-600 text-3xl" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Verify New Email</h1>
+            <h1 className="text-2xl font-bold ibm-plex-sans text-gray-900">Verify New Email</h1>
             <p className="text-gray-600 text-sm">
               A verification link has been sent to <span className="font-semibold">{email}</span>
             </p>

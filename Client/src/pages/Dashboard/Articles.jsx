@@ -11,7 +11,7 @@ export default function Articles() {
     <div className="p-8">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">My Articles</h1>
+          <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">My Articles</h1>
           <p className="text-gray-600 mt-2">
             Manage your articles and publications here
           </p>

@@ -423,7 +423,7 @@ export default function ProfilePresenter({
                     />
                   </div>
                   <div className="text-center sm:text-left sm:pb-2">
-                    <h1 className="text-2xl mt-20 md:text-3xl font-bold text-gray-900 flex items-center gap-2 justify-center sm:justify-start flex-wrap">
+                    <h1 className="text-2xl mt-20 md:text-3xl font-bold ibm-plex-sans text-gray-900 flex items-center gap-2 justify-center sm:justify-start flex-wrap">
                       {profile.name}
                       {profile.isVerified && (
                         <span className="inline-flex mt-1 items-center gap-1 px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-sm font-medium whitespace-nowrap">

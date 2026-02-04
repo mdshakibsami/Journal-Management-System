@@ -33,6 +33,7 @@ import Archives from "../pages/Archives";
 import IssueArticles from "../pages/IssueArticles";
 import PublishedArticleDetail from "../pages/PublishedArticleDetail";
 import Contact from "../pages/Contact";
+import CallForPaper from "../pages/CallForPaper";
 
 export const router = createBrowserRouter([
   {
@@ -89,6 +90,10 @@ export const router = createBrowserRouter([
       {
         path: "about-journal",
         Component: AboutJournal,
+      },
+      {
+        path: "call-for-paper",
+        Component: CallForPaper,
       },
       {
         path: "current-issue",

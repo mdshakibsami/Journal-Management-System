@@ -9,8 +9,8 @@ export default function LoginPresenter({ onSubmit, loading, error }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const recaptchaRef = useRef(null);
 
@@ -52,7 +52,7 @@ export default function LoginPresenter({ onSubmit, loading, error }) {
 
         {/* Form card */}
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Sign in</h2>
+          <h2 className="text-2xl font-semibold ibm-plex-sans text-gray-900 mb-2">Sign in</h2>
           <p className="text-sm text-gray-600 mb-6">
             Continue to your Journal Management account
           </p>
@@ -82,15 +82,16 @@ export default function LoginPresenter({ onSubmit, loading, error }) {
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
-                  className="input input-bordered w-full pr-10"
+                  className="input input-bordered w-full pr-10 no-native-password-toggle"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
                     <FaEyeSlash className="w-4 h-4" />

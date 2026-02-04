@@ -5,12 +5,13 @@ import Navbar from "../components/Home/Navbar";
 export default function RootLayout() {
   const location = useLocation();
   const isDashboard = location.pathname.includes("dashboard");
+  const isAuth = location.pathname.includes("auth");
 
   return (
     <div>
-      {!isDashboard && <Navbar />}
+      {!isDashboard && !isAuth && <Navbar />}
       <Outlet />
-      {!isDashboard && <HomeFooter />}
+      {!isDashboard &&  !isAuth && <HomeFooter />}
     </div>
   );
 }
