@@ -9,6 +9,7 @@ import {
   FaDownload,
   FaCommentAlt,
   FaEdit,
+  FaTimes,
 } from "react-icons/fa";
 import { ENV } from "../../utils/env";
 import StatusBadge from "../../components/Shared/StatusBadge";
@@ -21,6 +22,7 @@ export default function MyArticleDetailsPage() {
   const navigate = useNavigate();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedComment, setSelectedComment] = useState(null);
   const { alertState, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
@@ -292,61 +294,148 @@ export default function MyArticleDetailsPage() {
 
                 <div className="space-y-4">
                   {article.editorCommentsToAuthor.map(
-                    (editorComment, index) => (
-                      <div key={index} className="relative pl-10">
-                        {/* Timeline dot */}
-                        <div className="absolute left-2 top-2 w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow"></div>
+                    (editorComment, index) => {
+                      // Split comment into lines and show first 2-3 lines
+                      const lines = editorComment.comment.split("\n");
+                      const truncatedComment = lines
+                        .slice(0, 3)
+                        .join("\n");
+                      const hasMoreContent =
+                        lines.length > 3 ||
+                        editorComment.comment.length > 200;
 
-                        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                          <div className="flex items-start gap-3">
-                            <FaEdit className="w-4 h-4 text-blue-600 mt-1 flex-shrink-0" />
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                                <div className="flex items-center gap-2">
-                                  <p className="font-medium text-gray-900">
-                                    Revision Request {index + 1}
-                                  </p>
-                                  {editorComment.date && (
-                                    <span className="text-xs text-gray-500">
-                                      {new Date(
-                                        editorComment.date,
-                                      ).toLocaleDateString("en-US", {
-                                        year: "numeric",
-                                        month: "short",
-                                        day: "numeric",
-                                      })}
+                      return (
+                        <div key={index} className="relative pl-10">
+                          {/* Timeline dot */}
+                          <div className="absolute left-2 top-2 w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow"></div>
+
+                          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                            <div className="flex items-start gap-3">
+                              <FaEdit className="w-4 h-4 text-blue-600 mt-1 flex-shrink-0" />
+                              <div className="flex-1">
+                                <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <p className="font-medium text-gray-900">
+                                      Revision Request {index + 1}
+                                    </p>
+                                    {editorComment.date && (
+                                      <span className="text-xs text-gray-500">
+                                        {new Date(
+                                          editorComment.date,
+                                        ).toLocaleDateString("en-US", {
+                                          year: "numeric",
+                                          month: "short",
+                                          day: "numeric",
+                                        })}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {editorComment.revisionType && (
+                                    <span
+                                      className={`px-2 py-1 text-xs rounded-full font-medium ${
+                                        editorComment.revisionType ===
+                                        "minor_revision"
+                                          ? "bg-yellow-100 text-yellow-800"
+                                          : "bg-orange-100 text-orange-800"
+                                      }`}
+                                    >
+                                      {editorComment.revisionType ===
+                                      "minor_revision"
+                                        ? "Minor Revision"
+                                        : "Major Revision"}
                                     </span>
                                   )}
                                 </div>
-                                {editorComment.revisionType && (
-                                  <span
-                                    className={`px-2 py-1 text-xs rounded-full font-medium ${
-                                      editorComment.revisionType ===
-                                      "minor_revision"
-                                        ? "bg-yellow-100 text-yellow-800"
-                                        : "bg-orange-100 text-orange-800"
-                                    }`}
+                                <p className="text-gray-700 whitespace-pre-wrap line-clamp-3">
+                                  {truncatedComment}
+                                </p>
+                                {hasMoreContent && (
+                                  <button
+                                    onClick={() =>
+                                      setSelectedComment(editorComment)
+                                    }
+                                    className="mt-3 text-blue-600 hover:text-blue-800 font-medium text-sm transition"
                                   >
-                                    {editorComment.revisionType ===
-                                    "minor_revision"
-                                      ? "Minor Revision"
-                                      : "Major Revision"}
-                                  </span>
+                                    See More →
+                                  </button>
                                 )}
                               </div>
-                              <p className="text-gray-700 whitespace-pre-wrap">
-                                {editorComment.comment}
-                              </p>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    ),
+                      );
+                    },
                   )}
                 </div>
               </div>
             </div>
           )}
+
+        {/* Comment Detail Modal */}
+        {selectedComment && (
+          <div className="fixed inset-0 bg-black/20 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+              {/* Modal Header */}
+              <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-semibold ibm-plex-sans text-gray-900">
+                    Revision Comment Details
+                  </h2>
+                  {selectedComment.date && (
+                    <p className="text-sm text-gray-500 mt-1">
+                      {new Date(selectedComment.date).toLocaleDateString(
+                        "en-US",
+                        {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        },
+                      )}
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={() => setSelectedComment(null)}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <FaTimes className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Modal Content */}
+              <div className="flex-1 overflow-y-auto p-6">
+                {selectedComment.revisionType && (
+                  <div className="mb-4 pb-4 border-b border-gray-200">
+                    <span
+                      className={`inline-block px-3 py-1 text-xs rounded-full font-medium ${
+                        selectedComment.revisionType === "minor_revision"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-orange-100 text-orange-800"
+                      }`}
+                    >
+                      {selectedComment.revisionType === "minor_revision"
+                        ? "Minor Revision"
+                        : "Major Revision"}
+                    </span>
+                  </div>
+                )}
+                <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-justify">
+                  {selectedComment.comment}
+                </p>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                <button
+                  onClick={() => setSelectedComment(null)}
+                  className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       </div>
 

@@ -1,14 +1,12 @@
 import React from "react";
-import { FaCheckCircle, FaExclamationCircle, FaInfoCircle } from "react-icons/fa";
+import {
+  FaCheckCircle,
+  FaExclamationCircle,
+  FaInfoCircle,
+} from "react-icons/fa";
 import BaseModal from "./BaseModal";
 
-const AlertModal = ({
-  isOpen,
-  onClose,
-  type = "success",
-  title,
-  message,
-}) => {
+const AlertModal = ({ isOpen, onClose, type = "success", title, message }) => {
   const typeConfig = {
     success: {
       icon: FaCheckCircle,
