@@ -10,8 +10,6 @@ import Profile from "../pages/Profile";
 import VerifySuccess from "../components/Verify/VerifySuccess";
 import VerifyNewEmail from "../features/profile/VerifyNewEmail";
 import DashboardLayout from "../layouts/DashboardLayout";
-import DashboardHome from "../pages/Dashboard/DashboardHome";
-import Analytics from "../pages/Dashboard/Analytics";
 import Articles from "../pages/Dashboard/Articles";
 import MyArticleDetailsPage from "../pages/Dashboard/MyArticleDetailsPage";
 import AllArticles from "../pages/Dashboard/AllArticles";
@@ -26,6 +24,15 @@ import Publications from "../pages/Dashboard/Publications";
 import AcceptedArticles from "../pages/Dashboard/AcceptedArticles";
 import AcceptedArticleDetailsPage from "../pages/Dashboard/AcceptedArticleDetailsPage";
 import ProfileContainer from "../features/profile/ProfileContainer";
+import PrivateRoute from "../hooks/PrivateRoute";
+import NotFound from "../components/NotFound";
+// Public pages
+import AboutJournal from "../pages/AboutJournal";
+import CurrentIssue from "../pages/CurrentIssue";
+import Archives from "../pages/Archives";
+import IssueArticles from "../pages/IssueArticles";
+import PublishedArticleDetail from "../pages/PublishedArticleDetail";
+import Contact from "../pages/Contact";
 
 export const router = createBrowserRouter([
   {
@@ -64,19 +71,56 @@ export const router = createBrowserRouter([
       },
       {
         path: "profile",
-        Component: Profile,
+        element: (
+          <PrivateRoute>
+            <Profile />
+          </PrivateRoute>
+        ),
       },
       {
         path: "profile/verify-new-email",
-        Component: VerifyNewEmail,
+        element: (
+          <PrivateRoute>
+            <VerifyNewEmail />
+          </PrivateRoute>
+        ),
+      },
+      // Public pages
+      {
+        path: "about-journal",
+        Component: AboutJournal,
+      },
+      {
+        path: "current-issue",
+        Component: CurrentIssue,
+      },
+      {
+        path: "archives",
+        Component: Archives,
+      },
+      {
+        path: "archives/:volume/:number",
+        Component: IssueArticles,
+      },
+      {
+        path: "archives/:volume/:number/:articleId",
+        Component: PublishedArticleDetail,
+      },
+      {
+        path: "contact",
+        Component: Contact,
       },
       {
         path: "dashboard",
-        Component: DashboardLayout,
+        element: (
+          <PrivateRoute>
+            <DashboardLayout />
+          </PrivateRoute>
+        ),
         children: [
           {
             index: true,
-            Component: DashboardHome,
+            Component: MyArticleDetailsPage,
           },
           {
             path: "Profile",
@@ -138,7 +182,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "*",
-        // Component: NotFound,
+        Component: NotFound,
       },
     ],
   },

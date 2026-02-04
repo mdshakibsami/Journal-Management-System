@@ -108,7 +108,11 @@ const resetEmailWithTokenController = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(
-      new ApiResponse(200, {}, "A verification email is send to your new email")
+      new ApiResponse(
+        200,
+        {},
+        "A verification email is send to your new email",
+      ),
     );
 });
 
@@ -151,15 +155,14 @@ const getSingleArticleController = asyncHandler(async (req, res) => {
 
   const article = await Article.findById(id)
     .select(
-      "_id title abstract keywords authors manuscriptFile status version reviews issue publishedDate history createdAt updatedAt owner"
+      "_id title abstract keywords authors manuscriptFile status version reviews issue publishedDate history editorCommentsToAuthor createdAt updatedAt owner",
     )
     .populate("owner.userId", "name email username")
     .populate("authors.userId", "name email ORCID")
     .populate({
       path: "reviews",
       select:
-        "reviewerId commentsToAuthor recommendation reviewFile isCompleted",
-      populate: { path: "reviewerId", select: "name email" },
+        "commentsToAuthor recommendation reviewFile isCompleted createdAt",
     })
     .populate("issue");
 
@@ -172,10 +175,55 @@ const getSingleArticleController = asyncHandler(async (req, res) => {
     throw new ApiError(403, "Not authorized to view this article");
   }
 
+  // Convert to object to modify response
+  const articleData = article.toObject();
+
+  // Only show reviews and editor comments to author when revision is required or later stages
+  const visibleStatuses = [
+    "revision_required",
+    "revised",
+    "accepted",
+    "rejected",
+    "published",
+  ];
+  if (!visibleStatuses.includes(articleData.status)) {
+    articleData.reviews = [];
+    articleData.editorCommentsToAuthor = [];
+  } else {
+    // Filter to only show completed reviews with comments to author
+    // Sort by createdAt and add anonymous labels
+    articleData.reviews = articleData.reviews
+      .filter((review) => review.isCompleted && review.commentsToAuthor)
+      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+      .map((review, index) => ({
+        reviewerLabel: `Reviewer ${index + 1}`,
+        commentsToAuthor: review.commentsToAuthor,
+        recommendation: review.recommendation,
+        reviewFile: review.reviewFile,
+        createdAt: review.createdAt,
+      }));
+
+    // Sort editorCommentsToAuthor by date (oldest first for timeline)
+    if (
+      articleData.editorCommentsToAuthor &&
+      articleData.editorCommentsToAuthor.length > 0
+    ) {
+      articleData.editorCommentsToAuthor =
+        articleData.editorCommentsToAuthor.sort(
+          (a, b) => new Date(a.date) - new Date(b.date),
+        );
+    }
+  }
+
+  // Reverse history to show most recent first
+  if (articleData.history && articleData.history.length > 0) {
+    articleData.history = articleData.history.reverse();
+  }
+
   return res
     .status(200)
     .json(
-      new ApiResponse(200, article, "Article details fetched successfully")
+      new ApiResponse(200, articleData, "Article details fetched successfully"),
     );
 });
 
@@ -205,7 +253,7 @@ const updateArticleController = asyncHandler(async (req, res) => {
   if (!ALLOWED_STATUSES.includes(article.status)) {
     throw new ApiError(
       400,
-      `Article cannot be updated in '${article.status}' status.`
+      `Article cannot be updated in '${article.status}' status.`,
     );
   }
 
@@ -313,8 +361,8 @@ const getEditorReviewsController = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         reviews,
-        "All reviews submitted by the editor fetched successfully"
-      )
+        "All reviews submitted by the editor fetched successfully",
+      ),
     );
 });
 
@@ -342,7 +390,7 @@ const requestRoleController = asyncHandler(async (req, res) => {
   if (user.roleRequest && user.roleRequest.status === "pending") {
     throw new ApiError(
       400,
-      "You already have a pending role request. Please wait for admin review."
+      "You already have a pending role request. Please wait for admin review.",
     );
   }
 

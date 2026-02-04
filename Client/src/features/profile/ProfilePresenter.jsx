@@ -101,10 +101,10 @@ export default function ProfilePresenter({
     setNewExpertise("");
   };
 
-  const openEmailModal = () => {
-    setEmailForm({ newEmail: profile.email || "" });
-    setIsEmailModalOpen(true);
-  };
+  // const openEmailModal = () => {
+  //   setEmailForm({ newEmail: profile.email || "" });
+  //   setIsEmailModalOpen(true);
+  // };
 
   const closeEmailModal = () => setIsEmailModalOpen(false);
 
@@ -759,8 +759,8 @@ export default function ProfilePresenter({
                     profile.roleRequest.status === "pending"
                       ? "bg-yellow-50 border-yellow-300"
                       : profile.roleRequest.status === "approved"
-                      ? "bg-green-50 border-green-300"
-                      : "bg-red-50 border-red-300"
+                        ? "bg-green-50 border-green-300"
+                        : "bg-red-50 border-red-300"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
@@ -772,8 +772,8 @@ export default function ProfilePresenter({
                         profile.roleRequest.status === "pending"
                           ? "badge-warning"
                           : profile.roleRequest.status === "approved"
-                          ? "badge-success"
-                          : "badge-error"
+                            ? "badge-success"
+                            : "badge-error"
                       } text-white`}
                     >
                       {profile.roleRequest.status}
@@ -802,13 +802,13 @@ export default function ProfilePresenter({
                 Account Actions
               </h2>
               <div className="space-y-3">
-                <button
+                {/* <button
                   onClick={openEmailModal}
                   className="btn btn-outline border-green-600 text-green-700 hover:bg-green-50 w-full justify-start"
                 >
                   <FaEnvelopeOpenText className="w-4 h-4" />
                   Change Email
-                </button>
+                </button> */}
                 <button
                   onClick={openPasswordModal}
                   className="btn btn-outline border-green-600 text-green-700 hover:bg-green-50 w-full justify-start"

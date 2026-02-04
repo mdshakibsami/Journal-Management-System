@@ -28,21 +28,28 @@ export default function Navbar() {
 
   return (
     <header className="bg-white/95 backdrop-blur supports-[backdrop-filter]:backdrop-blur shadow-sm py-2 sticky top-0 z-50 border-b-2 border-green-600">
-      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-11/12 mx-auto ">
         <div className="flex justify-between items-center">
           {/* Logo & Platform Name */}
           <Link
             to="/"
-            className="flex items-center gap-2 hover:opacity-80 transition"
+            className="flex items-center gap-3 hover:opacity-80 transition"
           >
-            <div className="flex w-20 h-10 items-center justify-center">
+            <div className="flex w-12 h-12 items-center justify-center">
               <img
-                className="object-contain max-h-10"
-                src="JMS_Logo.png"
-                alt="Journal Management System logo"
+                className="object-contain w-full h-full"
+                src="/JMS_Logo.png"
+                alt="JKKNIU Journal Logo"
               />
             </div>
-            {/* // <span className="text-xl font-bold text-gray-900">JournalSys</span> */}
+            <div className="hidden sm:block">
+              <span className="text-lg font-bold text-gray-900 leading-tight block">
+                JKKNIU Journal
+              </span>
+              {/* <span className="text-xs text-gray-500 leading-tight">
+                Science & Technology
+              </span> */}
+            </div>
           </Link>
 
           {/* Desktop Navigation */}
@@ -54,24 +61,28 @@ export default function Navbar() {
             >
               Home
             </NavLink>
+
             <NavLink
-              to="/#journals"
-              className={() => navClass(hash === "#journals")}
+              to="/current-issue"
+              className={() => navClass(pathname === "/current-issue")}
             >
-              Volumes
+              Current Issue
             </NavLink>
             <NavLink
-              to="/#articles"
-              className={() => navClass(hash === "#articles")}
+              to="/archives"
+              className={() => navClass(pathname === "/archives")}
             >
-              Articles
+              Archives
             </NavLink>
-            <NavLink to="/#about" className={() => navClass(hash === "#about")}>
+            <NavLink
+              to="/about-journal"
+              className={() => navClass(pathname === "/about-journal")}
+            >
               About
             </NavLink>
             <NavLink
-              to="/#contact"
-              className={() => navClass(hash === "#contact")}
+              to="/contact"
+              className={() => navClass(pathname === "/contact")}
             >
               Contact
             </NavLink>
@@ -141,23 +152,26 @@ export default function Navbar() {
               Home
             </NavLink>
             <NavLink
-              to="/#journals"
-              className={() => navClass(hash === "#journals")}
+              to="/about-journal"
+              className={() => navClass(pathname === "/about-journal")}
             >
-              Journals
-            </NavLink>
-            <NavLink
-              to="/#articles"
-              className={() => navClass(hash === "#articles")}
-            >
-              Articles
-            </NavLink>
-            <NavLink to="/#about" className={() => navClass(hash === "#about")}>
               About
             </NavLink>
             <NavLink
-              to="/#contact"
-              className={() => navClass(hash === "#contact")}
+              to="/current-issue"
+              className={() => navClass(pathname === "/current-issue")}
+            >
+              Current Issue
+            </NavLink>
+            <NavLink
+              to="/archives"
+              className={() => navClass(pathname === "/archives")}
+            >
+              Archives
+            </NavLink>
+            <NavLink
+              to="/contact"
+              className={() => navClass(pathname === "/contact")}
             >
               Contact
             </NavLink>

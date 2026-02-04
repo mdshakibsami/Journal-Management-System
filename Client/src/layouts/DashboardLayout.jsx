@@ -5,7 +5,6 @@ import Swal from "sweetalert2";
 import {
   FaBars,
   FaTimes,
-  FaChartLine,
   FaFileAlt,
   FaUsers,
   FaNewspaper,
@@ -14,11 +13,13 @@ import {
   FaList,
 } from "react-icons/fa";
 import { MdDashboard, MdArticle } from "react-icons/md";
+import { CgProfile } from "react-icons/cg";
 
 export default function DashboardLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, isAuthenticated } = useAuth();
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -46,28 +47,71 @@ export default function DashboardLayout() {
     }
   };
 
+  console.log("Rendering DashboardLayout", user, isAuthenticated);
+
+  const isAdmin = user?.role === "admin";
+  const isEditor = user?.role === "editor";
+  const isReviewer = user?.role === "reviewer";
+  const isEditorOrAdmin = isAdmin || isEditor;
+
   const menuItems = [
-    { name: "Dashboard", icon: MdDashboard, path: "/dashboard" },
-    { name: "Profile", icon: FaChartLine, path: "/dashboard/profile" },
     { name: "My Articles", icon: MdArticle, path: "/dashboard/articles" },
-    { name: "All Articles", icon: FaList, path: "/dashboard/all-articles" },
-    { name: "Accepted Articles", icon: FaNewspaper, path: "/dashboard/accepted-articles" },
-    { name: "Reviews", icon: FaFileAlt, path: "/dashboard/review-articles" },
-    { name: "Role Requests", icon: FaFileAlt, path: "/dashboard/role-requests" },
-    { name: "Users", icon: FaUsers, path: "/dashboard/users" },
-    { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
-    {
-      name: "Publications",
-      icon: FaNewspaper,
-      path: "/dashboard/publications",
-    },
+    { name: "Profile", icon: CgProfile, path: "/dashboard/profile" },
+    // Editor and Admin only
+    ...(isEditorOrAdmin
+      ? [
+          {
+            name: "All Articles",
+            icon: FaList,
+            path: "/dashboard/all-articles",
+          },
+          {
+            name: "Accepted Articles",
+            icon: FaNewspaper,
+            path: "/dashboard/accepted-articles",
+          },
+        ]
+      : []),
+    ...(isReviewer
+      ? [
+          {
+            name: "Reviews",
+            icon: FaFileAlt,
+            path: "/dashboard/review-articles",
+          },
+        ]
+      : []),
+
+    // Admin only
+    ...(isAdmin
+      ? [
+          {
+            name: "Role Requests",
+            icon: FaFileAlt,
+            path: "/dashboard/role-requests",
+          },
+          { name: "Users", icon: FaUsers, path: "/dashboard/users" },
+
+          { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
+        ]
+      : []),
+    // Editor and Admin only
+    ...(isEditorOrAdmin
+      ? [
+          {
+            name: "Publications",
+            icon: FaNewspaper,
+            path: "/dashboard/publications",
+          },
+        ]
+      : []),
   ];
 
   return (
     <div className="flex h-screen flex-col bg-gray-50">
       {/* Header */}
       <header className="h-16 bg-white border-b border-gray-200 shadow-sm fixed top-0 left-0 right-0 z-50">
-        <div className="h-full flex justify-between items-center px-6">
+        <div className="h-full flex justify-between items-center pl-2 pr-6">
           {/* Left: Logo */}
           <div className="flex items-center space-x-3">
             <button
@@ -84,8 +128,8 @@ export default function DashboardLayout() {
               <div className="flex w-20 h-10 items-center justify-center">
                 <img
                   className="object-contain max-h-10"
-                  src="JMS_Logo.png"
-                  alt="Journal Management System logo"
+                  src="../../JMS_Logo.png"
+                  alt="JMS logo"
                 />
               </div>
               <span className="text-lg font-bold text-gray-900">
@@ -107,7 +151,7 @@ export default function DashboardLayout() {
       </header>
 
       {/* Main Container */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 mt-12 overflow-hidden">
         {/* Sidebar */}
         <aside
           className={`${

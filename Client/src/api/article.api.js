@@ -34,6 +34,36 @@ export const getPublishedArticles = () => {
   return axiosApi.get("/articles/published");
 };
 
+// Get all issues/volumes (Public)
+export const getAllIssues = () => {
+  return axiosApi.get("/articles/issues");
+};
+
+// Get latest issue with articles (Public)
+export const getLatestIssue = () => {
+  return axiosApi.get("/articles/issues/latest");
+};
+
+// Get articles by specific volume and issue (Public)
+export const getArticlesByIssue = (volume, number) => {
+  return axiosApi.get(`/articles/issues/${volume}/${number}`);
+};
+
+// Get published article detail within a volume/issue (Public)
+export const getPublishedArticleByIssue = (volume, number, articleId) => {
+  return axiosApi.get(`/articles/issues/${volume}/${number}/${articleId}`);
+};
+
+// Get latest 3 issues for homepage (Public)
+export const getLatestIssuesForHome = () => {
+  return axiosApi.get("/articles/home/issues");
+};
+
+// Get latest 4 articles for homepage (Public)
+export const getLatestArticlesForHome = () => {
+  return axiosApi.get("/articles/home/articles");
+};
+
 // ==================== EDITOR/ADMIN APIs ====================
 
 // Get all articles (Editor/Admin)
@@ -77,8 +107,16 @@ export const acceptArticle = (articleId) => {
 };
 
 // Request revision for an article (Editor/Admin)
-export const requestRevision = (articleId, message) => {
-  return axiosApi.put(`/articles/${articleId}/revision-required`, { message });
+export const requestRevision = (articleId, message, revisionType) => {
+  return axiosApi.put(`/articles/${articleId}/revision-required`, {
+    message,
+    revisionType,
+  });
+};
+
+// Reject an article (Editor/Admin)
+export const rejectArticle = (articleId, message) => {
+  return axiosApi.put(`/admin/${articleId}/reject`, { message });
 };
 
 // ==================== REVIEWER APIs ====================

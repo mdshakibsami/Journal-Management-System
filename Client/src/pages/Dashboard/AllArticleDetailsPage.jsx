@@ -7,6 +7,7 @@ import {
   assignReviewers,
   acceptArticle,
   requestRevision,
+  rejectArticle,
 } from "../../api/article.api";
 import {
   FaSpinner,
@@ -23,6 +24,7 @@ import {
   FaTimes,
   FaSearch,
   FaStar,
+  FaBan,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
 import { ENV } from "../../utils/env";
@@ -41,6 +43,12 @@ export default function AllArticleDetailsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [accepting, setAccepting] = useState(false);
   const [requestingRevision, setRequestingRevision] = useState(false);
+  const [showRevisionModal, setShowRevisionModal] = useState(false);
+  const [revisionType, setRevisionType] = useState("");
+  const [revisionComments, setRevisionComments] = useState("");
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectMessage, setRejectMessage] = useState("");
 
   const normalizeId = (value) => (value ? value.toString() : "");
 
@@ -396,52 +404,61 @@ export default function AllArticleDetailsPage() {
     }
   };
 
-  const handleRequestRevision = async () => {
+  const handleOpenRevisionModal = () => {
+    setRevisionType("");
+    setRevisionComments("");
+    setShowRevisionModal(true);
+  };
+
+  const handleCloseRevisionModal = () => {
+    setShowRevisionModal(false);
+    setRevisionType("");
+    setRevisionComments("");
+  };
+
+  const handleSubmitRevision = async () => {
     if (requestingRevision) return;
 
-    const result = await Swal.fire({
-      title: "Request revision?",
-      input: "textarea",
-      inputLabel: "Message to author",
-      inputPlaceholder: "Explain the required revisions...",
-      inputAttributes: {
-        "aria-label": "Message to author",
-      },
-      inputValidator: (value) => {
-        if (!value || !value.trim()) {
-          return "Message is required";
-        }
-        return null;
-      },
-      showCancelButton: true,
-      confirmButtonColor: "#ea580c",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Send request",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
-      },
-    });
+    if (!revisionType) {
+      Swal.fire({
+        icon: "warning",
+        title: "Revision Type Required",
+        text: "Please select either Minor or Major revision.",
+        customClass: { popup: "rounded-lg" },
+      });
+      return;
+    }
 
-    if (!result.isConfirmed || !result.value) return;
+    if (!revisionComments.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Comments Required",
+        text: "Please provide comments explaining the required revisions.",
+        customClass: { popup: "rounded-lg" },
+      });
+      return;
+    }
 
-    const message = result.value.trim();
+    // Console log the inputs
+    console.log("=== Revision Request ===");
+    console.log("Revision Type:", revisionType);
+    console.log("Comments to Author:", revisionComments);
+    console.log("Article ID:", id);
+    console.log("========================");
+
     try {
       setRequestingRevision(true);
-      await requestRevision(id, message);
+      await requestRevision(id, revisionComments.trim(), revisionType);
 
       const response = await getArticleDetails(id);
       setArticle(response.data.data || response.data);
 
+      handleCloseRevisionModal();
+
       Swal.fire({
         icon: "success",
-        title: "Revision requested",
-        text: "The author has been asked to revise the article.",
+        title: "Revision Requested",
+        text: `The author has been asked to make ${revisionType === "minor_revision" ? "minor" : "major"} revisions.`,
         customClass: {
           popup: "rounded-lg",
           title: "text-lg",
@@ -467,6 +484,71 @@ export default function AllArticleDetailsPage() {
       });
     } finally {
       setRequestingRevision(false);
+    }
+  };
+
+  // Reject handlers
+  const handleOpenRejectModal = () => {
+    setRejectMessage("");
+    setShowRejectModal(true);
+  };
+
+  const handleCloseRejectModal = () => {
+    setShowRejectModal(false);
+    setRejectMessage("");
+  };
+
+  const handleSubmitReject = async () => {
+    if (rejecting) return;
+
+    if (!rejectMessage.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Message Required",
+        text: "Please provide a rejection message explaining the reason.",
+        customClass: { popup: "rounded-lg" },
+      });
+      return;
+    }
+
+    try {
+      setRejecting(true);
+      await rejectArticle(id, rejectMessage.trim());
+
+      const response = await getArticleDetails(id);
+      setArticle(response.data.data || response.data);
+
+      handleCloseRejectModal();
+
+      Swal.fire({
+        icon: "success",
+        title: "Article Rejected",
+        text: "The article has been rejected and the author has been notified via email.",
+        customClass: {
+          popup: "rounded-lg",
+          title: "text-lg",
+          htmlContainer: "text-sm",
+        },
+        didOpen: (popup) => {
+          popup.style.padding = "1.5rem";
+        },
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "Failed to reject",
+        text: error.response?.data?.message || "Could not reject the article",
+        customClass: {
+          popup: "rounded-lg",
+          title: "text-lg",
+          htmlContainer: "text-sm",
+        },
+        didOpen: (popup) => {
+          popup.style.padding = "1.5rem";
+        },
+      });
+    } finally {
+      setRejecting(false);
     }
   };
 
@@ -512,25 +594,47 @@ export default function AllArticleDetailsPage() {
                 {getStatusLabel(article.status)}
               </span>
 
+              {/* Reject button */}
+              <button
+                onClick={handleOpenRejectModal}
+                disabled={
+                  rejecting ||
+                  article.status === "rejected" ||
+                  article.status === "accepted" ||
+                  article.status === "published"
+                }
+                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition ${
+                  rejecting ||
+                  article.status === "rejected" ||
+                  article.status === "accepted" ||
+                  article.status === "published"
+                    ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+                    : "bg-red-600 text-white hover:bg-red-700"
+                }`}
+              >
+                <FaBan />
+                {rejecting ? "Rejecting..." : "Reject"}
+              </button>
+
               {/* Revision required */}
               <button
-                onClick={handleRequestRevision}
+                onClick={handleOpenRevisionModal}
                 disabled={
                   requestingRevision ||
-                  article.status === "revision_required" ||
+                  article.status === "rejected" ||
                   article.status === "accepted" ||
                   article.status === "published"
                 }
                 className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
                   requestingRevision ||
-                  article.status === "revision_required" ||
+                  article.status === "rejected" ||
                   article.status === "accepted" ||
                   article.status === "published"
                     ? "bg-gray-300 text-gray-600 cursor-not-allowed"
                     : "bg-orange-500 text-white hover:bg-orange-600"
                 }`}
               >
-                {requestingRevision ? "Sending..." : "Revision Required"}
+                {requestingRevision ? "Sending..." : "Request Revision"}
               </button>
 
               {/* Accept button */}
@@ -538,11 +642,13 @@ export default function AllArticleDetailsPage() {
                 onClick={handleAcceptArticle}
                 disabled={
                   accepting ||
+                  article.status === "rejected" ||
                   article.status === "accepted" ||
                   article.status === "published"
                 }
                 className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
                   accepting ||
+                  article.status === "rejected" ||
                   article.status === "accepted" ||
                   article.status === "published"
                     ? "bg-gray-300 text-gray-600 cursor-not-allowed"
@@ -1212,6 +1318,215 @@ export default function AllArticleDetailsPage() {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Revision Request Modal */}
+      {showRevisionModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg">
+            {/* Modal Header */}
+            <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between rounded-t-2xl">
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  Request Revision
+                </h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  Ask the author to revise their manuscript
+                </p>
+              </div>
+              <button
+                onClick={handleCloseRevisionModal}
+                className="text-gray-400 hover:text-gray-600 transition"
+              >
+                <FaTimes className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 space-y-6">
+              {/* Revision Type Selection */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-3">
+                  Revision Type <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Minor Revision */}
+                  <label
+                    className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition ${
+                      revisionType === "minor_revision"
+                        ? "border-yellow-500 bg-yellow-50"
+                        : "border-gray-200 hover:border-yellow-300 hover:bg-yellow-50/50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="revisionType"
+                      value="minor_revision"
+                      checked={revisionType === "minor_revision"}
+                      onChange={(e) => setRevisionType(e.target.value)}
+                      className="mt-1 w-4 h-4 text-yellow-500 focus:ring-yellow-500"
+                    />
+                    <div>
+                      <span className="font-medium text-gray-900 block">
+                        Minor Revision
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        Small changes, formatting, clarifications
+                      </span>
+                    </div>
+                  </label>
+
+                  {/* Major Revision */}
+                  <label
+                    className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition ${
+                      revisionType === "major_revision"
+                        ? "border-orange-500 bg-orange-50"
+                        : "border-gray-200 hover:border-orange-300 hover:bg-orange-50/50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="revisionType"
+                      value="major_revision"
+                      checked={revisionType === "major_revision"}
+                      onChange={(e) => setRevisionType(e.target.value)}
+                      className="mt-1 w-4 h-4 text-orange-500 focus:ring-orange-500"
+                    />
+                    <div>
+                      <span className="font-medium text-gray-900 block">
+                        Major Revision
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        Significant rewrite, new analysis needed
+                      </span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              {/* Comments to Author */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Comments to Author <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={revisionComments}
+                  onChange={(e) => setRevisionComments(e.target.value)}
+                  placeholder="Explain the required revisions in detail. Be specific about what needs to be changed or improved..."
+                  rows={5}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition resize-none text-sm"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  This message will be visible to the author
+                </p>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-3 rounded-b-2xl">
+              <button
+                onClick={handleCloseRevisionModal}
+                className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmitRevision}
+                disabled={requestingRevision}
+                className={`px-4 py-2 rounded-lg transition font-medium flex items-center gap-2 ${
+                  requestingRevision
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-orange-500 text-white hover:bg-orange-600"
+                }`}
+              >
+                {requestingRevision ? (
+                  <>
+                    <FaSpinner className="w-4 h-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  "Send Revision Request"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reject Article Modal */}
+      {showRejectModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg">
+            {/* Modal Header */}
+            <div className="bg-red-50 px-6 py-4 border-b border-red-200 flex items-center justify-between rounded-t-2xl">
+              <div>
+                <h2 className="text-xl font-semibold text-red-900">
+                  Reject Article
+                </h2>
+                <p className="text-sm text-red-600 mt-1">
+                  This action will notify the author via email
+                </p>
+              </div>
+              <button
+                onClick={handleCloseRejectModal}
+                className="text-red-400 hover:text-red-600 transition"
+              >
+                <FaTimes className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Rejection Message <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={rejectMessage}
+                  onChange={(e) => setRejectMessage(e.target.value)}
+                  placeholder="Explain the reason for rejection. This message will be sent to the author via email..."
+                  rows={5}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none transition resize-none text-sm"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Provide constructive feedback to help the author understand
+                  the decision
+                </p>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-3 rounded-b-2xl">
+              <button
+                onClick={handleCloseRejectModal}
+                className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmitReject}
+                disabled={rejecting}
+                className={`px-4 py-2 rounded-lg transition font-medium flex items-center gap-2 ${
+                  rejecting
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-red-600 text-white hover:bg-red-700"
+                }`}
+              >
+                {rejecting ? (
+                  <>
+                    <FaSpinner className="w-4 h-4 animate-spin" />
+                    Rejecting...
+                  </>
+                ) : (
+                  <>
+                    <FaBan className="w-4 h-4" />
+                    Reject Article
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

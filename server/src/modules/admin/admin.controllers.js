@@ -233,7 +233,9 @@ const handleRoleRequestController = asyncHandler(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: `Role request ${action === "approve" ? "approved" : "rejected"} successfully`,
+    message: `Role request ${
+      action === "approve" ? "approved" : "rejected"
+    } successfully`,
   });
 });
 
@@ -398,7 +400,9 @@ const assignReviewersController = asyncHandler(async (req, res) => {
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
         <h3>Dear ${reviewer.name},</h3>
-        <p>You have been invited to review the article titled "<strong>${article.title}</strong>".</p>
+        <p>You have been invited to review the article titled "<strong>${
+          article.title
+        }</strong>".</p>
         <p><strong>Abstract:</strong> ${emailAbstract}</p>
         <p>Please log in to your <strong>review dashboard</strong> and either accept or reject this review request.</p>
         <ul>
@@ -425,13 +429,13 @@ const assignReviewersController = asyncHandler(async (req, res) => {
       </div>
     `;
 
-    // sendingGeneralEmail({
-    //   email: reviewer.email,
-    //   subject: emailSubject,
-    //   htmlContent,
-    // }).catch((err) =>
-    //   console.error(`Failed to send email to ${reviewer.email}:`, err.message),
-    // );
+    sendingGeneralEmail({
+      email: reviewer.email,
+      subject: emailSubject,
+      htmlContent,
+    }).catch((err) =>
+      console.error(`Failed to send email to ${reviewer.email}:`, err.message),
+    );
   }
 
   if (newAssignments.length === 0) {
@@ -592,6 +596,85 @@ const uploadProofCopyController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, article, "Proof copy uploaded successfully"));
 });
 
+// Reject an article with email to author
+const rejectArticleController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { message } = req.body;
+
+  if (!message || !message.trim()) {
+    throw new ApiError(400, "Rejection message is required");
+  }
+
+  const article = await Article.findById(id).populate(
+    "owner.userId",
+    "name email",
+  );
+
+  if (!article) {
+    throw new ApiError(404, "Article not found");
+  }
+
+  if (article.status === "rejected") {
+    throw new ApiError(400, "Article is already rejected");
+  }
+
+  if (article.status === "published") {
+    throw new ApiError(400, "Cannot reject a published article");
+  }
+
+  // Update article status to rejected
+  article.status = "rejected";
+  article.history.push({
+    action: "rejected",
+    date: new Date(),
+    comment: message.trim(),
+    editorId: req.user._id,
+  });
+
+  await article.save();
+
+  // Send rejection email to author - get email from populated owner or from authors array
+  const ownerUser = article.owner?.userId;
+  console.log(ownerUser);
+  const authorEmail = ownerUser?.email;
+  const authorName = ownerUser?.name || "Author";
+  console.log("Author email:", authorEmail, "Author name:", authorName);
+
+  if (authorEmail) {
+    const emailSubject = `Your Article "${article.title}" Has Been Rejected`;
+    const emailBody = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #dc2626;">Article Rejection Notice</h2>
+        <p>Dear ${authorName},</p>
+        <p>We regret to inform you that your article titled <strong>"${
+          article.title
+        }"</strong> has been rejected after careful review.</p>
+        <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; padding: 15px; margin: 20px 0;">
+          <h4 style="margin: 0 0 10px 0; color: #991b1b;">Editor's Comments:</h4>
+          <p style="margin: 0; color: #7f1d1d;">${message.trim()}</p>
+        </div>
+        <p>We encourage you to consider the feedback provided and you are welcome to submit a revised manuscript or a new submission in the future.</p>
+        <p>Thank you for considering our journal for your research.</p>
+        <p>Best regards,<br/>Editorial Team</p>
+      </div>
+    `;
+
+    try {
+      await sendingGeneralEmail({
+        email: authorEmail,
+        subject: emailSubject,
+        htmlContent: emailBody,
+      });
+    } catch (emailError) {
+      console.error("Failed to send rejection email:", emailError);
+    }
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, article, "Article rejected successfully"));
+});
+
 export {
   getAcceptedArticlesController,
   getAcceptedArticlesDetailsController,
@@ -606,4 +689,5 @@ export {
   getRecommendedReviewersController,
   assignReviewersController,
   removeReviewerController,
+  rejectArticleController,
 };

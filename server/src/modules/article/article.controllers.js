@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Article } from "../../models/article.model.js";
+import { Issue } from "../../models/issue.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
@@ -63,6 +64,174 @@ const getPublishedArticleDetailController = asyncHandler(async (req, res) => {
     );
 });
 
+// Get all issues/volumes (Public)
+const getAllIssuesController = asyncHandler(async (req, res) => {
+  const issues = await Issue.find()
+    .select("volume number year publishedDate description")
+    .sort({ year: -1, volume: -1, number: -1 });
+
+  // Group issues by year
+  const groupedByYear = issues.reduce((acc, issue) => {
+    const year = issue.year;
+    if (!acc[year]) {
+      acc[year] = [];
+    }
+    acc[year].push(issue);
+    return acc;
+  }, {});
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { issues, groupedByYear },
+        "Issues fetched successfully",
+      ),
+    );
+});
+
+// Get latest issue (Public)
+const getLatestIssueController = asyncHandler(async (req, res) => {
+  const latestIssue = await Issue.findOne()
+    .sort({ year: -1, volume: -1, number: -1 })
+    .populate({
+      path: "articles",
+      match: { status: "published" },
+      select: "title abstract authors keywords publishedDate manuscriptFile",
+      populate: {
+        path: "authors.userId",
+        select: "name affiliation",
+      },
+    });
+
+  if (!latestIssue) {
+    return res.status(404).json(new ApiResponse(404, null, "No issues found"));
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, latestIssue, "Latest issue fetched successfully"),
+    );
+});
+
+// Get latest 3 issues for homepage (Public)
+const getLatestIssuesForHomeController = asyncHandler(async (req, res) => {
+  const latestIssues = await Issue.find()
+    .sort({ year: -1, volume: -1, number: -1 })
+    .limit(3)
+    .select("volume number year publishedDate description");
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, latestIssues, "Latest issues fetched successfully"),
+    );
+});
+
+// Get latest 4 published articles for homepage (Public)
+const getLatestArticlesForHomeController = asyncHandler(async (req, res) => {
+  const latestArticles = await Article.find({ status: "published" })
+    .sort({ publishedDate: -1 })
+    .limit(4)
+    .select("title abstract authors keywords publishedDate issue")
+    .populate({
+      path: "issue",
+      select: "volume number year",
+    })
+    .populate({
+      path: "authors.userId",
+      select: "name affiliation",
+    });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        latestArticles,
+        "Latest articles fetched successfully",
+      ),
+    );
+});
+
+// Get articles by issue (Public)
+const getArticlesByIssueController = asyncHandler(async (req, res) => {
+  const { volume, number } = req.params;
+
+  const issue = await Issue.findOne({
+    volume: parseInt(volume),
+    number: parseInt(number),
+  }).populate({
+    path: "articles",
+    match: { status: "published" },
+    select: "title abstract authors keywords publishedDate manuscriptFile",
+    populate: {
+      path: "authors.userId",
+      select: "name affiliation",
+    },
+  });
+
+  if (!issue) {
+    return res.status(404).json(new ApiResponse(404, null, "Issue not found"));
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, issue, "Issue articles fetched successfully"));
+});
+
+// Get published article detail within a volume/issue (Public)
+const getPublishedArticleByIssueController = asyncHandler(async (req, res) => {
+  const { volume, number, articleId } = req.params;
+
+  console.log("Fetching article:", { volume, number, articleId });
+
+  // Validate articleId is a valid MongoDB ObjectId
+  if (!articleId || !mongoose.Types.ObjectId.isValid(articleId)) {
+    console.log("Invalid articleId:", articleId);
+    return res
+      .status(400)
+      .json(new ApiResponse(400, null, "Invalid article ID"));
+  }
+
+  // Find the published article directly by ID
+  const article = await Article.findOne({
+    _id: articleId,
+    status: "published",
+  }).populate([
+    { path: "issue", select: "volume number year coverImage description" },
+    { path: "authors.userId", select: "_id name affiliation ORCID email" },
+  ]);
+
+  if (!article) {
+    console.log("Article not found or not published:", articleId);
+    return res
+      .status(404)
+      .json(new ApiResponse(404, null, "Published article not found"));
+  }
+
+  // Get issue info from URL params if article.issue is not populated
+  let issueInfo = article.issue;
+  if (!issueInfo) {
+    issueInfo = await Issue.findOne({
+      volume: parseInt(volume),
+      number: parseInt(number),
+    }).select("volume number year coverImage description");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { article, issue: issueInfo },
+        "Published article details fetched successfully",
+      ),
+    );
+});
+
 // ##################### CONTROLLERS #########################################
 const getAllArticlesController = asyncHandler(async (req, res) => {
   const { status, page = 1, limit = 10 } = req.query;
@@ -114,6 +283,7 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
       "name email username expertise organization ORCID profileImage",
     );
 
+  consolo.log("Article fetched:", article.assignedReviewers);
   if (!article) throw new ApiError(404, "Article not found");
 
   // Fetch reviews for each assigned reviewer
@@ -259,7 +429,11 @@ const updateArticleController = asyncHandler(async (req, res) => {
   }
 
   // ---------- Fetch article ----------
-  const article = await Article.findById(articleId);
+  const article = await Article.findById(articleId).populate(
+    "assignedReviewers.userId",
+    "name email",
+  );
+  console.log(article);
   if (!article) {
     throw new ApiError(404, "Article not found.");
   }
@@ -315,11 +489,17 @@ const updateArticleController = asyncHandler(async (req, res) => {
     }
 
     // ---------- Update status if revision ----------
-    if (article.status === "revision_required") {
+    const wasRevisionRequired = article.status === "revision_required";
+    console.log(
+      "Current status:",
+      article.status,
+      "| wasRevisionRequired:",
+      wasRevisionRequired,
+    );
+    if (wasRevisionRequired) {
       article.status = "revised";
-      console.log("revised");
+      console.log("Status changed to revised");
     }
-    console.log("Not revised");
 
     // ---------- Add history ----------
     article.history.push({
@@ -330,6 +510,50 @@ const updateArticleController = asyncHandler(async (req, res) => {
     });
 
     await article.save();
+
+
+    // ---------- Send email to reviewers if article was revised ----------
+    if (wasRevisionRequired && article.assignedReviewers?.length > 0) {
+      const acceptedReviewers = article.assignedReviewers.filter(
+        (reviewer) => reviewer.invitationResponse === "accepted",
+      );
+
+      for (const reviewer of acceptedReviewers) {
+        const reviewerUser = reviewer.userId;
+        if (reviewerUser?.email) {
+          const emailSubject = `Article Revised: "${article.title}" - Please Review Again`;
+          const htmlContent = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <h2 style="color: #2563eb;">Article Revision Submitted</h2>
+              <p>Dear ${reviewerUser.name || "Reviewer"},</p>
+              <p>The author has submitted a revised version of the article you previously reviewed:</p>
+              <div style="background-color: #f3f4f6; border-left: 4px solid #2563eb; padding: 15px; margin: 20px 0;">
+                <h4 style="margin: 0 0 10px 0; color: #1f2937;">${
+                  article.title
+                }</h4>
+                <p style="margin: 0; color: #4b5563;">Version: ${
+                  article.version
+                }</p>
+              </div>
+              <p>Please log in to the system to review the updated manuscript at your earliest convenience.</p>
+              <p>Thank you for your continued contribution to the peer review process.</p>
+              <p>Best regards,<br/>Editorial Team</p>
+            </div>
+          `;
+
+          sendingGeneralEmail({
+            email: reviewerUser.email,
+            subject: emailSubject,
+            htmlContent,
+          }).catch((err) =>
+            console.error(
+              `Failed to send revision email to ${reviewerUser.email}:`,
+              err.message,
+            ),
+          );
+        }
+      }
+    }
 
     return res.status(200).json(
       new ApiResponse(
@@ -482,11 +706,23 @@ const submitReviewController = asyncHandler(async (req, res) => {
       const htmlContent = `
         <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
           <h3>Dear ${editor.name},</h3>
-          <p>Reviewer <strong>${currentUser.name}</strong> has submitted a review for the article <strong>"${article.title}"</strong>.</p>
+          <p>Reviewer <strong>${
+            currentUser.name
+          }</strong> has submitted a review for the article <strong>"${
+        article.title
+      }"</strong>.</p>
           <div style="margin: 20px 0; padding: 15px; background: #f3f4f6; border-left: 4px solid #4f46e5;">
             <p><strong>Recommendation:</strong> ${recommendationText}</p>
-            ${review.commentsToAuthor ? `<p><strong>Comments to Author:</strong></p><p>${review.commentsToAuthor}</p>` : ""}
-            ${review.commentsToEditor ? `<p><strong>Comments to Editor (Private):</strong></p><p>${review.commentsToEditor}</p>` : ""}
+            ${
+              review.commentsToAuthor
+                ? `<p><strong>Comments to Author:</strong></p><p>${review.commentsToAuthor}</p>`
+                : ""
+            }
+            ${
+              review.commentsToEditor
+                ? `<p><strong>Comments to Editor (Private):</strong></p><p>${review.commentsToEditor}</p>`
+                : ""
+            }
           </div>
           <p>Please log in to your editor dashboard to view the complete review details.</p>
           <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
@@ -610,12 +846,18 @@ const respondToReviewInvitationController = asyncHandler(async (req, res) => {
     const editor = await User.findById(editorId);
     if (editor && editor.email) {
       const responseText = response === "accepted" ? "accepted" : "declined";
-      const emailSubject = `Review Invitation ${response.toUpperCase()}: ${article.title}`;
+      const emailSubject = `Review Invitation ${response.toUpperCase()}: ${
+        article.title
+      }`;
 
       const htmlContent = `
         <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
           <h3>Dear ${editor.name},</h3>
-          <p>Reviewer <strong>${currentUser.name}</strong> has <strong>${responseText}</strong> the review invitation for the article <strong>"${article.title}"</strong>.</p>
+          <p>Reviewer <strong>${
+            currentUser.name
+          }</strong> has <strong>${responseText}</strong> the review invitation for the article <strong>"${
+        article.title
+      }"</strong>.</p>
           ${
             response === "accepted"
               ? `
@@ -755,11 +997,23 @@ const editReviewController = asyncHandler(async (req, res) => {
       const htmlContent = `
         <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
           <h3>Dear ${editor.name},</h3>
-          <p>Reviewer <strong>${currentUser.name}</strong> has updated their review for the article <strong>"${article.title}"</strong>.</p>
+          <p>Reviewer <strong>${
+            currentUser.name
+          }</strong> has updated their review for the article <strong>"${
+        article.title
+      }"</strong>.</p>
           <div style="margin: 20px 0; padding: 15px; background: #f3f4f6; border-left: 4px solid #4f46e5;">
             <p><strong>Recommendation:</strong> ${recommendationText}</p>
-            ${review.commentsToAuthor ? `<p><strong>Comments to Author:</strong></p><p>${review.commentsToAuthor}</p>` : ""}
-            ${review.commentsToEditor ? `<p><strong>Comments to Editor (Private):</strong></p><p>${review.commentsToEditor}</p>` : ""}
+            ${
+              review.commentsToAuthor
+                ? `<p><strong>Comments to Author:</strong></p><p>${review.commentsToAuthor}</p>`
+                : ""
+            }
+            ${
+              review.commentsToEditor
+                ? `<p><strong>Comments to Editor (Private):</strong></p><p>${review.commentsToEditor}</p>`
+                : ""
+            }
           </div>
           <p>Please log in to your editor dashboard to view the updated review details.</p>
           <p style="margin-top: 24px; font-size: 0.85em; color: #555;">
@@ -915,13 +1169,17 @@ const acceptArticleController = asyncHandler(async (req, res) => {
         
         <p>Dear ${author.name},</p>
         
-        <p>As your article <strong>"${article.title}"</strong> has been accepted for publication, we require you to review and sign the publication contract below.</p>
+        <p>As your article <strong>"${
+          article.title
+        }"</strong> has been accepted for publication, we require you to review and sign the publication contract below.</p>
         
         <div style="margin: 20px 0; padding: 20px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px;">
           <h4 style="margin-top: 0;">PUBLICATION CONTRACT</h4>
           
           <p><strong>Article Title:</strong> ${article.title}</p>
-          <p><strong>Authors:</strong> ${article.authors.map((a) => a.name).join(", ")}</p>
+          <p><strong>Authors:</strong> ${article.authors
+            .map((a) => a.name)
+            .join(", ")}</p>
           <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
           
           <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
@@ -946,7 +1204,9 @@ const acceptArticleController = asyncHandler(async (req, res) => {
           <ul style="margin: 10px 0; padding-left: 20px;">
             <li>Print and sign this contract, or sign it digitally if available</li>
             <li>Return the signed contract along with your proof copy</li>
-            <li>Submission deadline: ${new Date(new Date().getTime() + 14 * 24 * 60 * 60 * 1000).toLocaleDateString()} (14 days from now)</li>
+            <li>Submission deadline: ${new Date(
+              new Date().getTime() + 14 * 24 * 60 * 60 * 1000,
+            ).toLocaleDateString()} (14 days from now)</li>
           </ul>
         </div>
         
@@ -984,24 +1244,53 @@ const acceptArticleController = asyncHandler(async (req, res) => {
 // Mark revision required by admin or editor controller
 const requestRevisionController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
-  const { message } = req.body;
+  const { message, revisionType } = req.body;
   const currentUser = req.user;
 
   if (!message || !message.trim()) {
     throw new ApiError(400, "Message to author is required");
   }
 
+  // Validate revision type
+  const validRevisionTypes = ["minor_revision", "major_revision"];
+  const finalRevisionType = validRevisionTypes.includes(revisionType)
+    ? revisionType
+    : "revision_required";
+
+  // Console log the revision request details
+  console.log("=== Revision Request Received ===");
+  console.log("Article ID:", articleId);
+  console.log("Revision Type:", finalRevisionType);
+  console.log("Editor Message:", message.trim());
+  console.log("Editor ID:", currentUser._id);
+  console.log("=================================");
+
   const article = await Article.findById(articleId).populate("owner.userId");
   if (!article) throw new ApiError(404, "Article not found");
 
   article.status = "revision_required";
   article.history.push({
-    action: "revision_required",
+    action: finalRevisionType,
     comment: message.trim(),
     editorId: currentUser._id,
   });
 
+  // Store editor's comment in article's editorCommentsToAuthor array
+  article.editorCommentsToAuthor.push({
+    comment: message.trim(),
+    revisionType: finalRevisionType,
+    date: new Date(),
+    editorId: currentUser._id,
+  });
+
   await article.save();
+
+  console.log("Editor comment added to article:", {
+    articleId,
+    revisionType: finalRevisionType,
+    editorMessage: message.trim(),
+    totalEditorComments: article.editorCommentsToAuthor.length,
+  });
 
   // ------- Send Email to Author ---------------
   const author = article.owner.userId;
@@ -1010,7 +1299,9 @@ const requestRevisionController = asyncHandler(async (req, res) => {
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
         <h3>Dear ${author.name},</h3>
-        <p>Your article <strong>"${article.title}"</strong> has been reviewed and requires revisions before it can be accepted.</p>
+        <p>Your article <strong>"${
+          article.title
+        }"</strong> has been reviewed and requires revisions before it can be accepted.</p>
         
         <div style="margin: 20px 0; padding: 15px; background: #fef3c7; border-left: 4px solid #f59e0b;">
           <p><strong>Editor's Comments:</strong></p>
@@ -1188,4 +1479,10 @@ export {
   getMyAssignedArticlesController,
   getAssignedArticleDetailsController,
   respondToReviewInvitationController,
+  getAllIssuesController,
+  getLatestIssueController,
+  getArticlesByIssueController,
+  getPublishedArticleByIssueController,
+  getLatestIssuesForHomeController,
+  getLatestArticlesForHomeController,
 };

@@ -1,13 +1,16 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import HomeFooter from "../components/Home/HomeFooter";
 import Navbar from "../components/Home/Navbar";
 
 export default function RootLayout() {
+  const location = useLocation();
+  const isDashboard = location.pathname.includes("dashboard");
+
   return (
     <div>
-      <Navbar />
+      {!isDashboard && <Navbar />}
       <Outlet />
-      <HomeFooter />
+      {!isDashboard && <HomeFooter />}
     </div>
   );
 }

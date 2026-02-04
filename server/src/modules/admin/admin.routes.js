@@ -19,6 +19,7 @@ import {
   handleRoleRequestController,
   publishArticleToIssueController,
   removeReviewerController,
+  rejectArticleController,
 } from "./admin.controllers.js";
 
 const router = express.Router();
@@ -61,6 +62,49 @@ router.delete(
 
 // ================== Admin ============================
 
+// Create a new issue
+router.post(
+  "/create-issue",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  createIssueController,
+);
+
+// Get all the issues
+router.get(
+  "/all-issues",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getAllIssueIdsController,
+);
+
+// Admin: Get all accepted articles (not published)
+router.get(
+  "/accepted",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getAcceptedArticlesController,
+);
+
+// Get all the a specific accepted article details
+router.get(
+  "/accepted/:id",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  getAcceptedArticlesDetailsController,
+);
+
+// Upload proof copy for accepted article
+router.post(
+  "/accepted/:id/proof-copy",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  uploadArticle.single("proofCopy"),
+  uploadProofCopyController,
+);
+
+// ========================= Role Requests ============================
+
 // Admin fetches all role requests of a user
 router.get(
   "/pending-role-requests",
@@ -77,43 +121,20 @@ router.patch(
   handleRoleRequestController,
 );
 
-// Create a new issue
-router.post("/create-issue", verifyJWT, adminMiddleware, createIssueController);
-
-// Get all the issues
-router.get("/all-issues", verifyJWT, adminMiddleware, getAllIssueIdsController);
-
-// Admin: Get all accepted articles (not published)
-router.get(
-  "/accepted",
-  verifyJWT,
-  adminMiddleware,
-  getAcceptedArticlesController,
-);
-
-// Get all the a specific accepted article details
-router.get(
-  "/accepted/:id",
-  verifyJWT,
-  adminMiddleware,
-  getAcceptedArticlesDetailsController,
-);
-
-// Upload proof copy for accepted article
-router.post(
-  "/accepted/:id/proof-copy",
-  verifyJWT,
-  adminMiddleware,
-  uploadArticle.single("proofCopy"),
-  uploadProofCopyController,
-);
-
 // Admin: Publish an accepted article
 router.put(
   "/:id/publish",
   verifyJWT,
   adminMiddleware,
   publishArticleToIssueController,
+);
+
+// Admin/Editor: Reject an article
+router.put(
+  "/:id/reject",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  rejectArticleController,
 );
 
 export default router;

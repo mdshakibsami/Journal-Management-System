@@ -97,6 +97,19 @@ const ArticleSchema = new mongoose.Schema(
 
     publishedDate: Date,
 
+    // Editor's comments to author when requesting revision (stored as array for multiple rounds)
+    editorCommentsToAuthor: [
+      {
+        comment: { type: String, required: true },
+        revisionType: {
+          type: String,
+          enum: ["minor_revision", "major_revision"],
+        },
+        date: { type: Date, default: Date.now },
+        editorId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+      },
+    ],
+
     // Activity log / submission history
     history: [
       {

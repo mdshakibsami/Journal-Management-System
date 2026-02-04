@@ -21,7 +21,7 @@ const sendingGeneralEmail = async (options) => {
       subject: options.subject,
       html: options.htmlContent,
     });
-    if (info) console.log("Email send sucessfully.....");
+    if (info) console.log("Email sent successfully .....");
   } catch (err) {
     throw new Error(`Failed to send email: ${err.message}`);
   }

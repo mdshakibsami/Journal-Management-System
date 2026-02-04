@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function HeroSection() {
   return (
     <section className="relative py-20 overflow-hidden">
@@ -25,12 +27,18 @@ export default function HeroSection() {
         </p>
 
         <div className="flex gap-4 justify-center">
-          <button className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+          <Link
+            to="/archives"
+            className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
+          >
             Browse Articles
-          </button>
-          <button className="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+          </Link>
+          <Link
+            to="/dashboard/articles"
+            className="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition"
+          >
             Submit Manuscript
-          </button>
+          </Link>
         </div>
       </div>
     </section>
