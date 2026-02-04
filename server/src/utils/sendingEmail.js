@@ -100,7 +100,8 @@ const sendingEmail = async (options) => {
       pass: process.env.EMAIL_PASS,
     },
   });
-  const verifyUrl = `http://localhost:3000/api/v1/auth/${options.route}/${options.token}`;
+  console.log(process.env.FRONTEND_URL)
+  const verifyUrl = `${process.env.FRONTEND_URL}/api/v1/auth/${options.route}/${options.token}`;
 
   try {
     const info = await transporter.sendMail({

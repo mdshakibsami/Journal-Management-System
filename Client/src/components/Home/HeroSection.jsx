@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export default function HeroSection() {
   return (
-    <section className="relative py-20 overflow-hidden">
+    <section className="relative py-10 overflow-hidden">
       {/* Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center "
@@ -20,7 +20,7 @@ export default function HeroSection() {
           A Trusted Platform for Peer-Reviewed Academic Publishing
         </h1>
 
-        <p className="text-xl text-green-100 mb-10 max-w-2xl mx-auto">
+        <p className="text-xl text-green-100 mb-10 max-w-3xl mx-auto">
           Streamline your academic publishing journey. Submit manuscripts,
           manage peer reviews, and publish groundbreaking research with our
           comprehensive platform.
@@ -31,7 +31,7 @@ export default function HeroSection() {
             to="/archives"
             className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
           >
-            Browse Articles
+            Call For Paper
           </Link>
           <Link
             to="/dashboard/articles"

@@ -283,7 +283,6 @@ const getPublicSingleArticleController = asyncHandler(async (req, res) => {
       "name email username expertise organization ORCID profileImage",
     );
 
-  consolo.log("Article fetched:", article.assignedReviewers);
   if (!article) throw new ApiError(404, "Article not found");
 
   // Fetch reviews for each assigned reviewer
@@ -511,7 +510,6 @@ const updateArticleController = asyncHandler(async (req, res) => {
 
     await article.save();
 
-
     // ---------- Send email to reviewers if article was revised ----------
     if (wasRevisionRequired && article.assignedReviewers?.length > 0) {
       const acceptedReviewers = article.assignedReviewers.filter(
@@ -709,8 +707,8 @@ const submitReviewController = asyncHandler(async (req, res) => {
           <p>Reviewer <strong>${
             currentUser.name
           }</strong> has submitted a review for the article <strong>"${
-        article.title
-      }"</strong>.</p>
+            article.title
+          }"</strong>.</p>
           <div style="margin: 20px 0; padding: 15px; background: #f3f4f6; border-left: 4px solid #4f46e5;">
             <p><strong>Recommendation:</strong> ${recommendationText}</p>
             ${
@@ -856,8 +854,8 @@ const respondToReviewInvitationController = asyncHandler(async (req, res) => {
           <p>Reviewer <strong>${
             currentUser.name
           }</strong> has <strong>${responseText}</strong> the review invitation for the article <strong>"${
-        article.title
-      }"</strong>.</p>
+            article.title
+          }"</strong>.</p>
           ${
             response === "accepted"
               ? `
@@ -1000,8 +998,8 @@ const editReviewController = asyncHandler(async (req, res) => {
           <p>Reviewer <strong>${
             currentUser.name
           }</strong> has updated their review for the article <strong>"${
-        article.title
-      }"</strong>.</p>
+            article.title
+          }"</strong>.</p>
           <div style="margin: 20px 0; padding: 15px; background: #f3f4f6; border-left: 4px solid #4f46e5;">
             <p><strong>Recommendation:</strong> ${recommendationText}</p>
             ${

@@ -3,8 +3,6 @@ import LatestArticles from "../components/Home/LatestArticles";
 import JournalsSection from "../components/Home/JournalsSection";
 import PublishingWorkflow from "../components/Home/PublishingWorkflow";
 import StatsSection from "../components/Home/StatsSection";
-import Announcements from "../components/Home/Announcements";
-
 
 export default function HomePage() {
   return (
@@ -14,7 +12,6 @@ export default function HomePage() {
       <LatestArticles />
       <PublishingWorkflow />
       <StatsSection />
-      <Announcements />
     </div>
   );
 }

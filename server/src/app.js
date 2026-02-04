@@ -10,12 +10,6 @@ import path from "path";
 const app = express();
 
 //========================= All Middlewares  ============================
-app.use(
-  cors({
-    origin: process.env.FRONTEND_URL,
-    credentials: true,
-  }),
-);
 
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));

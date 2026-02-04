@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
-import { FaBook, FaCalendarAlt, FaSpinner } from "react-icons/fa";
+import { FaBookAtlas } from "react-icons/fa6";
+import { FaCalendarAlt, FaSpinner } from "react-icons/fa";
 import { getLatestIssuesForHome } from "../../api/article.api";
 
 export default function JournalsSection() {
@@ -58,7 +59,7 @@ export default function JournalsSection() {
             >
               <div className="flex gap-4 items-start mb-4">
                 <div className="w-16 h-20 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
-                  <FaBook className="text-white text-2xl" />
+                  <FaBookAtlas className="text-white text-6xl" />
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">
@@ -81,8 +82,10 @@ export default function JournalsSection() {
                 to={`/archives/${issue.volume}/${issue.number}`}
                 className="text-green-600 font-medium hover:text-green-700 transition flex items-center gap-2"
               >
-                View Articles 
-                <span className="mt-1"><FiArrowRight /></span>
+                View Articles
+                <span className="mt-1">
+                  <FiArrowRight />
+                </span>
               </Link>
             </div>
           ))}

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { FiArrowRight, FiBook } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import { FaSpinner, FaUser } from "react-icons/fa";
+import { IoNewspaperOutline } from "react-icons/io5";
 import { getLatestArticlesForHome } from "../../api/article.api";
 
 export default function LatestArticles() {
@@ -65,7 +66,7 @@ export default function LatestArticles() {
               className="bg-gray-50 rounded-lg shadow hover:shadow-lg transition p-6 border-l-4 border-green-600"
             >
               <div className="flex gap-3 items-start mb-3">
-                <FiBook className="text-green-600 text-xl flex-shrink-0 mt-1" />
+                <IoNewspaperOutline className="text-green-600 text-xl flex-shrink-0 mt-1" />
                 <h3 className="text-xl font-semibold text-gray-900 hover:text-green-600 line-clamp-2">
                   {article.title}
                 </h3>
@@ -96,7 +97,10 @@ export default function LatestArticles() {
                   to={`/archives/${article.issue.volume}/${article.issue.number}/${article._id}`}
                   className="text-green-600 font-medium hover:text-green-700 transition flex items-center gap-2"
                 >
-                  Read Article      <span className="mt-1"><FiArrowRight /></span>
+                  Read Article{" "}
+                  <span className="mt-1">
+                    <FiArrowRight />
+                  </span>
                 </Link>
               )}
             </article>

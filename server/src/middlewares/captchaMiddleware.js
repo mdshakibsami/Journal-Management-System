@@ -2,8 +2,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { verifyCaptcha } from "../utils/verifyCaptcha.js";
 
 export const captchaMiddleware = async (req, _res, next) => {
-  const { captchaToken } = req.body;
-  console.log(captchaToken);
+  const { captchaToken } = req.body;  
 
   if (!captchaToken) {
     return next(new ApiError(400, "Captcha is required"));
