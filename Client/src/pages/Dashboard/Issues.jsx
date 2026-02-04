@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import {
   FaBook,
   FaPlus,
@@ -6,6 +7,7 @@ import {
   FaCalendar,
   FaFileAlt,
   FaSearch,
+  FaEye,
 } from "react-icons/fa";
 import { getAllIssues, createIssue } from "../../api/admin.api";
 import BaseModal from "../../components/Shared/BaseModal";
@@ -18,6 +20,10 @@ export default function Issues() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [selectedIssue, setSelectedIssue] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const { alertState, showAlert, closeAlert } = useAlert();
 
   const [formData, setFormData] = useState({
@@ -114,13 +120,35 @@ export default function Issues() {
     }
   };
 
-  const filteredIssues = issues.filter(
-    (issue) =>
-      issue.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      issue.volume?.toString().includes(searchQuery) ||
-      issue.number?.toString().includes(searchQuery) ||
-      issue.year?.toString().includes(searchQuery)
+  const handleViewDetails = (issue) => {
+    setSelectedIssue(issue);
+    setShowDetailsModal(true);
+  };
+
+  const getAuthorNames = (authors = []) => {
+    if (!authors.length) return "Unknown Authors";
+    return authors
+      .map((author) => author?.userId?.name || author?.name)
+      .filter(Boolean)
+      .join(", ");
+  };
+
+  const filteredIssues = issues.filter((issue) =>
+    issue.year?.toString().includes(searchQuery),
   );
+
+  // Pagination
+  const totalPages = Math.ceil(filteredIssues.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedIssues = filteredIssues.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
+
+  const handlePageChange = (page) => {
+    setCurrentPage(Math.max(1, Math.min(page, totalPages)));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="p-8">
@@ -129,7 +157,9 @@ export default function Issues() {
         <div>
           <div className="flex items-center gap-3 mb-2">
             <FaBook className="text-2xl text-green-600" />
-            <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">Journal Issues</h1>
+            <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">
+              Journal Issues
+            </h1>
           </div>
           <p className="text-gray-600">
             Create and manage journal issues and editions
@@ -161,7 +191,7 @@ export default function Issues() {
               <p className="text-3xl font-bold text-emerald-600">
                 {issues.reduce(
                   (sum, issue) => sum + (issue.articles?.length || 0),
-                  0
+                  0,
                 )}
               </p>
             </div>
@@ -179,10 +209,10 @@ export default function Issues() {
         <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
         <input
           type="text"
-          placeholder="Search by title, volume, number, or year..."
+          placeholder="Search by year..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500  focus:border-transparent"
         />
       </div>
 
@@ -310,6 +340,54 @@ export default function Issues() {
         </form>
       </BaseModal>
 
+      <BaseModal
+        isOpen={showDetailsModal}
+        onClose={() => setShowDetailsModal(false)}
+        title={`Issue Articles${selectedIssue ? ` • Vol. ${selectedIssue.volume}, No. ${selectedIssue.number}` : ""}`}
+        size="lg"
+      >
+        {!selectedIssue ? (
+          <p className="text-gray-600">No issue selected.</p>
+        ) : selectedIssue.articles?.length ? (
+          <div className="space-y-4">
+            {selectedIssue.articles.map((article) => (
+              <div
+                key={article?._id || article}
+                className="border border-gray-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+              >
+                <div className="min-w-0">
+                  <h3 className="text-lg font-semibold ibm-plex-sans text-gray-900 line-clamp-2">
+                    {article?.title || "Untitled Article"}
+                  </h3>
+                  <p className="text-sm libre-baskerville text-gray-600 mt-1 line-clamp-1">
+                    {getAuthorNames(article?.authors)}
+                  </p>
+                  {article?.publishedDate && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Published:{" "}
+                      {new Date(article.publishedDate).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
+                {article?._id && (
+                  <Link
+                    to={`/archives/${selectedIssue.volume}/${selectedIssue.number}/${article._id}`}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition"
+                  >
+                    <FaEye />
+                    View
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-gray-600">
+            No published articles found in this issue.
+          </p>
+        )}
+      </BaseModal>
+
       <AlertModal
         isOpen={alertState.isOpen}
         onClose={closeAlert}
@@ -336,8 +414,9 @@ export default function Issues() {
           </p>
         </div>
       ) : (
+        <>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredIssues.map((issue) => (
+          {paginatedIssues.map((issue) => (
             <div
               key={issue._id}
               className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition"
@@ -381,13 +460,54 @@ export default function Issues() {
               </div>
 
               <div className="pt-4 border-t border-gray-200">
-                <button className="w-full px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg font-medium transition">
+                <button
+                  onClick={() => handleViewDetails(issue)}
+                  className="w-full px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg font-medium transition"
+                >
                   View Details
                 </button>
               </div>
             </div>
           ))}
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex justify-center items-center gap-2 mt-8 py-8 border-t border-gray-200">
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              Previous
+            </button>
+            <div className="flex gap-2">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (page) => (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    className={`px-3 py-2 rounded-lg transition ${
+                      currentPage === page
+                        ? "bg-green-600 text-white"
+                        : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ),
+              )}
+            </div>
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              Next
+            </button>
+          </div>
+        )}
+        </>
       )}
     </div>
   );

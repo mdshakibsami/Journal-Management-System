@@ -10,8 +10,9 @@ import {
   FaBook,
   FaSignOutAlt,
   FaList,
+  FaCog,
 } from "react-icons/fa";
-import { MdDashboard, MdArticle } from "react-icons/md";
+import { MdArticle } from "react-icons/md";
 import { CgProfile } from "react-icons/cg";
 import ConfirmModal from "../components/Shared/ConfirmModal";
 import { useConfirm } from "../hooks/useModals";
@@ -84,16 +85,7 @@ export default function DashboardLayout() {
           { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
         ]
       : []),
-    // Editor and Admin only
-    ...(isEditorOrAdmin
-      ? [
-          {
-            name: "Publications",
-            icon: FaNewspaper,
-            path: "/dashboard/publications",
-          },
-        ]
-      : []),
+    { name: "Settings", icon: FaCog, path: "/dashboard/settings" },
   ];
 
   return (
@@ -127,15 +119,7 @@ export default function DashboardLayout() {
             </Link>
           </div>
 
-          {/* Right: Logout Button */}
-          <button
-            onClick={handleLogout}
-            title="Logout"
-            className="flex items-center gap-2 px-4 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition font-medium"
-          >
-            <FaSignOutAlt className="w-5 h-5" />
-            <span className="hidden sm:inline">Logout</span>
-          </button>
+          <div />
         </div>
       </header>
 
@@ -147,24 +131,37 @@ export default function DashboardLayout() {
             isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
           } lg:translate-x-0 fixed lg:static inset-y-16 left-0 z-40 w-64 bg-white border-r border-gray-200 overflow-y-auto transition-transform duration-300 ease-in-out`}
         >
-          <nav className="py-6 px-4 space-y-1">
-            {menuItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-green-50 text-green-700"
-                      : "text-gray-700 hover:bg-gray-50"
-                  }`
-                }
-                onClick={() => setIsMobileMenuOpen(false)}
+          <nav className="py-6 px-4 space-y-1 flex flex-col h-full">
+            <div className="space-y-1 flex-1">
+              {menuItems.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={({ isActive }) =>
+                    `flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-green-50 text-green-700"
+                        : "text-gray-700 hover:bg-gray-50"
+                    }`
+                  }
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <item.icon className="w-5 h-5" />
+                  <span>{item.name}</span>
+                </NavLink>
+              ))}
+            </div>
+
+            {/* Logout button at the end */}
+            <div className="border-t border-gray-200 pt-4 mt-4">
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors"
               >
-                <item.icon className="w-5 h-5" />
-                <span>{item.name}</span>
-              </NavLink>
-            ))}
+                <FaSignOutAlt className="w-5 h-5" />
+                <span>Logout</span>
+              </button>
+            </div>
           </nav>
         </aside>
 

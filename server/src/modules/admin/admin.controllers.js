@@ -40,7 +40,16 @@ const createIssueController = asyncHandler(async (req, res) => {
 // get all the issues
 const getAllIssueIdsController = asyncHandler(async (req, res) => {
   const issues = await Issue.find()
-    .select("_id volume number year")
+    .select("_id volume number year publishedDate description articles")
+    .populate({
+      path: "articles",
+      match: { status: "published" },
+      select: "title abstract authors publishedDate status",
+      populate: {
+        path: "authors.userId",
+        select: "name",
+      },
+    })
     .sort({ year: -1, volume: -1, number: -1 });
 
   return res
@@ -153,6 +162,15 @@ const deleteUserController = asyncHandler(async (req, res) => {
   const userId = req.params.id;
 
   try {
+    const user = await User.findById(userId).select("role");
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    if (user.role === "admin") {
+      throw new ApiError(403, "Admin users cannot be deleted");
+    }
+
     const deletedUser = await User.findByIdAndDelete(userId);
     if (!deletedUser) {
       throw new ApiError(404, "User not found");
@@ -162,6 +180,9 @@ const deleteUserController = asyncHandler(async (req, res) => {
       .status(200)
       .json(new ApiResponse(200, {}, "User deleted successfully"));
   } catch (err) {
+    if (err instanceof ApiError) {
+      throw err;
+    }
     throw new ApiError(500, "Server error while deleting account!");
   }
 });
