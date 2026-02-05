@@ -37,7 +37,9 @@ const getPublishedArticleDetailController = asyncHandler(async (req, res) => {
     _id: articleId,
     status: "published",
   })
-    .select("title abstract keywords doi authors publishedDate issue manuscriptFile proofCopyFile")
+    .select(
+      "title abstract keywords doi authors publishedDate issue manuscriptFile proofCopyFile",
+    )
     .populate([
       { path: "issue", select: "volume number year coverImage description" },
       { path: "authors.userId", select: "_id name affiliation ORCID email" },
@@ -1088,7 +1090,7 @@ const getArticleReviewersController = asyncHandler(async (req, res) => {
 
 // ==================== ACCEPTED / REVISION REQUIRED Article ======================
 
-// Accepted article by admin or editor controller
+// Accept article by admin or editor controller
 const acceptArticleController = asyncHandler(async (req, res) => {
   const articleId = req.params.id;
   const currentUser = req.user;
@@ -1099,6 +1101,8 @@ const acceptArticleController = asyncHandler(async (req, res) => {
     throw new ApiError(400, "This is already accepted by the editor");
 
   article.status = "accepted";
+  article.acceptedBy = currentUser._id;
+  article.acceptedAt = new Date();
   article.history.push({
     action: "accepted",
     comment: `Article accepted by ${currentUser.name}`,

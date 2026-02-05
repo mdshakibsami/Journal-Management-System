@@ -112,11 +112,6 @@ export default function HomeFooter() {
                   <li>Phone: +1 (555) 123-4567</li>
                 </>
               )}
-              <li>
-                <a href="/contact" className="hover:text-green-600 transition">
-                  Contact Form
-                </a>
-              </li>
             </ul>
           </div>
         </div>

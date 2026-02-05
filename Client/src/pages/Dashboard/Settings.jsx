@@ -40,6 +40,10 @@ export default function Settings() {
       email: "",
       phone: "",
     },
+    heroSection: {
+      title: "",
+      description: "",
+    },
     socialLinks: {
       facebook: "",
       linkedin: "",
@@ -57,7 +61,7 @@ export default function Settings() {
       setLoading(true);
       const response = await getSettings();
       const settings = response.data.data;
-      
+
       setFormData({
         aiScore: settings.aiScore || 70,
         plagiarismScore: settings.plagiarismScore || 15,
@@ -71,12 +75,16 @@ export default function Settings() {
           email: settings.contractInfo?.email || "",
           phone: settings.contractInfo?.phone || "",
         },
+        heroSection: {
+          title: settings.heroSection?.title || "",
+          description: settings.heroSection?.description || "",
+        },
         socialLinks: {
           facebook: settings.socialLinks?.facebook || "",
           linkedin: settings.socialLinks?.linkedin || "",
         },
       });
-      
+
       setHasPdf(!!settings.callForPaperPdf);
     } catch (error) {
       showAlert({
@@ -171,7 +179,10 @@ export default function Settings() {
       return;
     }
 
-    if (formData.formatting.lineSpacing < 1 || formData.formatting.lineSpacing > 3) {
+    if (
+      formData.formatting.lineSpacing < 1 ||
+      formData.formatting.lineSpacing > 3
+    ) {
       showAlert({
         type: "error",
         title: "Validation Error",
@@ -216,6 +227,27 @@ export default function Settings() {
       return;
     }
 
+    if (formData.heroSection.title && formData.heroSection.title.length > 80) {
+      showAlert({
+        type: "error",
+        title: "Validation Error",
+        message: "Hero title must be 80 characters or less",
+      });
+      return;
+    }
+
+    if (
+      formData.heroSection.description &&
+      formData.heroSection.description.length > 180
+    ) {
+      showAlert({
+        type: "error",
+        title: "Validation Error",
+        message: "Hero description must be 180 characters or less",
+      });
+      return;
+    }
+
     if (
       formData.socialLinks.facebook &&
       !isValidUrl(formData.socialLinks.facebook)
@@ -228,7 +260,10 @@ export default function Settings() {
       return;
     }
 
-    if (formData.socialLinks.linkedin && !isValidUrl(formData.socialLinks.linkedin)) {
+    if (
+      formData.socialLinks.linkedin &&
+      !isValidUrl(formData.socialLinks.linkedin)
+    ) {
       showAlert({
         type: "error",
         title: "Validation Error",
@@ -236,11 +271,11 @@ export default function Settings() {
       });
       return;
     }
-    
+
     try {
       setSaving(true);
       await updateSettings(formData);
-      
+
       showAlert({
         type: "success",
         title: "Success",
@@ -259,9 +294,9 @@ export default function Settings() {
 
   const handlePdfUpload = async (e) => {
     const file = e.target.files[0];
-    
+
     if (!file) return;
-    
+
     if (file.type !== "application/pdf") {
       showAlert({
         type: "error",
@@ -270,12 +305,12 @@ export default function Settings() {
       });
       return;
     }
-    
+
     try {
       setUploading(true);
       await uploadCallForPaperPdf(file);
       setHasPdf(true);
-      
+
       showAlert({
         type: "success",
         title: "Success",
@@ -326,7 +361,7 @@ export default function Settings() {
                 Article Screening Thresholds
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -346,7 +381,7 @@ export default function Settings() {
                   Articles above this threshold will be flagged for AI content
                 </p>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                   Plagiarism Score Threshold (%)
@@ -440,6 +475,54 @@ export default function Settings() {
             </div>
           </div>
 
+          {/* Hero Section Content */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <FaFileAlt className="text-xl text-green-600" />
+              <h2 className="text-xl font-semibold ibm-plex-sans text-gray-900">
+                Home Hero Content
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Hero Title
+                </label>
+                <input
+                  type="text"
+                  name="heroSection.title"
+                  value={formData.heroSection.title}
+                  onChange={handleInputChange}
+                  placeholder="Enter hero title"
+                  maxLength={80}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Up to 80 characters
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Hero Description
+                </label>
+                <textarea
+                  name="heroSection.description"
+                  value={formData.heroSection.description}
+                  onChange={handleInputChange}
+                  placeholder="Enter hero description"
+                  rows={4}
+                  maxLength={180}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Up to 180 characters
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Contrract Information */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <div className="flex items-center gap-2 mb-4">
@@ -448,7 +531,7 @@ export default function Settings() {
                 Contract Information
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -466,7 +549,7 @@ export default function Settings() {
                   />
                 </div>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                   Phone Number
@@ -494,7 +577,7 @@ export default function Settings() {
                 Social Media Links
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -512,7 +595,7 @@ export default function Settings() {
                   />
                 </div>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                   LinkedIn URL
@@ -562,12 +645,13 @@ export default function Settings() {
               Call for Paper
             </h2>
           </div>
-          
+
           <div className="space-y-4">
             <p className="text-sm text-gray-600 libre-baskerville">
-              Upload the Call for Paper PDF document. New uploads will replace the existing file.
+              Upload the Call for Paper PDF document. New uploads will replace
+              the existing file.
             </p>
-            
+
             <div className="flex items-center gap-4">
               <label
                 htmlFor="pdf-upload"
@@ -597,7 +681,7 @@ export default function Settings() {
                 disabled={uploading}
                 className="hidden"
               />
-              
+
               {hasPdf && (
                 <a
                   href={getCallForPaperPdfUrl()}

@@ -29,6 +29,10 @@ export const getSettings = asyncHandler(async (req, res) => {
         email: "",
         phone: "",
       },
+      heroSection: {
+        title: "",
+        description: "",
+      },
       socialLinks: {
         facebook: "",
         linkedin: "",
@@ -48,6 +52,7 @@ export const updateSettings = asyncHandler(async (req, res) => {
     plagiarismScore,
     formatting,
     contractInfo,
+    heroSection,
     socialLinks,
   } = req.body;
 
@@ -129,6 +134,24 @@ export const updateSettings = asyncHandler(async (req, res) => {
     }
   }
 
+  if (heroSection?.title !== undefined && heroSection.title !== "") {
+    if (typeof heroSection.title !== "string" || heroSection.title.length > 80) {
+      throw new ApiError(400, "Hero title must be 80 characters or less");
+    }
+  }
+
+  if (
+    heroSection?.description !== undefined &&
+    heroSection.description !== ""
+  ) {
+    if (
+      typeof heroSection.description !== "string" ||
+      heroSection.description.length > 180
+    ) {
+      throw new ApiError(400, "Hero description must be 180 characters or less");
+    }
+  }
+
   if (socialLinks?.facebook !== undefined && socialLinks.facebook !== "") {
     if (!isValidUrl(socialLinks.facebook)) {
       throw new ApiError(400, "Facebook link must be a valid URL");
@@ -150,6 +173,7 @@ export const updateSettings = asyncHandler(async (req, res) => {
       plagiarismScore,
       formatting,
       contractInfo,
+      heroSection,
       socialLinks,
     });
   } else {
@@ -161,6 +185,8 @@ export const updateSettings = asyncHandler(async (req, res) => {
       settings.formatting = { ...settings.formatting, ...formatting };
     if (contractInfo)
       settings.contractInfo = { ...settings.contractInfo, ...contractInfo };
+    if (heroSection)
+      settings.heroSection = { ...settings.heroSection, ...heroSection };
     if (socialLinks)
       settings.socialLinks = { ...settings.socialLinks, ...socialLinks };
 

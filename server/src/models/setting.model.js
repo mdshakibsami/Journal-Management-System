@@ -51,6 +51,18 @@ const settingSchema = new mongoose.Schema(
         default: "",
       },
     },
+    heroSection: {
+      title: {
+        type: String,
+        trim: true,
+        default: "",
+      },
+      description: {
+        type: String,
+        trim: true,
+        default: "",
+      },
+    },
     socialLinks: {
       facebook: {
         type: String,

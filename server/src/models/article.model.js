@@ -97,6 +97,14 @@ const ArticleSchema = new mongoose.Schema(
 
     publishedDate: Date,
 
+    // Acceptance metadata
+    acceptedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    acceptedAt: { type: Date, default: null },
+
     // Digital Object Identifier for scholarly identification
     doi: { type: String, unique: true, sparse: true },
 

@@ -553,8 +553,10 @@ const getAcceptedArticlesDetailsController = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
   const article = await Article.findById(id)
-    .populate("owner", "name email username role")
-    .populate("issue", "volume number year");
+    .populate({ path: "owner.userId", select: "name email username role" })
+    .populate({ path: "acceptedBy", select: "name email" })
+    .populate({ path: "assignedReviewers.userId", select: "name email" })
+    .populate({ path: "issue", select: "volume number year" });
 
   if (!article) {
     throw new ApiError(404, "Article not found");

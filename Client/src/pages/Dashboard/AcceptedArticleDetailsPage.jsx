@@ -165,7 +165,7 @@ export default function AcceptedArticleDetailsPage() {
           </p>
 
           {/* Quick Info */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="bg-blue-50 rounded-lg p-4">
               <p className="text-sm text-blue-700 font-medium mb-1">Status</p>
               <p className="text-lg font-semibold text-blue-900">
@@ -196,6 +196,14 @@ export default function AcceptedArticleDetailsPage() {
                 {article.updatedAt
                   ? new Date(article.updatedAt).toLocaleDateString()
                   : "N/A"}
+              </p>
+            </div>
+            <div className="bg-emerald-50 rounded-lg p-4">
+              <p className="text-sm text-emerald-700 font-medium mb-1">
+                Accepted By
+              </p>
+              <p className="text-lg font-semibold text-emerald-900">
+                {article.acceptedBy?.name || "N/A"}
               </p>
             </div>
           </div>

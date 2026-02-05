@@ -16,6 +16,8 @@ export const updateSettings = async (data) => {
   return await api.put("/settings", data);
 };
 
+
+
 // Upload Call for Paper PDF
 export const uploadCallForPaperPdf = async (file) => {
   const formData = new FormData();
