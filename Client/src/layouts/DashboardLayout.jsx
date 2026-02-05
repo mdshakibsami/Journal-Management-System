@@ -5,6 +5,7 @@ import {
   FaBars,
   FaTimes,
   FaFileAlt,
+  FaFilePdf,
   FaUsers,
   FaNewspaper,
   FaBook,
@@ -83,9 +84,14 @@ export default function DashboardLayout() {
           { name: "Users", icon: FaUsers, path: "/dashboard/users" },
 
           { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
+          {
+            name: "Call for Paper",
+            icon: FaFilePdf,
+            path: "/dashboard/call-for-paper",
+          },
+          { name: "Settings", icon: FaCog, path: "/dashboard/settings" },
         ]
       : []),
-    { name: "Settings", icon: FaCog, path: "/dashboard/settings" },
   ];
 
   return (
@@ -150,6 +156,7 @@ export default function DashboardLayout() {
                   <span>{item.name}</span>
                 </NavLink>
               ))}
+
             </div>
 
             {/* Logout button at the end */}
@@ -189,6 +196,7 @@ export default function DashboardLayout() {
         cancelText={confirmState.cancelText}
         confirmButtonColor={confirmState.confirmButtonColor}
       />
+
     </div>
   );
 }

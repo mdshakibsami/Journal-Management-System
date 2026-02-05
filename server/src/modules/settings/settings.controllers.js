@@ -37,6 +37,7 @@ export const getSettings = asyncHandler(async (req, res) => {
         facebook: "",
         linkedin: "",
       },
+      callForPaperPdfs: [],
     });
   }
 
@@ -211,20 +212,26 @@ export const uploadCallForPaperPdf = asyncHandler(async (req, res) => {
   if (!settings) {
     settings = await Setting.create({
       callForPaperPdf: filePath,
+      callForPaperPdfs: [
+        {
+          path: filePath,
+          originalName: req.file.originalname || req.file.filename,
+          uploadedAt: new Date(),
+        },
+      ],
     });
   } else {
-    // Delete old file if it exists and is different
-    if (settings.callForPaperPdf && settings.callForPaperPdf !== filePath) {
-      const oldFilePath = path.join(
-        __dirname,
-        "../../../",
-        settings.callForPaperPdf,
-      );
-      if (fs.existsSync(oldFilePath)) {
-        fs.unlinkSync(oldFilePath);
-      }
+    if (!Array.isArray(settings.callForPaperPdfs)) {
+      settings.callForPaperPdfs = [];
     }
 
+    settings.callForPaperPdfs.push({
+      path: filePath,
+      originalName: req.file.originalname || req.file.filename,
+      uploadedAt: new Date(),
+    });
+
+    // Keep latest path for backward compatibility
     settings.callForPaperPdf = filePath;
     await settings.save();
   }
@@ -244,15 +251,143 @@ export const uploadCallForPaperPdf = asyncHandler(async (req, res) => {
 export const getCallForPaperPdf = asyncHandler(async (req, res) => {
   const settings = await Setting.findOne();
 
-  if (!settings || !settings.callForPaperPdf) {
+  const latestPdf =
+    settings?.callForPaperPdfs?.length
+      ? settings.callForPaperPdfs[settings.callForPaperPdfs.length - 1]
+      : settings?.callForPaperPdf
+        ? {
+            path: settings.callForPaperPdf,
+          }
+        : null;
+
+  if (!latestPdf?.path) {
     throw new ApiError(404, "Call for Paper PDF not found");
   }
 
-  const filePath = path.join(__dirname, "../../../", settings.callForPaperPdf);
+  const filePath = path.join(__dirname, "../../../", latestPdf.path);
 
   if (!fs.existsSync(filePath)) {
     throw new ApiError(404, "PDF file not found on server");
   }
 
   res.sendFile(filePath);
+});
+
+// Get latest Call for Paper PDF (metadata)
+export const getLatestCallForPaperPdf = asyncHandler(async (req, res) => {
+  const settings = await Setting.findOne();
+
+  const latestPdf =
+    settings?.callForPaperPdfs?.length
+      ? settings.callForPaperPdfs[settings.callForPaperPdfs.length - 1]
+      : settings?.callForPaperPdf
+        ? {
+            path: settings.callForPaperPdf,
+            originalName: "call-for-paper.pdf",
+            uploadedAt: settings.updatedAt,
+          }
+        : null;
+
+  if (!latestPdf?.path) {
+    throw new ApiError(404, "Call for Paper PDF not found");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, latestPdf, "Latest PDF retrieved"));
+});
+
+// Get all Call for Paper PDFs (metadata list)
+export const getCallForPaperPdfList = asyncHandler(async (req, res) => {
+  const { page = 1, limit = 10, search = "" } = req.query;
+  const pageNum = Math.max(parseInt(page, 10) || 1, 1);
+  const limitNum = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 100);
+
+  const settings = await Setting.findOne();
+
+  let list = settings?.callForPaperPdfs || [];
+  if (!list.length && settings?.callForPaperPdf) {
+    list = [
+      {
+        path: settings.callForPaperPdf,
+        originalName: "call-for-paper.pdf",
+        uploadedAt: settings.updatedAt,
+      },
+    ];
+  }
+
+  const normalized = list.map((item) => ({
+    _id: item._id,
+    path: item.path,
+    originalName: item.originalName || "call-for-paper.pdf",
+    uploadedAt: item.uploadedAt,
+  }));
+
+  const filtered = search
+    ? normalized.filter((item) =>
+        (item.originalName || "").toLowerCase().includes(search.toLowerCase()),
+      )
+    : normalized;
+
+  const total = filtered.length;
+  const start = (pageNum - 1) * limitNum;
+  const items = filtered
+    .slice()
+    .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))
+    .slice(start, start + limitNum);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        items,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.ceil(total / limitNum),
+        },
+      },
+      "PDF list retrieved",
+    ),
+  );
+});
+
+// Delete Call for Paper PDF (admin)
+export const deleteCallForPaperPdf = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const settings = await Setting.findOne();
+
+  if (!settings || !settings.callForPaperPdfs?.length) {
+    throw new ApiError(404, "No Call for Paper PDFs found");
+  }
+
+  const target = settings.callForPaperPdfs.id(id);
+  if (!target) {
+    throw new ApiError(404, "Call for Paper PDF not found");
+  }
+
+  const filePath = target.path;
+  settings.callForPaperPdfs = settings.callForPaperPdfs.filter(
+    (item) => item._id.toString() !== id,
+  );
+
+  // Update latest pointer
+  const latest = settings.callForPaperPdfs.length
+    ? settings.callForPaperPdfs[settings.callForPaperPdfs.length - 1].path
+    : null;
+  settings.callForPaperPdf = latest;
+
+  await settings.save();
+
+  if (filePath) {
+    const absolutePath = path.join(__dirname, "../../../", filePath);
+    if (fs.existsSync(absolutePath)) {
+      fs.unlinkSync(absolutePath);
+    }
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, settings.callForPaperPdfs, "PDF deleted"));
 });

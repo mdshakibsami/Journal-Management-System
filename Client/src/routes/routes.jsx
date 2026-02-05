@@ -23,6 +23,7 @@ import Issues from "../pages/Dashboard/Issues";
 import AcceptedArticles from "../pages/Dashboard/AcceptedArticles";
 import AcceptedArticleDetailsPage from "../pages/Dashboard/AcceptedArticleDetailsPage";
 import Settings from "../pages/Dashboard/Settings";
+import CallForPaperManager from "../pages/Dashboard/CallForPaperManager";
 import ProfileContainer from "../features/profile/ProfileContainer";
 import PrivateRoute from "../hooks/PrivateRoute";
 import NotFound from "../components/NotFound";
@@ -182,6 +183,10 @@ export const router = createBrowserRouter([
           {
             path: "settings",
             Component: Settings,
+          },
+          {
+            path: "call-for-paper",
+            Component: CallForPaperManager,
           },
         ],
       },

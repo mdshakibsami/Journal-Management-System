@@ -5,6 +5,9 @@ import {
   updateSettings,
   uploadCallForPaperPdf,
   getCallForPaperPdf,
+  getLatestCallForPaperPdf,
+  getCallForPaperPdfList,
+  deleteCallForPaperPdf,
 } from "./settings.controllers.js";
 import {
   adminMiddleware,
@@ -32,5 +35,24 @@ router.post(
 
 // Get Call for Paper PDF (public route)
 router.get("/call-for-paper/pdf", getCallForPaperPdf);
+
+// Get latest Call for Paper PDF (public route)
+router.get("/call-for-paper/latest", getLatestCallForPaperPdf);
+
+// Get Call for Paper PDF list (admin only)
+router.get(
+  "/call-for-paper/list",
+  verifyJWT,
+  adminMiddleware,
+  getCallForPaperPdfList,
+);
+
+// Delete Call for Paper PDF (admin only)
+router.delete(
+  "/call-for-paper/:id",
+  verifyJWT,
+  adminMiddleware,
+  deleteCallForPaperPdf,
+);
 
 export default router;

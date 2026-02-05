@@ -19,12 +19,17 @@ import {
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { ENV } from "../utils/env";
-import { getPublicSettings } from "../api/settings.api";
+import {
+  getPublicSettings,
+  getLatestCallForPaperPdf,
+  getCallForPaperPdfUrl,
+} from "../api/settings.api";
 import { getStaffInfo } from "../api/public.api";
 
 export default function AboutJournal() {
   const [settings, setSettings] = useState(null);
   const [staffInfo, setStaffInfo] = useState({ admin: null, editors: [] });
+  const [latestCfp, setLatestCfp] = useState(null);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -51,18 +56,27 @@ export default function AboutJournal() {
 
     fetchSettings();
     fetchStaffInfo();
+    const fetchLatestCfp = async () => {
+      try {
+        const response = await getLatestCallForPaperPdf();
+        const data = response.data.data || response.data;
+        setLatestCfp(data || null);
+      } catch (error) {
+        console.error("Failed to fetch latest CFP PDF:", error);
+      }
+    };
+    fetchLatestCfp();
   }, []);
 
   const handleDownloadPDF = async () => {
     try {
-      const response = await fetch(
-        `${ENV.BACKEND_URL}/uploads/cfp/call-for-paper.pdf`,
-      );
+      if (!latestCfp?.path) return;
+      const response = await fetch(getCallForPaperPdfUrl(latestCfp.path));
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "call-for-paper.pdf";
+      link.download = latestCfp.originalName || "call-for-paper.pdf";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -530,11 +544,17 @@ export default function AboutJournal() {
           <div className="flex flex-col lg:flex-row  gap-6">
             {/* PDF Preview */}
             <div className="flex-1 bg-gray-100 rounded-lg border-2 border-red-500 overflow-hidden h-[500px] lg:h-[600px]">
-              <iframe
-                src={`${ENV.BACKEND_URL}/uploads/cfp/call-for-paper.pdf`}
-                className="w-full h-full"
-                title="Call for Papers PDF"
-              />
+              {latestCfp?.path ? (
+                <iframe
+                  src={getCallForPaperPdfUrl(latestCfp.path)}
+                  className="w-full h-full"
+                  title="Call for Papers PDF"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-500">
+                  No Call for Papers PDF available
+                </div>
+              )}
             </div>
 
             {/* Download Section */}
@@ -552,7 +572,8 @@ export default function AboutJournal() {
 
               <button
                 onClick={handleDownloadPDF}
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition w-full text-sm sm:text-base"
+                disabled={!latestCfp?.path}
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white rounded-lg font-medium transition w-full text-sm sm:text-base"
               >
                 <FaDownload />
                 Download PDF

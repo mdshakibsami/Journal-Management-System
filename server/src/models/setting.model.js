@@ -74,9 +74,16 @@ const settingSchema = new mongoose.Schema(
       },
     },
     callForPaperPdf: {
-      type: String, // File path to the PDF
+      type: String, 
       default: null,
     },
+    callForPaperPdfs: [
+      {
+        path: { type: String, required: true },
+        originalName: { type: String, default: "" },
+        uploadedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

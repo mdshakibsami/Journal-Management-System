@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   FaCog,
   FaRobot,
@@ -17,15 +18,21 @@ import {
   updateSettings,
   uploadCallForPaperPdf,
   getCallForPaperPdfUrl,
+  getLatestCallForPaperPdf,
 } from "../../api/settings.api";
 import AlertModal from "../../components/Shared/AlertModal";
 import { useAlert } from "../../hooks/useModals";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Settings() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const { alertState, showAlert, closeAlert } = useAlert();
+  const [latestCfp, setLatestCfp] = useState(null);
 
   const [formData, setFormData] = useState({
     aiScore: 70,
@@ -53,6 +60,10 @@ export default function Settings() {
   const [hasPdf, setHasPdf] = useState(false);
 
   useEffect(() => {
+    if (!isAdmin) {
+      navigate("/dashboard");
+      return;
+    }
     fetchSettings();
   }, []);
 
@@ -86,6 +97,13 @@ export default function Settings() {
       });
 
       setHasPdf(!!settings.callForPaperPdf);
+      try {
+        const latestResponse = await getLatestCallForPaperPdf();
+        const latestData = latestResponse.data.data || latestResponse.data;
+        setLatestCfp(latestData || null);
+      } catch (err) {
+        setLatestCfp(null);
+      }
     } catch (error) {
       showAlert({
         type: "error",
@@ -310,6 +328,13 @@ export default function Settings() {
       setUploading(true);
       await uploadCallForPaperPdf(file);
       setHasPdf(true);
+      try {
+        const latestResponse = await getLatestCallForPaperPdf();
+        const latestData = latestResponse.data.data || latestResponse.data;
+        setLatestCfp(latestData || null);
+      } catch (err) {
+        setLatestCfp(null);
+      }
 
       showAlert({
         type: "success",
@@ -684,10 +709,14 @@ export default function Settings() {
 
               {hasPdf && (
                 <a
-                  href={getCallForPaperPdfUrl()}
+                  href={getCallForPaperPdfUrl(latestCfp?.path)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition"
+                  className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition ${
+                    latestCfp?.path
+                      ? "bg-gray-100 hover:bg-gray-200 text-gray-700"
+                      : "bg-gray-200 text-gray-400 cursor-not-allowed"
+                  }`}
                 >
                   <FaFilePdf className="text-red-600" />
                   View Current PDF

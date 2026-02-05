@@ -74,15 +74,48 @@ const getAcceptedArticlesController = asyncHandler(async (req, res) => {
     );
 });
 
-// Get all the user (also allowed to editor)
-const getAllUsersController = asyncHandler(async (_req, res) => {
-  const users = await User.find()
-    .select("name username role email profileImage")
-    .sort({ createdAt: -1 });
+// Get all the user (also allowed to editor) with pagination/search
+const getAllUsersController = asyncHandler(async (req, res) => {
+  const { page = 1, limit = 10, search = "" } = req.query;
+  const pageNum = Math.max(parseInt(page, 10) || 1, 1);
+  const limitNum = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 100);
+  const skip = (pageNum - 1) * limitNum;
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, users, "All users fetched successfully"));
+  const query = {};
+  if (search) {
+    const regex = new RegExp(search, "i");
+    query.$or = [
+      { name: regex },
+      { username: regex },
+      { email: regex },
+      { role: regex },
+    ];
+  }
+
+  const [users, total] = await Promise.all([
+    User.find(query)
+      .select("name username role email profileImage")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum),
+    User.countDocuments(query),
+  ]);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        users,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.ceil(total / limitNum),
+        },
+      },
+      "All users fetched successfully",
+    ),
+  );
 });
 
 //  Publish Accepted Article to Issue

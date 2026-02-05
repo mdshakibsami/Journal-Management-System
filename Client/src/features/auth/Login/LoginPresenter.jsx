@@ -5,7 +5,7 @@ import Loader from "../../../components/Shared/Loader";
 import loginIllustration from "../../../assets/login.svg";
 import ReCAPTCHA from "react-google-recaptcha";
 
-export default function LoginPresenter({ onSubmit, loading, error }) {
+export default function LoginPresenter({ onSubmit, loading }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -56,8 +56,6 @@ export default function LoginPresenter({ onSubmit, loading, error }) {
           <p className="text-sm text-gray-600 mb-6">
             Continue to your Journal Management account
           </p>
-
-          {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">

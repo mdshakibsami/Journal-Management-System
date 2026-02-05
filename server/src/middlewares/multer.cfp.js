@@ -18,8 +18,14 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
-    // Always use the same filename so new uploads replace old ones
-    cb(null, "call-for-paper.pdf");
+    const ext = path.extname(file.originalname) || ".pdf";
+    const baseName = path
+      .basename(file.originalname, ext)
+      .toLowerCase()
+      .replace(/[^a-z0-9\-_]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    const safeName = baseName || "call-for-paper";
+    cb(null, `${safeName}-${Date.now()}${ext}`);
   },
 });
 

@@ -18,18 +18,31 @@ export default function Users() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    pages: 1,
+  });
   const { alertState, showAlert, closeAlert } = useAlert();
   const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    fetchUsers(page, limit, searchQuery);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, limit]);
 
-  const fetchUsers = async () => {
+  const fetchUsers = async (pageNumber = 1, limitNumber = 10, search = "") => {
     setLoading(true);
     try {
-      const response = await getAllUsers();
-      setUsers(response.data.data || []);
+      const response = await getAllUsers({
+        page: pageNumber,
+        limit: limitNumber,
+        search,
+      });
+      const data = response.data.data || {};
+      setUsers(data.users || []);
+      setPagination(data.pagination || { total: 0, pages: 1 });
     } catch (error) {
       showAlert({
         type: "error",
@@ -39,6 +52,11 @@ export default function Users() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSearch = () => {
+    setPage(1);
+    fetchUsers(1, limit, searchQuery);
   };
 
   const handleDeleteUser = async (userId, userName) => {
@@ -55,7 +73,7 @@ export default function Users() {
             title: "Deleted!",
             message: `${userName} has been deleted successfully`,
           });
-          fetchUsers();
+          fetchUsers(page, limit, searchQuery);
         } catch (error) {
           showAlert({
             type: "error",
@@ -77,15 +95,7 @@ export default function Users() {
     return colors[role] || "bg-gray-100 text-gray-800";
   };
 
-  const filteredUsers = users.filter((user) => {
-    const query = searchQuery.toLowerCase();
-    return (
-      user.name?.toLowerCase().includes(query) ||
-      user.username?.toLowerCase().includes(query) ||
-      user.email?.toLowerCase().includes(query) ||
-      user.role?.toLowerCase().includes(query)
-    );
-  });
+  const filteredUsers = users;
 
   if (loading) {
     return <LoadingSpinner />;
@@ -99,7 +109,7 @@ export default function Users() {
             Users Management
           </h1>
           <p className="text-gray-600 mt-2">
-            Manage all users in the system ({users.length} total)
+            Manage all users in the system ({pagination.total} total)
           </p>
         </div>
 
@@ -172,15 +182,26 @@ export default function Users() {
         </div>
         {/* Search Bar */}
         <div className="mb-6 bg-white rounded-lg border border-gray-200 p-4">
-          <div className="relative">
-            <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-            <input
-              type="text"
-              placeholder="Search by name, username, email, or role..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
-            />
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                type="text"
+                placeholder="Search by name, username, email, or role..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleSearch();
+                }}
+                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+              />
+            </div>
+            <button
+              onClick={handleSearch}
+              className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition"
+            >
+              Search
+            </button>
           </div>
         </div>
 
@@ -295,6 +316,32 @@ export default function Users() {
               </tbody>
             </table>
           </div>
+
+          {pagination.pages > 1 && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50">
+              <div className="text-sm text-gray-600">
+                Page {page} of {pagination.pages}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                  disabled={page === 1}
+                  className="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  onClick={() =>
+                    setPage((p) => Math.min(p + 1, pagination.pages))
+                  }
+                  disabled={page === pagination.pages}
+                  className="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

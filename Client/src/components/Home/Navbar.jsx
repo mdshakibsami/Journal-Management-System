@@ -41,7 +41,7 @@ export default function Navbar() {
   }, [pathname, hash]);
 
   return (
-    <header className="bg-white/95 backdrop-blur supports-[backdrop-filter]:backdrop-blur shadow-sm py-2 md:py-3 sticky top-0 z-50 border-b-2 border-green-600">
+      <header className="bg-white/95 backdrop-blur supports-[backdrop-filter]:backdrop-blur shadow-sm py-2 md:py-3 sticky top-0 z-50 border-b-2 border-green-600">
       <div className="max-w-11/12 mx-auto px-2 md:px-4">
         <div className="flex justify-between items-center">
           {/* Logo & Platform Name */}
@@ -199,6 +199,6 @@ export default function Navbar() {
           </nav>
         )}
       </div>
-    </header>
+      </header>
   );
 }

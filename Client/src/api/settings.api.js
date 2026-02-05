@@ -30,7 +30,23 @@ export const uploadCallForPaperPdf = async (file) => {
   });
 };
 
-// Get Call for Paper PDF URL
-export const getCallForPaperPdfUrl = () => {
-  return `${ENV.BACKEND_URL}/uploads/cfp/call-for-paper.pdf`;
+// Get latest Call for Paper PDF (metadata)
+export const getLatestCallForPaperPdf = async () => {
+  return await api.get("/settings/call-for-paper/latest");
+};
+
+// Get Call for Paper PDF list (metadata) with pagination/search
+export const getCallForPaperPdfList = async (params = {}) => {
+  return await api.get("/settings/call-for-paper/list", { params });
+};
+
+// Delete a Call for Paper PDF (admin only)
+export const deleteCallForPaperPdf = async (id) => {
+  return await api.delete(`/settings/call-for-paper/${id}`);
+};
+
+// Build Call for Paper PDF URL from path
+export const getCallForPaperPdfUrl = (path) => {
+  if (!path) return "";
+  return `${ENV.BACKEND_URL}/${path}`;
 };
