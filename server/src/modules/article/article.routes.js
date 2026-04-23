@@ -15,6 +15,13 @@ import {
   deleteArticleController,
   getMyAssignedArticlesController,
   getAssignedArticleDetailsController,
+  respondToReviewInvitationController,
+  getAllIssuesController,
+  getLatestIssueController,
+  getArticlesByIssueController,
+  getPublishedArticleByIssueController,
+  getLatestIssuesForHomeController,
+  getLatestArticlesForHomeController,
 } from "./article.controllers.js";
 import {
   editorOrAdminMiddleware,
@@ -29,6 +36,27 @@ const router = express.Router();
 router.get("/published", getPublishedArticlesController);
 
 router.get("/published/:id", getPublishedArticleDetailController);
+
+// Get all issues/volumes
+router.get("/issues", getAllIssuesController);
+
+// Get latest issue with articles
+router.get("/issues/latest", getLatestIssueController);
+
+// Get latest 3 issues for homepage
+router.get("/home/issues", getLatestIssuesForHomeController);
+
+// Get latest 4 articles for homepage
+router.get("/home/articles", getLatestArticlesForHomeController);
+
+// Get articles by specific volume and issue number
+router.get("/issues/:volume/:number", getArticlesByIssueController);
+
+// Get published article detail within a volume/issue
+router.get(
+  "/issues/:volume/:number/:articleId",
+  getPublishedArticleByIssueController,
+);
 
 // ==================== PROTECTED ROUTES (Authentication Required) ====================
 
@@ -73,7 +101,7 @@ router.delete(
 );
 
 // ==================== REVIEWERS/REVIEW ==========================================
-
+// NOTE:
 // Get all articles assigned to the logged-in reviewer (list view)
 router.get("/my-reviews", verifyJWT, getMyAssignedArticlesController);
 
@@ -82,6 +110,13 @@ router.get(
   "/assigned-article-details/:id",
   verifyJWT,
   getAssignedArticleDetailsController,
+);
+
+// Accept or reject the reviewer invite
+router.patch(
+  "/:articleId/invitation-response",
+  verifyJWT,
+  respondToReviewInvitationController,
 );
 
 // Add a review by a reviewer

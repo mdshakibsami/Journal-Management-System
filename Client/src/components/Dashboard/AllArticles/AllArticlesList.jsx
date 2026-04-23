@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllArticles, deleteArticleByAdmin } from "../../../api/article.api";
-import { FaFileAlt, FaSpinner, FaEye, FaTrash, FaSearch } from "react-icons/fa";
-import Swal from "sweetalert2";
+import { FaFileAlt, FaEye, FaTrash, FaSearch } from "react-icons/fa";
+import StatusBadge from "../../Shared/StatusBadge";
+import LoadingSpinner from "../../Shared/LoadingSpinner";
+import EmptyState from "../../Shared/EmptyState";
+import AlertModal from "../../Shared/AlertModal";
+import ConfirmModal from "../../Shared/ConfirmModal";
+import { useAlert, useConfirm } from "../../../hooks/useModals";
 
 export default function AllArticlesList({ refresh }) {
   const navigate = useNavigate();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const { alertState, showAlert, closeAlert } = useAlert();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   useEffect(() => {
     let isMounted = true;
@@ -33,18 +40,10 @@ export default function AllArticlesList({ refresh }) {
           ) {
             setArticles([]);
           } else {
-            Swal.fire({
-              icon: "error",
+            showAlert({
+              type: "error",
               title: "Error",
-              text: error.response?.data?.message || "Failed to fetch articles",
-              customClass: {
-                popup: "rounded-lg",
-                title: "text-lg",
-                htmlContainer: "text-sm",
-              },
-              didOpen: (popup) => {
-                popup.style.padding = "1.5rem";
-              },
+              message: error.response?.data?.message || "Failed to fetch articles"
             });
           }
         }
@@ -73,115 +72,46 @@ export default function AllArticlesList({ refresh }) {
     );
   });
 
-  const getStatusColor = (status) => {
-    const statusColors = {
-      submitted: "bg-blue-100 text-blue-800",
-      editor_assigned: "bg-purple-100 text-purple-800",
-      under_review: "bg-yellow-100 text-yellow-800",
-      revision_required: "bg-orange-100 text-orange-800",
-      revised: "bg-cyan-100 text-cyan-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      published: "bg-emerald-100 text-emerald-800",
-    };
-    return statusColors[status] || "bg-gray-100 text-gray-800";
-  };
-
-  const getStatusLabel = (status) => {
-    const labels = {
-      submitted: "Submitted",
-      editor_assigned: "Editor Assigned",
-      under_review: "Under Review",
-      revision_required: "Revision Required",
-      revised: "Revised",
-      accepted: "Accepted",
-      rejected: "Rejected",
-      published: "Published",
-    };
-    return labels[status] || status;
-  };
-
   const handleArticleDetails = (id) => {
     navigate(`/dashboard/all-articles/${id}`);
   };
 
   const handleDeleteArticle = async (id, title) => {
-    const result = await Swal.fire({
+    showConfirm({
       title: "Delete Article?",
-      html: `Are you sure you want to delete <strong>"${title}"</strong>?<br/>This action cannot be undone.`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, delete it",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
-      },
-    });
-
-    if (result.isConfirmed) {
-      try {
-        await deleteArticleByAdmin(id);
-
-        Swal.fire({
-          icon: "success",
-          title: "Deleted!",
-          text: "Article has been deleted successfully",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
-
-        // Refresh articles list
-        window.location.reload();
-      } catch (error) {
-        Swal.fire({
-          icon: "error",
-          title: "Delete Failed",
-          text: error.response?.data?.message || "Failed to delete article",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
+      message: `Are you sure you want to delete "${title}"? This action cannot be undone.`,
+      confirmText: "Yes, delete it",
+      onConfirm: async () => {
+        try {
+          await deleteArticleByAdmin(id);
+          showAlert({
+            type: "success",
+            title: "Deleted!",
+            message: "Article has been deleted successfully"
+          });
+          setTimeout(() => window.location.reload(), 1500);
+        } catch (error) {
+          showAlert({
+            type: "error",
+            title: "Delete Failed",
+            message: error.response?.data?.message || "Failed to delete article"
+          });
+        }
       }
-    }
+    });
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!articles || articles.length === 0) {
     return (
-      <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-        <FaFileAlt className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
-          No Articles Yet
-        </h3>
-        <p className="text-gray-500">
-          No articles have been submitted to the system
-        </p>
-      </div>
+      <EmptyState
+        icon={FaFileAlt}
+        title="No Articles Yet"
+        description="No articles have been submitted to the system"
+      />
     );
   }
 
@@ -259,13 +189,7 @@ export default function AllArticlesList({ refresh }) {
 
                       {/* Status */}
                       <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                            article.status,
-                          )}`}
-                        >
-                          {getStatusLabel(article.status)}
-                        </span>
+                        <StatusBadge status={article.status} />
                       </td>
 
                       {/* Version */}
@@ -319,6 +243,27 @@ export default function AllArticlesList({ refresh }) {
           </div>
         </div>
       </div>
+
+      {/* Alert Modal */}
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+
+      {/* Confirm Modal */}
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+      />
     </>
   );
 }

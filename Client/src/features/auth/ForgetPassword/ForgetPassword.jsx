@@ -47,7 +47,7 @@ export default function ForgetPassword() {
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
         <div className="space-y-2 mb-6">
           <p className="text-sm uppercase tracking-wide text-green-700 font-semibold text-center">Password assistance</p>
-          <h2 className="text-3xl font-semibold text-gray-900 text-center">Forgot your password?</h2>
+          <h2 className="text-3xl font-semibold ibm-plex-sans text-gray-900 text-center">Forgot your password?</h2>
           <p className="text-gray-600 text-center">Enter the email associated with your account and we’ll send a reset link.</p>
         </div>
 

@@ -108,7 +108,11 @@ const resetEmailWithTokenController = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(
-      new ApiResponse(200, {}, "A verification email is send to your new email")
+      new ApiResponse(
+        200,
+        {},
+        "A verification email is send to your new email",
+      ),
     );
 });
 
@@ -151,15 +155,14 @@ const getSingleArticleController = asyncHandler(async (req, res) => {
 
   const article = await Article.findById(id)
     .select(
-      "_id title abstract keywords authors manuscriptFile status version reviews issue publishedDate history createdAt updatedAt owner"
+      "_id title abstract keywords authors manuscriptFile status version reviews issue publishedDate history editorCommentsToAuthor createdAt updatedAt owner",
     )
     .populate("owner.userId", "name email username")
     .populate("authors.userId", "name email ORCID")
     .populate({
       path: "reviews",
       select:
-        "reviewerId commentsToAuthor recommendation reviewFile isCompleted",
-      populate: { path: "reviewerId", select: "name email" },
+        "commentsToAuthor recommendation reviewFile isCompleted createdAt",
     })
     .populate("issue");
 
@@ -172,10 +175,55 @@ const getSingleArticleController = asyncHandler(async (req, res) => {
     throw new ApiError(403, "Not authorized to view this article");
   }
 
+  // Convert to object to modify response
+  const articleData = article.toObject();
+
+  // Only show reviews and editor comments to author when revision is required or later stages
+  const visibleStatuses = [
+    "revision_required",
+    "revised",
+    "accepted",
+    "rejected",
+    "published",
+  ];
+  if (!visibleStatuses.includes(articleData.status)) {
+    articleData.reviews = [];
+    articleData.editorCommentsToAuthor = [];
+  } else {
+    // Filter to only show completed reviews with comments to author
+    // Sort by createdAt and add anonymous labels
+    articleData.reviews = articleData.reviews
+      .filter((review) => review.isCompleted && review.commentsToAuthor)
+      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+      .map((review, index) => ({
+        reviewerLabel: `Reviewer ${index + 1}`,
+        commentsToAuthor: review.commentsToAuthor,
+        recommendation: review.recommendation,
+        reviewFile: review.reviewFile,
+        createdAt: review.createdAt,
+      }));
+
+    // Sort editorCommentsToAuthor by date (oldest first for timeline)
+    if (
+      articleData.editorCommentsToAuthor &&
+      articleData.editorCommentsToAuthor.length > 0
+    ) {
+      articleData.editorCommentsToAuthor =
+        articleData.editorCommentsToAuthor.sort(
+          (a, b) => new Date(a.date) - new Date(b.date),
+        );
+    }
+  }
+
+  // Reverse history to show most recent first
+  if (articleData.history && articleData.history.length > 0) {
+    articleData.history = articleData.history.reverse();
+  }
+
   return res
     .status(200)
     .json(
-      new ApiResponse(200, article, "Article details fetched successfully")
+      new ApiResponse(200, articleData, "Article details fetched successfully"),
     );
 });
 
@@ -205,7 +253,7 @@ const updateArticleController = asyncHandler(async (req, res) => {
   if (!ALLOWED_STATUSES.includes(article.status)) {
     throw new ApiError(
       400,
-      `Article cannot be updated in '${article.status}' status.`
+      `Article cannot be updated in '${article.status}' status.`,
     );
   }
 
@@ -313,8 +361,8 @@ const getEditorReviewsController = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         reviews,
-        "All reviews submitted by the editor fetched successfully"
-      )
+        "All reviews submitted by the editor fetched successfully",
+      ),
     );
 });
 
@@ -342,7 +390,7 @@ const requestRoleController = asyncHandler(async (req, res) => {
   if (user.roleRequest && user.roleRequest.status === "pending") {
     throw new ApiError(
       400,
-      "You already have a pending role request. Please wait for admin review."
+      "You already have a pending role request. Please wait for admin review.",
     );
   }
 
@@ -356,6 +404,111 @@ const requestRoleController = asyncHandler(async (req, res) => {
   await user.save();
 
   res.status(200).json({ message: "Role request submitted successfully" });
+});
+
+// ==================== PUBLIC CONTROLLERS (No Auth Required) ====================
+
+/**
+ * Get admin and editors information (public endpoint)
+ * Only returns: name, organization, profileImage
+ * Security: Excludes sensitive data like email, password, tokens, etc.
+ */
+const getPublicStaffInfoController = asyncHandler(async (req, res) => {
+  try {
+    // Fetch admin and editors with specific fields only
+    const staff = await User.find(
+      { role: { $in: ["admin", "editor"] }, isActive: true, isBanned: false },
+      {
+        name: 1,
+        organization: 1,
+        profileImage: 1,
+        role: 1,
+      }
+    ).lean();
+
+    if (!staff || staff.length === 0) {
+      return res
+        .status(200)
+        .json(
+          new ApiResponse(200, { admin: null, editors: [] }, "No staff found")
+        );
+    }
+
+    // Separate admin and editors
+    const admin = staff.find((s) => s.role === "admin") || null;
+    const editors = staff.filter((s) => s.role === "editor");
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, { admin, editors }, "Staff information retrieved")
+      );
+  } catch (error) {
+    throw new ApiError(
+      500,
+      `Error fetching staff information: ${error.message}`
+    );
+  }
+});
+
+/**
+ * Get journal statistics (public endpoint)
+ * Returns: publishedArticles, totalVolumes, totalReviewers, totalUsers
+ * Security: Only returns aggregate counts, no sensitive user/article data
+ */
+const getPublicStatisticsController = asyncHandler(async (req, res) => {
+  try {
+    const { Article: ArticleModel } = await import("../../models/article.model.js");
+    const { Issue: IssueModel } = await import("../../models/issue.model.js");
+
+    // Count published articles
+    const publishedArticles = await ArticleModel.countDocuments({
+      status: "published",
+    });
+
+    // Count total volumes (distinct volumes from published issues)
+    const volumeStats = await IssueModel.aggregate([
+      {
+        $group: {
+          _id: "$volume",
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $count: "totalVolumes",
+      },
+    ]);
+    const totalVolumes = volumeStats[0]?.totalVolumes || 0;
+
+    // Count total users with reviewer role
+    const totalReviewers = await User.countDocuments({
+      role: "reviewer",
+      isActive: true,
+      isBanned: false,
+    });
+
+    // Count total active, non-banned users
+    const totalUsers = await User.countDocuments({
+      isActive: true,
+      isBanned: false,
+    });
+
+    const statistics = {
+      publishedArticles,
+      totalVolumes,
+      totalReviewers,
+      totalUsers,
+    };
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, statistics, "Statistics retrieved"));
+  } catch (error) {
+    throw new ApiError(
+      500,
+      `Error fetching statistics: ${error.message}`
+    );
+  }
 });
 
 export {
@@ -372,4 +525,6 @@ export {
   deleteArticleController,
   getEditorReviewsController,
   requestRoleController,
+  getPublicStaffInfoController,
+  getPublicStatisticsController,
 };

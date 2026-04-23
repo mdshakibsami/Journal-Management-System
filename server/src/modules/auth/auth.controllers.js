@@ -15,6 +15,7 @@ import {
 
 const registerUserController = asyncHandler(async (req, res) => {
   const { name, username, email, password } = req.body;
+  console.log(req.body)
   if (!name || !username || !email || !password) {
     throw new ApiError(400, "All fields are required");
   }
@@ -27,8 +28,9 @@ const registerUserController = asyncHandler(async (req, res) => {
       "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 lowercase letter, and 1 number"
     );
   }
-
-  await registerUserService(name, username, email, password);
+console.log("I'm herer-----------")
+  const result = await registerUserService(name, username, email, password);
+  console.log("final result",result)
   res
     .status(201)
     .json(

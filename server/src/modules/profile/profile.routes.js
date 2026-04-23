@@ -14,11 +14,20 @@ import {
   sendingChangeEmailController,
   updateUserProfileController,
   uploadAvatarController,
+  getPublicStaffInfoController,
+  getPublicStatisticsController,
 } from "./profile.controller.js";
 import upload from "../../middlewares/multer.profile.js";
 import uploadArticle from "../../middlewares/multer.article.js";
 
 const router = express.Router();
+
+// ==================== PUBLIC ROUTES (No Authentication) ====================
+// Get admin and editors information (name, organization, profileImage only)
+router.get("/public/staff", getPublicStaffInfoController);
+
+// Get journal statistics (publishedArticles, totalVolumes, totalReviewers, totalUsers)
+router.get("/public/statistics", getPublicStatisticsController);
 
 // ------------------------- Article ----------------------------------
 

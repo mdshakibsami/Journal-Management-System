@@ -2,42 +2,48 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { myArticleDetails } from "../../api/article.api";
 import {
-  FaSpinner,
   FaArrowLeft,
   FaCalendar,
   FaUser,
   FaFileAlt,
   FaDownload,
+  FaCommentAlt,
+  FaEdit,
+  FaTimes,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { ENV } from "../../utils/env";
+import StatusBadge from "../../components/Shared/StatusBadge";
+import AlertModal from "../../components/Shared/AlertModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import { useAlert } from "../../hooks/useModals";
 
 export default function MyArticleDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedComment, setSelectedComment] = useState(null);
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
+    // If no id provided, redirect to articles list
+    if (!id) {
+      navigate("/dashboard/articles");
+      return;
+    }
+
     const fetchArticleDetails = async () => {
       setLoading(true);
       try {
         const response = await myArticleDetails(id);
-        console.log("response ",response)
+        console.log("response ", response);
         setArticle(response.data.data || response.data);
       } catch (error) {
-        Swal.fire({
-          icon: "error",
+        showAlert({
+          type: "error",
           title: "Error",
-          text: error.response?.data?.message || "Failed to fetch article details",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
+          message:
+            error.response?.data?.message || "Failed to fetch article details",
         });
         navigate("/dashboard/articles");
       } finally {
@@ -48,40 +54,8 @@ export default function MyArticleDetailsPage() {
     fetchArticleDetails();
   }, [id, navigate]);
 
-  const getStatusColor = (status) => {
-    const statusColors = {
-      submitted: "bg-blue-100 text-blue-800",
-      editor_assigned: "bg-purple-100 text-purple-800",
-      under_review: "bg-yellow-100 text-yellow-800",
-      revision_required: "bg-orange-100 text-orange-800",
-      revised: "bg-cyan-100 text-cyan-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      published: "bg-emerald-100 text-emerald-800",
-    };
-    return statusColors[status] || "bg-gray-100 text-gray-800";
-  };
-
-  const getStatusLabel = (status) => {
-    const labels = {
-      submitted: "Submitted",
-      editor_assigned: "Editor Assigned",
-      under_review: "Under Review",
-      revision_required: "Revision Required",
-      revised: "Revised",
-      accepted: "Accepted",
-      rejected: "Rejected",
-      published: "Published",
-    };
-    return labels[status] || status;
-  };
-
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!article) {
@@ -93,7 +67,8 @@ export default function MyArticleDetailsPage() {
     : null;
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
+    <>
+      <div className="p-8 max-w-5xl mx-auto">
       {/* Header with Back Button */}
       <div className="mb-6">
         <button
@@ -104,14 +79,8 @@ export default function MyArticleDetailsPage() {
           <span>Back to Articles</span>
         </button>
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold text-gray-900">Article Details</h1>
-          <span
-            className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(
-              article.status
-            )}`}
-          >
-            {getStatusLabel(article.status)}
-          </span>
+          <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">Article Details</h1>
+          <StatusBadge status={article.status} />
         </div>
       </div>
 
@@ -169,7 +138,9 @@ export default function MyArticleDetailsPage() {
         {/* Authors Section */}
         {article.authors && article.authors.length > 0 && (
           <div className="p-6 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Authors</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              Authors
+            </h3>
             <div className="space-y-3">
               {article.authors.map((author, index) => (
                 <div
@@ -187,7 +158,9 @@ export default function MyArticleDetailsPage() {
                       )}
                     </div>
                     {author.affiliation && (
-                      <p className="text-sm text-gray-600">{author.affiliation}</p>
+                      <p className="text-sm text-gray-600">
+                        {author.affiliation}
+                      </p>
                     )}
                     <div className="flex gap-3 mt-1 text-xs text-gray-500">
                       {author.email && <span>{author.email}</span>}
@@ -218,29 +191,261 @@ export default function MyArticleDetailsPage() {
           </div>
         )}
 
-        {/* History Section */}
-        {article.history && article.history.length > 0 && (
-          <div className="p-6 bg-gray-50 border-t border-gray-200">
+        {/* Reviewer Feedback Section */}
+        {article.reviews && article.reviews.length > 0 && (
+          <div className="p-6 border-t border-gray-200">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Article History
+              Reviewer Feedback
             </h3>
-            <div className="space-y-3">
-              {article.history.map((entry, index) => (
-                <div key={index} className="flex gap-3">
-                  <div className="w-2 h-2 bg-green-600 rounded-full mt-2"></div>
-                  <div>
-                    <p className="font-medium text-gray-900">{entry.action}</p>
-                    <p className="text-sm text-gray-600">{entry.comment}</p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {new Date(entry.date).toLocaleString()}
-                    </p>
+            <p className="text-sm text-gray-500 mb-4">
+              Comments from reviewers on your manuscript
+            </p>
+            <div className="relative">
+              {/* Timeline line */}
+              <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-amber-200"></div>
+
+              <div className="space-y-6">
+                {article.reviews.map((review, index) => (
+                  <div key={index} className="relative pl-10">
+                    {/* Timeline dot */}
+                    <div className="absolute left-2 top-2 w-4 h-4 bg-amber-500 rounded-full border-2 border-white shadow"></div>
+
+                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <FaCommentAlt className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium text-gray-900">
+                                {review.reviewerLabel}
+                              </p>
+                              {review.createdAt && (
+                                <span className="text-xs text-gray-500">
+                                  {new Date(
+                                    review.createdAt,
+                                  ).toLocaleDateString("en-US", {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric",
+                                  })}
+                                </span>
+                              )}
+                            </div>
+                            {review.recommendation && (
+                              <span
+                                className={`px-2 py-1 text-xs rounded-full font-medium ${
+                                  review.recommendation === "accept"
+                                    ? "bg-green-100 text-green-800"
+                                    : review.recommendation === "minor_revision"
+                                      ? "bg-yellow-100 text-yellow-800"
+                                      : review.recommendation ===
+                                          "major_revision"
+                                        ? "bg-orange-100 text-orange-800"
+                                        : "bg-red-100 text-red-800"
+                                }`}
+                              >
+                                {review.recommendation === "accept"
+                                  ? "Accept"
+                                  : review.recommendation === "minor_revision"
+                                    ? "Minor Revision"
+                                    : review.recommendation === "major_revision"
+                                      ? "Major Revision"
+                                      : "Reject"}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-gray-700 whitespace-pre-wrap">
+                            {review.commentsToAuthor}
+                          </p>
+                          {review.reviewFile && (
+                            <a
+                              href={`${ENV.BACKEND_URL}/${review.reviewFile}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 mt-3 text-sm text-amber-700 hover:text-amber-900"
+                            >
+                              <FaDownload className="w-3 h-3" />
+                              <span>Download Review Document</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Editor's Revision Comments Section */}
+        {article.editorCommentsToAuthor &&
+          article.editorCommentsToAuthor.length > 0 && (
+            <div className="p-6 border-t border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Editor's Revision Notes
+              </h3>
+              <p className="text-sm text-gray-500 mb-4">
+                Comments from the editor regarding required revisions
+              </p>
+              <div className="relative">
+                {/* Timeline line */}
+                <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-blue-200"></div>
+
+                <div className="space-y-4">
+                  {article.editorCommentsToAuthor.map(
+                    (editorComment, index) => {
+                      // Split comment into lines and show first 2-3 lines
+                      const lines = editorComment.comment.split("\n");
+                      const truncatedComment = lines
+                        .slice(0, 3)
+                        .join("\n");
+                      const hasMoreContent =
+                        lines.length > 3 ||
+                        editorComment.comment.length > 200;
+
+                      return (
+                        <div key={index} className="relative pl-10">
+                          {/* Timeline dot */}
+                          <div className="absolute left-2 top-2 w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow"></div>
+
+                          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                            <div className="flex items-start gap-3">
+                              <FaEdit className="w-4 h-4 text-blue-600 mt-1 flex-shrink-0" />
+                              <div className="flex-1">
+                                <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <p className="font-medium text-gray-900">
+                                      Revision Request {index + 1}
+                                    </p>
+                                    {editorComment.date && (
+                                      <span className="text-xs text-gray-500">
+                                        {new Date(
+                                          editorComment.date,
+                                        ).toLocaleDateString("en-US", {
+                                          year: "numeric",
+                                          month: "short",
+                                          day: "numeric",
+                                        })}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {editorComment.revisionType && (
+                                    <span
+                                      className={`px-2 py-1 text-xs rounded-full font-medium ${
+                                        editorComment.revisionType ===
+                                        "minor_revision"
+                                          ? "bg-yellow-100 text-yellow-800"
+                                          : "bg-orange-100 text-orange-800"
+                                      }`}
+                                    >
+                                      {editorComment.revisionType ===
+                                      "minor_revision"
+                                        ? "Minor Revision"
+                                        : "Major Revision"}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-gray-700 whitespace-pre-wrap line-clamp-3">
+                                  {truncatedComment}
+                                </p>
+                                {hasMoreContent && (
+                                  <button
+                                    onClick={() =>
+                                      setSelectedComment(editorComment)
+                                    }
+                                    className="mt-3 text-blue-600 hover:text-blue-800 font-medium text-sm transition"
+                                  >
+                                    See More →
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    },
+                  )}
                 </div>
-              ))}
+              </div>
+            </div>
+          )}
+
+        {/* Comment Detail Modal */}
+        {selectedComment && (
+          <div className="fixed inset-0 bg-black/20 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+              {/* Modal Header */}
+              <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-semibold ibm-plex-sans text-gray-900">
+                    Revision Comment Details
+                  </h2>
+                  {selectedComment.date && (
+                    <p className="text-sm text-gray-500 mt-1">
+                      {new Date(selectedComment.date).toLocaleDateString(
+                        "en-US",
+                        {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        },
+                      )}
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={() => setSelectedComment(null)}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <FaTimes className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Modal Content */}
+              <div className="flex-1 overflow-y-auto p-6">
+                {selectedComment.revisionType && (
+                  <div className="mb-4 pb-4 border-b border-gray-200">
+                    <span
+                      className={`inline-block px-3 py-1 text-xs rounded-full font-medium ${
+                        selectedComment.revisionType === "minor_revision"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-orange-100 text-orange-800"
+                      }`}
+                    >
+                      {selectedComment.revisionType === "minor_revision"
+                        ? "Minor Revision"
+                        : "Major Revision"}
+                    </span>
+                  </div>
+                )}
+                <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-justify">
+                  {selectedComment.comment}
+                </p>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                <button
+                  onClick={() => setSelectedComment(null)}
+                  className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         )}
       </div>
-    </div>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+    </>
   );
 }

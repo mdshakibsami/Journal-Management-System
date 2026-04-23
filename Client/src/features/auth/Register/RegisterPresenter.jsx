@@ -8,7 +8,6 @@ import ReCAPTCHA from "react-google-recaptcha";
 export default function RegisterPresenter({
   onSubmitRegister,
   loading,
-  error,
   showVerify,
 }) {
   const [name, setName] = useState("");
@@ -30,12 +29,6 @@ export default function RegisterPresenter({
     //   alert("Please verify captcha");
     //   return;
     // }
-
-    /* 🛡️ Check if password matches confirmPassword */
-    if (password !== confirmPassword) {
-      alert("Passwords do not match");
-      return;
-    }
 
     onSubmitRegister({
       name,
@@ -60,7 +53,7 @@ export default function RegisterPresenter({
                 ✓
               </div>
             </div>
-            <h2 className="text-2xl font-semibold text-gray-900">
+            <h2 className="text-2xl font-semibold ibm-plex-sans text-gray-900">
               Verify your email
             </h2>
             <p className="text-gray-600">
@@ -93,8 +86,6 @@ export default function RegisterPresenter({
               <p className="text-sm text-gray-600 mb-6">
                 Start submitting and managing manuscripts
               </p>
-
-              {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="flex justify-between  gap-5">

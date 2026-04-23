@@ -1,73 +1,104 @@
 import React, { useState } from "react";
 import { Outlet, Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import Swal from "sweetalert2";
 import {
   FaBars,
   FaTimes,
-  FaChartLine,
   FaFileAlt,
+  FaFilePdf,
   FaUsers,
   FaNewspaper,
   FaBook,
   FaSignOutAlt,
   FaList,
+  FaCog,
 } from "react-icons/fa";
-import { MdDashboard, MdArticle } from "react-icons/md";
+import { MdArticle } from "react-icons/md";
+import { CgProfile } from "react-icons/cg";
+import ConfirmModal from "../components/Shared/ConfirmModal";
+import { useConfirm } from "../hooks/useModals";
 
 export default function DashboardLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, isAuthenticated } = useAuth();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   const handleLogout = async () => {
-    const result = await Swal.fire({
+    showConfirm({
       title: "Logout?",
-      text: "Are you sure you want to logout?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, logout",
-      cancelButtonText: "Cancel",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
+      message: "Are you sure you want to logout?",
+      confirmText: "Yes, logout",
+      confirmButtonColor: "bg-red-600 hover:bg-red-700",
+      onConfirm: async () => {
+        await logout();
+        navigate("/auth/login");
       },
     });
-
-    if (result.isConfirmed) {
-      await logout();
-      navigate("/auth/login");
-    }
   };
 
+  console.log("Rendering DashboardLayout", user, isAuthenticated);
+
+  const isAdmin = user?.role === "admin";
+  const isEditor = user?.role === "editor";
+  const isReviewer = user?.role === "reviewer";
+  const isEditorOrAdmin = isAdmin || isEditor;
+
   const menuItems = [
-    { name: "Dashboard", icon: MdDashboard, path: "/dashboard" },
-    { name: "Profile", icon: FaChartLine, path: "/dashboard/profile" },
     { name: "My Articles", icon: MdArticle, path: "/dashboard/articles" },
-    { name: "All Articles", icon: FaList, path: "/dashboard/all-articles" },
-    { name: "Accepted Articles", icon: FaNewspaper, path: "/dashboard/accepted-articles" },
-    { name: "Reviews", icon: FaFileAlt, path: "/dashboard/review-articles" },
-    { name: "Role Requests", icon: FaFileAlt, path: "/dashboard/role-requests" },
-    { name: "Users", icon: FaUsers, path: "/dashboard/users" },
-    { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
-    {
-      name: "Publications",
-      icon: FaNewspaper,
-      path: "/dashboard/publications",
-    },
+    { name: "Profile", icon: CgProfile, path: "/dashboard/profile" },
+    // Editor and Admin only
+    ...(isEditorOrAdmin
+      ? [
+          {
+            name: "All Articles",
+            icon: FaList,
+            path: "/dashboard/all-articles",
+          },
+          {
+            name: "Accepted Articles",
+            icon: FaNewspaper,
+            path: "/dashboard/accepted-articles",
+          },
+        ]
+      : []),
+    ...(isReviewer
+      ? [
+          {
+            name: "Reviews",
+            icon: FaFileAlt,
+            path: "/dashboard/review-articles",
+          },
+        ]
+      : []),
+
+    // Admin only
+    ...(isAdmin
+      ? [
+          {
+            name: "Role Requests",
+            icon: FaFileAlt,
+            path: "/dashboard/role-requests",
+          },
+          { name: "Users", icon: FaUsers, path: "/dashboard/users" },
+
+          { name: "Issues", icon: FaBook, path: "/dashboard/issues" },
+          {
+            name: "Call for Paper",
+            icon: FaFilePdf,
+            path: "/dashboard/call-for-paper",
+          },
+          { name: "Settings", icon: FaCog, path: "/dashboard/settings" },
+        ]
+      : []),
   ];
 
   return (
     <div className="flex h-screen flex-col bg-gray-50">
       {/* Header */}
       <header className="h-16 bg-white border-b border-gray-200 shadow-sm fixed top-0 left-0 right-0 z-50">
-        <div className="h-full flex justify-between items-center px-6">
+        <div className="h-full flex justify-between items-center pl-2 pr-6">
           {/* Left: Logo */}
           <div className="flex items-center space-x-3">
             <button
@@ -84,54 +115,60 @@ export default function DashboardLayout() {
               <div className="flex w-20 h-10 items-center justify-center">
                 <img
                   className="object-contain max-h-10"
-                  src="JMS_Logo.png"
-                  alt="Journal Management System logo"
+                  src="../../JMS_Logo.png"
+                  alt="JMS logo"
                 />
               </div>
               <span className="text-lg font-bold text-gray-900">
-                JKKNIU Journal
+                Journal of Nazrul University
               </span>
             </Link>
           </div>
 
-          {/* Right: Logout Button */}
-          <button
-            onClick={handleLogout}
-            title="Logout"
-            className="flex items-center gap-2 px-4 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition font-medium"
-          >
-            <FaSignOutAlt className="w-5 h-5" />
-            <span className="hidden sm:inline">Logout</span>
-          </button>
+          <div />
         </div>
       </header>
 
       {/* Main Container */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 mt-12 overflow-hidden">
         {/* Sidebar */}
         <aside
           className={`${
             isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
           } lg:translate-x-0 fixed lg:static inset-y-16 left-0 z-40 w-64 bg-white border-r border-gray-200 overflow-y-auto transition-transform duration-300 ease-in-out`}
         >
-          <nav className="py-6 px-4 space-y-1">
-            {menuItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-green-50 text-green-700"
-                      : "text-gray-700 hover:bg-gray-50"
-                  }`
-                }
-                onClick={() => setIsMobileMenuOpen(false)}
+          <nav className="py-6 px-4 space-y-1 flex flex-col h-full">
+            <div className="space-y-1 flex-1">
+              {menuItems.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={({ isActive }) =>
+                    `flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-green-50 text-green-700"
+                        : "text-gray-700 hover:bg-gray-50"
+                    }`
+                  }
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <item.icon className="w-5 h-5" />
+                  <span>{item.name}</span>
+                </NavLink>
+              ))}
+
+            </div>
+
+            {/* Logout button at the end */}
+            <div className="border-t border-gray-200 pt-4 mt-4">
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors"
               >
-                <item.icon className="w-5 h-5" />
-                <span>{item.name}</span>
-              </NavLink>
-            ))}
+                <FaSignOutAlt className="w-5 h-5" />
+                <span>Logout</span>
+              </button>
+            </div>
           </nav>
         </aside>
 
@@ -148,6 +185,18 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+      />
+
     </div>
   );
 }

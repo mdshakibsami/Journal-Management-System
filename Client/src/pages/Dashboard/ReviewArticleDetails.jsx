@@ -13,9 +13,19 @@ import {
   FaClock,
   FaCalendar,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
-import { getAssignedArticleDetails, submitReview, editReview } from "../../api/article.api";
+import {
+  getAssignedArticleDetails,
+  submitReview,
+  editReview,
+  respondToReviewInvitation,
+} from "../../api/article.api";
 import { ENV } from "../../utils/env";
+import StatusBadge from "../../components/Shared/StatusBadge";
+import BaseModal from "../../components/Shared/BaseModal";
+import AlertModal from "../../components/Shared/AlertModal";
+import ConfirmModal from "../../components/Shared/ConfirmModal";
+import LoadingSpinner from "../../components/Shared/LoadingSpinner";
+import { useAlert, useConfirm } from "../../hooks/useModals";
 
 export default function ReviewArticleDetails() {
   const { id } = useParams();
@@ -26,6 +36,9 @@ export default function ReviewArticleDetails() {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [respondingToInvitation, setRespondingToInvitation] = useState(false);
+  const { alertState, showAlert, closeAlert } = useAlert();
+  const { confirmState, showConfirm, closeConfirm } = useConfirm();
 
   const [reviewData, setReviewData] = useState({
     commentsToEditor: "",
@@ -35,11 +48,18 @@ export default function ReviewArticleDetails() {
   });
 
   useEffect(() => {
+    // If no id provided, redirect to review articles list
+    if (!id) {
+      navigate("/dashboard/review-articles");
+      return;
+    }
+
     fetchArticleDetails();
     // Check if addReview query param is present
     if (searchParams.get("addReview") === "true") {
       setShowReviewModal(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, searchParams]);
 
   const fetchArticleDetails = async () => {
@@ -48,7 +68,7 @@ export default function ReviewArticleDetails() {
       const response = await getAssignedArticleDetails(id);
       const articleData = response.data?.data || null;
       setArticle(articleData);
-      
+
       // If there's an existing review, populate the form data
       if (articleData?.myReview) {
         setReviewData({
@@ -59,10 +79,10 @@ export default function ReviewArticleDetails() {
         });
       }
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text: error.response?.data?.message || "Failed to fetch article details",
+        message: error.response?.data?.message || "Failed to fetch article details",
       });
       navigate("/dashboard/review-articles");
     } finally {
@@ -82,17 +102,17 @@ export default function ReviewArticleDetails() {
     e.preventDefault();
 
     if (!reviewData.recommendation) {
-      Swal.fire({
-        icon: "warning",
+      showAlert({
+        type: "warning",
         title: "Validation Error",
-        text: "Please select a recommendation",
+        message: "Please select a recommendation",
       });
       return;
     }
 
     try {
       setSubmitting(true);
-      
+
       // Use edit API if editing existing review, otherwise submit new review
       if (isEditMode && article?.myReview) {
         await editReview(id, reviewData);
@@ -100,10 +120,12 @@ export default function ReviewArticleDetails() {
         await submitReview(id, reviewData);
       }
 
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Success",
-        text: isEditMode ? "Review updated successfully!" : "Review submitted successfully!",
+        message: isEditMode
+          ? "Review updated successfully!"
+          : "Review submitted successfully!",
       });
 
       setShowReviewModal(false);
@@ -119,14 +141,51 @@ export default function ReviewArticleDetails() {
       await fetchArticleDetails();
       navigate("/dashboard/review-articles");
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Error",
-        text: error.response?.data?.message || "Failed to submit review",
+        message: error.response?.data?.message || "Failed to submit review",
       });
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleInvitationResponse = async (response) => {
+    const actionText = response === "accepted" ? "accept" : "reject";
+
+    showConfirm({
+      title: `${actionText === "accept" ? "Accept" : "Reject"} Invitation?`,
+      message: `Are you sure you want to ${actionText} this review invitation?`,
+      confirmText: `Yes, ${actionText}`,
+      confirmButtonColor:
+        response === "accepted"
+          ? "bg-green-600 hover:bg-green-700"
+          : "bg-red-600 hover:bg-red-700",
+      onConfirm: async () => {
+        try {
+          setRespondingToInvitation(true);
+          await respondToReviewInvitation(id, response);
+          showAlert({
+            type: "success",
+            title: "Success",
+            message: `Invitation ${response} successfully!`,
+          });
+          await fetchArticleDetails();
+        } catch (error) {
+          showAlert({
+            type: "error",
+            title: "Error",
+            message:
+              error.response?.data?.message ||
+              error.message ||
+              `Failed to ${actionText} invitation`,
+          });
+        } finally {
+          setRespondingToInvitation(false);
+        }
+      },
+    });
   };
 
   const handleOpenReviewModal = (editMode = false) => {
@@ -151,25 +210,8 @@ export default function ReviewArticleDetails() {
     setShowReviewModal(true);
   };
 
-  const getStatusColor = (status) => {
-    const colors = {
-      submitted: "bg-blue-100 text-blue-800",
-      under_review: "bg-yellow-100 text-yellow-800",
-      revision_required: "bg-orange-100 text-orange-800",
-      revised: "bg-purple-100 text-purple-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      published: "bg-indigo-100 text-indigo-800",
-    };
-    return colors[status] || "bg-gray-100 text-gray-800";
-  };
-
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <FaSpinner className="text-4xl text-blue-600 animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!article) {
@@ -177,7 +219,8 @@ export default function ReviewArticleDetails() {
   }
 
   return (
-    <div className="p-8">
+    <>
+      <div className="p-8">
       {/* Header */}
       <div className="mb-6">
         <button
@@ -187,75 +230,165 @@ export default function ReviewArticleDetails() {
           <FaArrowLeft />
           Back to Review Articles
         </button>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <FaFileAlt className="text-2xl text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900">Article Details</h1>
+            <h1 className="text-3xl font-bold ibm-plex-sans text-gray-900">
+              Article Details
+            </h1>
           </div>
-          {article.myReview ? (
-            <button
-              onClick={() => handleOpenReviewModal(true)}
-              className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition"
-            >
-              <FaEdit />
-              Edit Review
-            </button>
-          ) : (
-            <button
-              onClick={() => handleOpenReviewModal(false)}
-              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition"
-            >
-              <FaPlusCircle />
-              Add Review
-            </button>
-          )}
+          <div className="flex items-center gap-3 flex-wrap">
+            {article.invitationResponse === null &&
+            article.myReviewStatus === "pending" ? (
+              // Show Accept/Reject buttons for pending invitations
+              <>
+                <button
+                  onClick={() => handleInvitationResponse("rejected")}
+                  disabled={respondingToInvitation}
+                  className="flex items-center gap-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  {respondingToInvitation ? (
+                    <FaSpinner className="animate-spin" />
+                  ) : (
+                    <FaTimes />
+                  )}
+                  Reject Invitation
+                </button>
+                <button
+                  onClick={() => handleInvitationResponse("accepted")}
+                  disabled={respondingToInvitation}
+                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  {respondingToInvitation ? (
+                    <FaSpinner className="animate-spin" />
+                  ) : (
+                    <FaCheckCircle />
+                  )}
+                  Accept Invitation
+                </button>
+              </>
+            ) : article.invitationResponse === "accepted" ? (
+              // Show Edit/Add Review buttons only if invitation accepted
+              article.myReview ? (
+                <button
+                  onClick={() => handleOpenReviewModal(true)}
+                  className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  <FaEdit />
+                  Edit Review
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleOpenReviewModal(false)}
+                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition"
+                >
+                  <FaPlusCircle />
+                  Add Review
+                </button>
+              )
+            ) : null}
+          </div>
         </div>
       </div>
 
       {/* Article Information */}
       <div className="bg-white rounded-lg shadow-md p-8 mb-6">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">{article.title}</h2>
+          <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900 mb-4">
+            {article.title}
+          </h2>
           <div className="flex flex-wrap gap-2 mb-4">
-            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(article.status)}`}>
-              {article.status.replace(/_/g, " ").toUpperCase()}
-            </span>
-            <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
-              article.myReviewStatus === "completed"
-                ? "bg-green-100 text-green-800"
-                : "bg-yellow-100 text-yellow-800"
-            }`}>
-              {article.myReviewStatus === "completed" ? <FaCheckCircle /> : <FaClock />}
-              Review {article.myReviewStatus === "completed" ? "Completed" : "Pending"}
+            <StatusBadge status={article.status} />
+            {article.invitationResponse && (
+              <span
+                className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
+                  article.invitationResponse === "accepted"
+                    ? "bg-green-100 text-green-800"
+                    : article.invitationResponse === "rejected"
+                      ? "bg-red-100 text-red-800"
+                      : "bg-gray-100 text-gray-800"
+                }`}
+              >
+                {article.invitationResponse === "accepted" ? (
+                  <FaCheckCircle />
+                ) : (
+                  <FaTimes />
+                )}
+                Invitation{" "}
+                {article.invitationResponse.charAt(0).toUpperCase() +
+                  article.invitationResponse.slice(1)}
+              </span>
+            )}
+            <span
+              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
+                article.myReviewStatus === "completed"
+                  ? "bg-green-100 text-green-800"
+                  : "bg-yellow-100 text-yellow-800"
+              }`}
+            >
+              {article.myReviewStatus === "completed" ? (
+                <FaCheckCircle />
+              ) : (
+                <FaClock />
+              )}
+              Review{" "}
+              {article.myReviewStatus === "completed" ? "Completed" : "Pending"}
             </span>
             <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-800 text-xs font-semibold">
               Version {article.version}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-sm text-gray-600 mb-4">
+          <div className="flex items-center gap-4 text-sm text-gray-600 mb-4 flex-wrap">
             <div className="flex items-center gap-2">
               <FaCalendar className="text-gray-400" />
-              <span>Submitted: {new Date(article.createdAt).toLocaleDateString()}</span>
+              <span>
+                Submitted: {new Date(article.createdAt).toLocaleDateString()}
+              </span>
             </div>
             {article.assignedAt && (
               <div className="flex items-center gap-2">
                 <FaClock className="text-gray-400" />
-                <span>Assigned: {new Date(article.assignedAt).toLocaleDateString()}</span>
+                <span>
+                  Assigned: {new Date(article.assignedAt).toLocaleDateString()}
+                </span>
               </div>
             )}
+            {article.invitationDeadline && (
+              <div className="flex items-center gap-2">
+                <FaCalendar className="text-orange-400" />
+                <span className="font-medium">
+                  Invitation Deadline:{" "}
+                  {new Date(article.invitationDeadline).toLocaleString()}
+                </span>
+              </div>
+            )}
+            {article.reviewDeadline &&
+              article.invitationResponse === "accepted" && (
+                <div className="flex items-center gap-2">
+                  <FaCalendar className="text-red-400" />
+                  <span className="font-medium">
+                    Review Deadline:{" "}
+                    {new Date(article.reviewDeadline).toLocaleString()}
+                  </span>
+                </div>
+              )}
           </div>
         </div>
 
         {/* Abstract */}
         <div className="mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-3">Abstract</h3>
-          <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{article.abstract}</p>
+          <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+            {article.abstract}
+          </p>
         </div>
 
         {/* Keywords */}
         {article.keywords && article.keywords.length > 0 && (
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Keywords</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+              Keywords
+            </h3>
             <div className="flex flex-wrap gap-2">
               {article.keywords.map((keyword, index) => (
                 <span
@@ -272,7 +405,9 @@ export default function ReviewArticleDetails() {
         {/* Manuscript File */}
         {article.manuscriptFile && (
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Manuscript</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+              Manuscript
+            </h3>
             <a
               href={`${ENV.BACKEND_URL}/${article.manuscriptFile}`}
               target="_blank"
@@ -301,44 +436,67 @@ export default function ReviewArticleDetails() {
                 Edit
               </button>
             </div>
-            
+
             <div className="space-y-3">
               <div>
-                <p className="text-sm font-semibold text-gray-700 mb-1">Recommendation:</p>
-                <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${
-                  article.myReview.recommendation === "accept" ? "bg-green-100 text-green-800" :
-                  article.myReview.recommendation === "reject" ? "bg-red-100 text-red-800" :
-                  "bg-orange-100 text-orange-800"
-                }`}>
-                  {article.myReview.recommendation.replace(/_/g, " ").toUpperCase()}
+                <p className="text-sm font-semibold text-gray-700 mb-1">
+                  Recommendation:
+                </p>
+                <span
+                  className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${
+                    article.myReview.recommendation === "accept"
+                      ? "bg-green-100 text-green-800"
+                      : article.myReview.recommendation === "reject"
+                        ? "bg-red-100 text-red-800"
+                        : "bg-orange-100 text-orange-800"
+                  }`}
+                >
+                  {article.myReview.recommendation
+                    ?.replace(/_/g, " ")
+                    .toUpperCase() || "PENDING"}
                 </span>
               </div>
 
               {article.myReview.commentsToAuthor && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-700 mb-1">Comments to Author:</p>
-                  <p className="text-gray-700 whitespace-pre-wrap">{article.myReview.commentsToAuthor}</p>
+                  <p className="text-sm font-semibold text-gray-700 mb-1">
+                    Comments to Author:
+                  </p>
+                  <p className="text-gray-700 whitespace-pre-wrap">
+                    {article.myReview.commentsToAuthor}
+                  </p>
                 </div>
               )}
 
               {article.myReview.commentsToEditor && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-700 mb-1">Comments to Editor (Private):</p>
-                  <p className="text-gray-700 whitespace-pre-wrap">{article.myReview.commentsToEditor}</p>
+                  <p className="text-sm font-semibold text-gray-700 mb-1">
+                    Comments to Editor (Private):
+                  </p>
+                  <p className="text-gray-700 whitespace-pre-wrap">
+                    {article.myReview.commentsToEditor}
+                  </p>
                 </div>
               )}
 
               {article.myReview.reviewFile && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-700 mb-1">Review File:</p>
+                  <p className="text-sm font-semibold text-gray-700 mb-1">
+                    Review File:
+                  </p>
                   <p className="text-gray-700">{article.myReview.reviewFile}</p>
                 </div>
               )}
 
               <div className="text-xs text-gray-500 pt-2 border-t border-green-200">
-                Submitted on {new Date(article.myReview.createdAt).toLocaleString()}
+                Submitted on{" "}
+                {new Date(article.myReview.createdAt).toLocaleString()}
                 {article.myReview.updatedAt !== article.myReview.createdAt && (
-                  <span> • Last updated on {new Date(article.myReview.updatedAt).toLocaleString()}</span>
+                  <span>
+                    {" "}
+                    • Last updated on{" "}
+                    {new Date(article.myReview.updatedAt).toLocaleString()}
+                  </span>
                 )}
               </div>
             </div>
@@ -348,7 +506,9 @@ export default function ReviewArticleDetails() {
         {/* Authors */}
         {article.authors && article.authors.length > 0 && (
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Authors</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+              Authors
+            </h3>
             <div className="grid gap-3">
               {article.authors.map((author, index) => (
                 <div
@@ -359,13 +519,17 @@ export default function ReviewArticleDetails() {
                   <div>
                     <p className="font-semibold text-gray-900">{author.name}</p>
                     {author.affiliation && (
-                      <p className="text-sm text-gray-600">{author.affiliation}</p>
+                      <p className="text-sm text-gray-600">
+                        {author.affiliation}
+                      </p>
                     )}
                     {author.email && (
                       <p className="text-sm text-gray-600">{author.email}</p>
                     )}
                     {author.ORCID && (
-                      <p className="text-sm text-gray-600">ORCID: {author.ORCID}</p>
+                      <p className="text-sm text-gray-600">
+                        ORCID: {author.ORCID}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -376,110 +540,125 @@ export default function ReviewArticleDetails() {
       </div>
 
       {/* Review Modal */}
-      {showReviewModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white">
-              <h2 className="text-xl font-bold text-gray-900">
-                {isEditMode ? "Edit Review" : "Submit Review"}
-              </h2>
-              <button
-                onClick={() => setShowReviewModal(false)}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <FaTimes className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitReview} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Recommendation <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="recommendation"
-                  value={reviewData.recommendation}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="">Select recommendation...</option>
-                  <option value="accept">Accept</option>
-                  <option value="minor_revision">Minor Revision</option>
-                  <option value="major_revision">Major Revision</option>
-                  <option value="reject">Reject</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Comments to Editor (Private)
-                </label>
-                <textarea
-                  name="commentsToEditor"
-                  value={reviewData.commentsToEditor}
-                  onChange={handleInputChange}
-                  placeholder="Private notes for the editor..."
-                  rows="4"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Comments to Author
-                </label>
-                <textarea
-                  name="commentsToAuthor"
-                  value={reviewData.commentsToAuthor}
-                  onChange={handleInputChange}
-                  placeholder="Feedback for the author..."
-                  rows="4"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Review File (Optional)
-                </label>
-                <input
-                  type="text"
-                  name="reviewFile"
-                  value={reviewData.reviewFile}
-                  onChange={handleInputChange}
-                  placeholder="URL or path to review document..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
-                  type="button"
-                  onClick={() => setShowReviewModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className={`flex-1 px-4 py-2 ${isEditMode ? 'bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400' : 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'} text-white rounded-lg font-medium transition flex items-center justify-center gap-2`}
-                >
-                  {submitting ? (
-                    <>
-                      <FaSpinner className="animate-spin" />
-                      {isEditMode ? "Updating..." : "Submitting..."}
-                    </>
-                  ) : (
-                    isEditMode ? "Update Review" : "Submit Review"
-                  )}
-                </button>
-              </div>
-            </form>
+      <BaseModal
+        isOpen={showReviewModal}
+        onClose={() => setShowReviewModal(false)}
+        title={isEditMode ? "Edit Review" : "Submit Review"}
+        size="xl"
+      >
+        <form onSubmit={handleSubmitReview} className="space-y-4">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Recommendation <span className="text-red-500">*</span>
+            </label>
+            <select
+              name="recommendation"
+              value={reviewData.recommendation}
+              onChange={handleInputChange}
+              required
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            >
+              <option value="">Select recommendation...</option>
+              <option value="accept">Accept</option>
+              <option value="minor_revision">Minor Revision</option>
+              <option value="major_revision">Major Revision</option>
+              <option value="reject">Reject</option>
+            </select>
           </div>
-        </div>
-      )}
-    </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Comments to Editor (Private)
+            </label>
+            <textarea
+              name="commentsToEditor"
+              value={reviewData.commentsToEditor}
+              onChange={handleInputChange}
+              placeholder="Private notes for the editor..."
+              rows="4"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Comments to Author
+            </label>
+            <textarea
+              name="commentsToAuthor"
+              value={reviewData.commentsToAuthor}
+              onChange={handleInputChange}
+              placeholder="Feedback for the author..."
+              rows="4"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Review File (Optional)
+            </label>
+            <input
+              type="text"
+              name="reviewFile"
+              value={reviewData.reviewFile}
+              onChange={handleInputChange}
+              placeholder="URL or path to review document..."
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={() => setShowReviewModal(false)}
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`flex-1 px-4 py-2 ${
+                isEditMode
+                  ? "bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400"
+                  : "bg-green-600 hover:bg-green-700 disabled:bg-green-400"
+              } text-white rounded-lg font-medium transition flex items-center justify-center gap-2`}
+            >
+              {submitting ? (
+                <>
+                  <FaSpinner className="animate-spin" />
+                  {isEditMode ? "Updating..." : "Submitting..."}
+                </>
+              ) : isEditMode ? (
+                "Update Review"
+              ) : (
+                "Submit Review"
+              )}
+            </button>
+          </div>
+        </form>
+      </BaseModal>
+      </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={closeConfirm}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        confirmButtonColor={confirmState.confirmButtonColor}
+      />
+    </>
   );
 }

@@ -1,107 +1,65 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FaEye,
-  FaDownload,
-  FaCheckCircle,
-} from "react-icons/fa";
-import Swal from "sweetalert2";
-import {
-  uploadProofCopy,
-  publishArticle,
-} from "../../../api/admin.api";
+import { FaEye, FaDownload, FaCheckCircle } from "react-icons/fa";
+import { uploadProofCopy, publishArticle } from "../../../api/admin.api";
 import PublishArticleModal from "./PublishArticleModal";
+import BaseModal from "../../Shared/BaseModal";
+import AlertModal from "../../Shared/AlertModal";
+import { useAlert } from "../../../hooks/useModals";
 
 export default function AcceptedArticlesList({ articles, refresh }) {
   const navigate = useNavigate();
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [uploadArticle, setUploadArticle] = useState(null);
+  const [proofFile, setProofFile] = useState(null);
+  const [proofError, setProofError] = useState("");
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   const handleViewDetails = (article) => {
     navigate(`/dashboard/accepted-articles/${article._id}`);
   };
 
-  const handleProofCopy = async (article) => {
-    const { value: file } = await Swal.fire({
-      title: "Upload Proof Copy",
-      html: `
-        <div class="text-left">
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Upload PDF or Document
-          </label>
-          <input 
-            id="proof-file" 
-            type="file" 
-            accept=".pdf,.doc,.docx"
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-          />
-        </div>
-      `,
-      showCancelButton: true,
-      confirmButtonText: "Upload",
-      confirmButtonColor: "#16a34a",
-      cancelButtonColor: "#6b7280",
-      customClass: {
-        popup: "rounded-lg",
-        title: "text-lg",
-        htmlContainer: "text-left text-sm",
-      },
-      didOpen: (popup) => {
-        popup.style.padding = "1.5rem";
-      },
-      preConfirm: () => {
-        const fileInput = document.getElementById("proof-file");
-        if (!fileInput.files[0]) {
-          Swal.showValidationMessage("Please select a file");
-          return null;
-        }
-        return fileInput.files[0];
-      },
-    });
+  const handleProofCopy = (article) => {
+    setUploadArticle(article);
+    setProofError("");
+    setProofFile(null);
+    setShowUploadModal(true);
+  };
 
-    if (file) {
-      setUploading(true);
-      try {
-        const formData = new FormData();
-        formData.append("proofCopy", file);
+  const handleConfirmUpload = async () => {
+    if (!proofFile) {
+      setProofError("Please select a file");
+      return;
+    }
 
-        await uploadProofCopy(article._id, formData);
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("proofCopy", proofFile);
 
-        Swal.fire({
-          icon: "success",
-          title: "Proof Copy Uploaded!",
-          text: "Proof copy has been uploaded successfully",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
+      await uploadProofCopy(uploadArticle._id, formData);
 
-        refresh();
-      } catch (error) {
-        Swal.fire({
-          icon: "error",
-          title: "Upload Failed",
-          text:
-            error.response?.data?.message ||
-            "Failed to upload proof copy. Please try again.",
-          customClass: {
-            popup: "rounded-lg",
-            title: "text-lg",
-            htmlContainer: "text-sm",
-          },
-          didOpen: (popup) => {
-            popup.style.padding = "1.5rem";
-          },
-        });
-      } finally {
-        setUploading(false);
-      }
+      showAlert({
+        type: "success",
+        title: "Proof Copy Uploaded!",
+        message: "Proof copy has been uploaded successfully",
+      });
+
+      setShowUploadModal(false);
+      refresh();
+    } catch (error) {
+      showAlert({
+        type: "error",
+        title: "Upload Failed",
+        message:
+          error.response?.data?.message ||
+          "Failed to upload proof copy. Please try again.",
+      });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -114,37 +72,21 @@ export default function AcceptedArticlesList({ articles, refresh }) {
     try {
       await publishArticle(selectedArticle._id, issueId);
 
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Published!",
-        text: `"${selectedArticle.title}" has been published successfully`,
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: `"${selectedArticle.title}" has been published successfully`,
       });
 
       setShowPublishModal(false);
       refresh();
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Publish Failed",
-        text:
+        message:
           error.response?.data?.message ||
           "Failed to publish article. Please try again.",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
       });
     }
   };
@@ -248,6 +190,59 @@ export default function AcceptedArticlesList({ articles, refresh }) {
           onConfirm={handleConfirmPublish}
         />
       )}
+
+      {/* Upload Proof Copy Modal */}
+      <BaseModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        title="Upload Proof Copy"
+        size="md"
+        footer={
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => setShowUploadModal(false)}
+              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleConfirmUpload}
+              disabled={uploading}
+              className={`px-4 py-2 rounded-lg transition font-medium ${
+                uploading
+                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  : "bg-green-600 text-white hover:bg-green-700"
+              }`}
+            >
+              {uploading ? "Uploading..." : "Upload"}
+            </button>
+          </div>
+        }
+      >
+        <div className="text-sm text-gray-700 mb-3">
+          Upload PDF or Document. Maximum file size: 5MB.
+        </div>
+        <input
+          type="file"
+          accept=".pdf,.doc,.docx"
+          onChange={(e) => {
+            setProofError("");
+            setProofFile(e.target.files?.[0] || null);
+          }}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+        />
+        {proofError && (
+          <p className="text-xs text-red-600 mt-2">{proofError}</p>
+        )}
+      </BaseModal>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
     </>
   );
 }

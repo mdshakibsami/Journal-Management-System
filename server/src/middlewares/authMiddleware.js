@@ -25,8 +25,7 @@ export const verifyJWT = asyncHandler(async (req, _, next) => {
 });
 
 // Must run after verifyJWT
-export const adminMiddleware = (req, _, next) => {
-  console.log(req.user);
+export const adminMiddleware = (req, _, next) => { 
   if (!req.user || req.user.role !== "admin") {
     throw new ApiError(403, "Your are not authorized to perform this action");
   }
