@@ -90,16 +90,42 @@ export const verifyEmailTemplate = ({ appName, userEmail, verifyUrl }) => {
 const sendingEmail = async (options) => {
   if (!options.email) throw new Error("Recipient email is required");
 
+  console.log("MAILTRAP_HOST", process.env.EMAIL_HOST);
+  console.log("MAILTRAP_PORT", process.env.EMAIL_FROM);
+  console.log("MAILTRAP_PASSWORD", process.env.EMAIL_PASS);
+  console.log("MAILTRAP_USERNAME", process.env.EMAIL_USER);
+  console.log("MAILTRAP_USERNAME", process.env.EMAIL_SERVICE);
+  console.log("EMAIL_PORT", process.env.EMAIL_PORT);
+  
+  console.log("BASE_URL", process.env.BASE_URL);
+
   const transporter = nodemailer.createTransport({
-    service: process.env.Email_SERVICE,
-    host: process.env.Email_HOST,
-    port: process.env.Email_PORT,
+    service: process.env.EMAIL_SERVICE,
+    host: process.env.EMAIL_HOST,
+    port: process.env.EMAIL_PORT,
     secure: true,
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
     },
   });
+
+  // console.log("MAILTRAP_HOST",process.env.MAILTRAP_HOST)
+  // console.log("MAILTRAP_PORT",process.env.MAILTRAP_PORT)
+  // console.log("MAILTRAP_PASSWORD",process.env.MAILTRAP_PASSWORD)
+  // console.log("MAILTRAP_USERNAME",process.env.MAILTRAP_USERNAME)
+  // console.log("BASE_URL",process.env.BASE_URL)
+
+  // const transporter = nodemailer.createTransport({
+  //   host: process.env.MAILTRAP_HOST,
+  //   port: Number(process.env.MAILTRAP_PORT),
+  //   auth: {
+  //     user: process.env.MAILTRAP_USERNAME,
+  //     pass: process.env.MAILTRAP_PASSWORD,
+  //   },
+  //   secure: false, // IMPORTANT for Mailtrap
+  // });
+
   console.log(process.env.BASE_URL);
   const verifyUrl = `${process.env.BASE_URL}/api/v1/auth/${options.route}/${options.token}`;
 
@@ -114,7 +140,9 @@ const sendingEmail = async (options) => {
         verifyUrl,
       }),
     });
+    console.log("email send", info);
   } catch (err) {
+    console.log("Error sending the message");
     throw new Error(`Failed to send email: ${err.message}`);
   }
 };

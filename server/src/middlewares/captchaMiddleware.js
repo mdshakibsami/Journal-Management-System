@@ -9,11 +9,11 @@ export const captchaMiddleware = async (req, _res, next) => {
   }
 
   const isHuman = await verifyCaptcha(captchaToken);
-  console.log("Capcha Token", captchaToken);
+  console.log("Capcha Token",isHuman);
 
   if (!isHuman) {
     return next(new ApiError(400, "Captcha verification failed"));
   }
-
+  
   next();
 };
