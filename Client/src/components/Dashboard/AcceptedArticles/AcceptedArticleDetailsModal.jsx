@@ -1,5 +1,7 @@
 import React from "react";
-import { FaTimes, FaUser, FaCalendar, FaTag, FaSpinner } from "react-icons/fa";
+import { FaUser, FaCalendar, FaTag } from "react-icons/fa";
+import BaseModal from "../../Shared/BaseModal";
+import LoadingSpinner from "../../Shared/LoadingSpinner";
 
 export default function AcceptedArticleDetailsModal({
   article,
@@ -9,29 +11,27 @@ export default function AcceptedArticleDetailsModal({
   if (!article) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Modal Header */}
-        <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Article Details
-          </h2>
+    <BaseModal
+      isOpen
+      onClose={onClose}
+      title="Article Details"
+      size="xxl"
+      bodyClassName="max-h-[70vh]"
+      footer={
+        <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition"
+            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition font-medium"
           >
-            <FaTimes className="w-5 h-5" />
+            Close
           </button>
         </div>
-
-        {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {loading ? (
-            <div className="flex items-center justify-center h-64">
-              <FaSpinner className="w-8 h-8 text-green-600 animate-spin" />
-            </div>
-          ) : (
-            <div className="space-y-6">
+      }
+    >
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <div className="space-y-6">
               {/* Title */}
               <div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">
@@ -53,7 +53,7 @@ export default function AcceptedArticleDetailsModal({
                     article.authors.map((author, index) => (
                       <div
                         key={index}
-                        className="bg-blue-50 border border-blue-200 rounded-lg p-3"
+                        className="bg-gray-50 border border-gray-200 rounded-lg p-3"
                       >
                         <p className="font-medium text-gray-900">
                           {author.name}
@@ -128,7 +128,7 @@ export default function AcceptedArticleDetailsModal({
                     {article.reviewers.map((reviewer) => (
                       <div
                         key={reviewer._id}
-                        className="bg-purple-50 border border-purple-200 rounded-lg p-3"
+                        className="bg-gray-50 border border-gray-200 rounded-lg p-3"
                       >
                         <p className="font-medium text-gray-900">
                           {reviewer.name}
@@ -139,7 +139,7 @@ export default function AcceptedArticleDetailsModal({
                             {reviewer.expertise.map((exp, index) => (
                               <span
                                 key={index}
-                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-100 text-purple-700"
+                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-700"
                               >
                                 {exp}
                               </span>
@@ -151,20 +151,8 @@ export default function AcceptedArticleDetailsModal({
                   </div>
                 </div>
               )}
-            </div>
-          )}
         </div>
-
-        {/* Modal Footer */}
-        <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition font-medium"
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
+      )}
+    </BaseModal>
   );
 }

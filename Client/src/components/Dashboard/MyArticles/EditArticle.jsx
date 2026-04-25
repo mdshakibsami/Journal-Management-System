@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { FaTimes, FaPlus, FaTrash, FaUser, FaFileUpload } from "react-icons/fa";
-import Swal from "sweetalert2";
 import { updateArticle } from "../../../api/article.api";
+import AlertModal from "../../Shared/AlertModal";
+import { useAlert } from "../../../hooks/useModals";
 
 export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
   const [formData, setFormData] = useState({
@@ -23,6 +24,7 @@ export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { alertState, showAlert, closeAlert } = useAlert();
 
   // Initialize form with article data when modal opens
   useEffect(() => {
@@ -209,18 +211,10 @@ export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
     e.preventDefault();
 
     if (!validateForm()) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Validation Error",
-        text: "Please fix all errors before updating",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Please fix all errors before updating",
       });
       return;
     }
@@ -242,18 +236,10 @@ export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
 
       await updateArticle(article._id, data);
 
-      Swal.fire({
-        icon: "success",
+      showAlert({
+        type: "success",
         title: "Success!",
-        text: "Article updated successfully",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: "Article updated successfully",
       });
 
       setErrors({});
@@ -262,18 +248,10 @@ export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
         onSuccess();
       }
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      showAlert({
+        type: "error",
         title: "Update Failed",
-        text: error.response?.data?.message || "Failed to update article",
-        customClass: {
-          popup: "rounded-lg",
-          title: "text-lg",
-          htmlContainer: "text-sm",
-        },
-        didOpen: (popup) => {
-          popup.style.padding = "1.5rem";
-        },
+        message: error.response?.data?.message || "Failed to update article",
       });
     } finally {
       setIsSubmitting(false);
@@ -283,11 +261,12 @@ export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
+    <>
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+          {/* Header */}
         <div className="flex justify-between items-center p-6 border-b">
-          <h2 className="text-2xl font-bold text-gray-900">Edit Article</h2>
+          <h2 className="text-2xl font-bold ibm-plex-sans text-gray-900">Edit Article</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition"
@@ -556,6 +535,15 @@ export default function EditArticle({ isOpen, onClose, article, onSuccess }) {
           </button>
         </div>
       </div>
-    </div>
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+        onClose={closeAlert}
+      />
+      </div>
+    </>
   );
 }

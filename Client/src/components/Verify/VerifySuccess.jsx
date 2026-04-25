@@ -48,13 +48,13 @@ export default function VerifySuccess() {
           </div>
 
           {/* Title */}
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3 text-center">
+          <h1 className="text-3xl md:text-4xl font-bold ibm-plex-sans text-gray-900 mb-3 text-center">
             Verification Successful!
           </h1>
 
           {/* Subtitle */}
           <p className="text-sm uppercase tracking-wide text-green-700 font-semibold text-center mb-6">
-            Welcome to JKKNIU Journal
+            Welcome to Journal of Nazrul University
           </p>
 
           {/* Description */}

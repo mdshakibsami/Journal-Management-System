@@ -1,8 +1,8 @@
 import axiosApi from "./axios.config";
 
-// Get all users (Editor/Admin)
-export const getAllUsers = () => {
-  return axiosApi.get("/admin/all-users");
+// Get all users (Editor/Admin) with pagination/search
+export const getAllUsers = (params = {}) => {
+  return axiosApi.get("/admin/all-users", { params });
 };
 
 // Delete a user (Admin only)

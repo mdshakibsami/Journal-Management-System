@@ -67,9 +67,17 @@ const ArticleSchema = new mongoose.Schema(
         assignedAt: { type: Date, default: Date.now },
         status: {
           type: String,
-          enum: ["pending", "completed"],
+          enum: ["pending", "accepted", "rejected", "completed"],
           default: "pending",
         },
+        invitationResponse: {
+          type: String,
+          enum: ["accepted", "rejected", "expired"],
+          default: null,
+        },
+        respondedAt: { type: Date, default: null },
+        invitationDeadline: { type: Date, default: null },
+        reviewDeadline: { type: Date, default: null },
       },
     ],
 
@@ -88,6 +96,30 @@ const ArticleSchema = new mongoose.Schema(
     },
 
     publishedDate: Date,
+
+    // Acceptance metadata
+    acceptedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    acceptedAt: { type: Date, default: null },
+
+    // Digital Object Identifier for scholarly identification
+    doi: { type: String, unique: true, sparse: true },
+
+    // Editor's comments to author when requesting revision (stored as array for multiple rounds)
+    editorCommentsToAuthor: [
+      {
+        comment: { type: String, required: true },
+        revisionType: {
+          type: String,
+          enum: ["minor_revision", "major_revision"],
+        },
+        date: { type: Date, default: Date.now },
+        editorId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+      },
+    ],
 
     // Activity log / submission history
     history: [

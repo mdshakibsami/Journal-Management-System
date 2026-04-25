@@ -19,7 +19,7 @@ router.post("/register", captchaMiddleware, registerUserController);
 
 router.get("/verify/:token", verifyAccountController);
 
-router.post("/login", captchaMiddleware, loginUserController);
+router.post("/login",captchaMiddleware,loginUserController);
 
 router.get("/me", verifyJWT, getMeController);
 

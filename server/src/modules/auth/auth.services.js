@@ -26,6 +26,8 @@ const generateAccessAndRefreshTokens = async (userId) => {
 // All the services
 
 const registerUserService = async (name, username, email, password) => {
+  
+  console.log("Just got here", name,email,username,password)
   const existingUser = await User.findOne({ $or: [{ email }, { username }] });
   if (existingUser) {
     if (!existingUser.isVerified) {
@@ -35,6 +37,7 @@ const registerUserService = async (name, username, email, password) => {
       throw new ApiError(409, "User with this email or username already exists");
     }
   }
+  console.log("before creating user")
 
   const user = await User.create({
     name,
@@ -42,23 +45,28 @@ const registerUserService = async (name, username, email, password) => {
     password,
     email,
   });
-
+  console.log("After creating user")
+  
   const createdUser = await User.findById(user._id).select(
     "-password -refreshToken"
   );
-
+  console.log("After creating user",createdUser)
+  
   if (!createdUser) {
     throw new ApiError(500, "Something went wrong while registering the user");
   }
-
+  
   const token = crypto.randomBytes(32).toString("hex");
   const expireMinutes =
-    Number(process.env.RESET_VERIFY_PROFILE_TOKEN_EXPIRE_MINUTES) || 15;
+  Number(process.env.RESET_VERIFY_PROFILE_TOKEN_EXPIRE_MINUTES) || 15;
   const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
-
+  console.log("token",token,expireMinutes,expires)
+  
   user.verificationToken = token;
   user.verificationTokenExpires = expires;
-  await user.save({ validateBeforeSave: false });
+  const saveUser = await user.save({ validateBeforeSave: false });
+
+  console.log("user is saved ", saveUser)
 
   const options = {
     email: user.email,
@@ -66,7 +74,9 @@ const registerUserService = async (name, username, email, password) => {
     route: "verify",
     token: token,
   };
-  await sendingEmail(options);
+  console.log("These are the options",options)
+  const afterEmail = await sendingEmail(options);
+  console.log("Email is send.....",afterEmail)
 
   return;
 };
@@ -105,7 +115,7 @@ const loginUserService = async (email, username, password) => {
     throw new ApiError(401, "Please verify your account,Check your email.");
 
   const isPasswordValid = await user.isPasswordCorrect(password);
-  console.log(password, isPasswordValid);
+
   if (!isPasswordValid) throw new ApiError(401, "Invalid credentials");
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(

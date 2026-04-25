@@ -83,6 +83,7 @@ router.post("/create-issue", verifyJWT, adminMiddleware, createIssueController);
 // Get all the issues
 router.get("/all-issues", verifyJWT, adminMiddleware, getAllIssueIdsController);
 
+// NOTE:
 // Admin: Get all accepted articles (not published)
 router.get(
   "/accepted",
@@ -98,7 +99,6 @@ router.get(
   adminMiddleware,
   getAcceptedArticlesDetailsController,
 );
-
 
 // Upload proof copy for accepted article
 router.post(

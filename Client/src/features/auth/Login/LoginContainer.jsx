@@ -1,35 +1,62 @@
-import { useState } from "react";
 import LoginPresenter from "./LoginPresenter";
 import { useAuth } from "../../../context/AuthContext";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate, useLocation } from "react-router";
+import AlertModal from "../../../components/Shared/AlertModal";
+import { useAlert } from "../../../hooks/useModals";
 
 export default function LoginContainer() {
   const { login, loading, user } = useAuth();
-  const [error, setError] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { alertState, showAlert, closeAlert } = useAlert();
+
+  // Get the redirect path from state (set by PrivateRoute) or default to home
+  const from = location.state?.from?.pathname || "/";
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={from} replace />;
   }
 
   const handleSubmit = async (formData) => {
     try {
-      setError(null);
+      if (!formData.captchaToken) {
+        showAlert({
+          type: "error",
+          title: "Captcha required",
+          message: "Please verify captcha.",
+        });
+        return;
+      }
 
       /* formData এখন captchaToken সহ আসছে */
       await login(formData);
 
-      navigate("/");
+      // Redirect to the original intended page or home
+      navigate(from, { replace: true });
     } catch (err) {
       const errorMessage =
         err.response?.data?.message || err.message || "Invalid credentials";
 
       console.error("Login error in container:", errorMessage);
-      setError(errorMessage);
+      showAlert({
+        type: "error",
+        title: "Login failed",
+        message: errorMessage,
+      });
     }
   };
 
   return (
-    <LoginPresenter onSubmit={handleSubmit} loading={loading} error={error} />
+    <>
+      <LoginPresenter onSubmit={handleSubmit} loading={loading} />
+
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={closeAlert}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+    </>
   );
 }
