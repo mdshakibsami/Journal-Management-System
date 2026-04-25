@@ -30,9 +30,6 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 // For deploy
 app.use(cors());
 
-
-
-
 app.use(morgan("dev"));
 app.use(cookieParser());
 
@@ -74,8 +71,8 @@ app.use("/api", (req, res, next) => {
 // Serve static React build
 app.use(express.static(path.join(__dirname, "../../Client/dist")));
 
-// SPA fallback (React Router fix)
-app.get("*", (req, res) => {
+// SPA fallback (FIXED for Render / Express v5 compatibility)
+app.get(/.*/, (req, res) => {
   res.sendFile(path.join(__dirname, "../../Client/dist/index.html"));
 });
 
