@@ -38,9 +38,9 @@ app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // =========================== API Routes ==========================
 
-// app.get("/", (req, res) => {
-//   res.send("Server is running....");
-// });
+app.get("/", (req, res) => {
+  res.send("Server is running....");
+});
 
 // =========================== Import Statements  and Routes========
 import authRouter from "./modules/auth/auth.routes.js";
