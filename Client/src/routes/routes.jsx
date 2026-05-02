@@ -1,4 +1,4 @@
-import { createHashRouter } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import RootLayout from "../layouts/RootLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import Register from "../pages/RegisterPage";
@@ -36,7 +36,7 @@ import PublishedArticleDetail from "../pages/PublishedArticleDetail";
 import Contact from "../pages/Contact";
 import CallForPaper from "../pages/CallForPaper";
 
-export const router = createHashRouter([
+export const router = createBrowserRouter([
   {
     path: "/",
     Component: RootLayout,
