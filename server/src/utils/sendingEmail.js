@@ -127,6 +127,14 @@ const sendingEmail = async (options) => {
   console.log("Verify URL ==> ", verifyUrl);
 
   try {
+    console.log("📧 Attempting to send email to:", options.email);
+    console.log("🔧 Transporter config:", {
+      host: process.env.EMAIL_HOST,
+      port: process.env.EMAIL_PORT,
+      user: process.env.EMAIL_USER,
+      hasPassword: !!process.env.EMAIL_PASS,
+    });
+    
     const info = await transporter.sendMail({
       from: process.env.EMAIL_USER, // Use authenticated email as FROM
       to: options.email,
@@ -137,9 +145,15 @@ const sendingEmail = async (options) => {
         verifyUrl,
       }),
     });
-    console.log("Email sent successfully:", info.messageId);
+    console.log("✅ Email sent successfully:", info.messageId);
+    return info;
   } catch (err) {
-    console.log("Error sending the message");
+    console.error("❌ Error sending email:");
+    console.error("   Code:", err.code);
+    console.error("   Command:", err.command);
+    console.error("   Message:", err.message);
+    console.error("   Response:", err.response);
+    console.error("   Full error:", err);
     throw new Error(`Failed to send email: ${err.message}`);
   }
 };

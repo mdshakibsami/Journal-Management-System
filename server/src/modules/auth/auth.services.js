@@ -75,8 +75,14 @@ const registerUserService = async (name, username, email, password) => {
     token: token,
   };
   console.log("These are the options",options)
-  const afterEmail = await sendingEmail(options);
-  console.log("Email is send.....",afterEmail)
+  try {
+    const afterEmail = await sendingEmail(options);
+    console.log("Email sent successfully:", afterEmail)
+  } catch (emailError) {
+    console.error("❌ Email sending failed:", emailError.message);
+    console.error("Full error:", emailError);
+    throw new ApiError(500, `Email sending failed: ${emailError.message}`);
+  }
 
   return;
 };
