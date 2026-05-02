@@ -90,20 +90,16 @@ export const verifyEmailTemplate = ({ appName, userEmail, verifyUrl }) => {
 const sendingEmail = async (options) => {
   if (!options.email) throw new Error("Recipient email is required");
 
-  console.log("MAILTRAP_HOST", process.env.EMAIL_HOST);
-  console.log("MAILTRAP_PORT", process.env.EMAIL_FROM);
-  console.log("MAILTRAP_PASSWORD", process.env.EMAIL_PASS);
-  console.log("MAILTRAP_USERNAME", process.env.EMAIL_USER);
-  console.log("MAILTRAP_USERNAME", process.env.EMAIL_SERVICE);
+  console.log("EMAIL_HOST", process.env.EMAIL_HOST);
   console.log("EMAIL_PORT", process.env.EMAIL_PORT);
-  
+  console.log("EMAIL_USER", process.env.EMAIL_USER);
   console.log("BASE_URL", process.env.BASE_URL);
 
+  // Gmail SMTP configuration
   const transporter = nodemailer.createTransport({
-    service: process.env.EMAIL_SERVICE,
     host: process.env.EMAIL_HOST,
-    port: process.env.EMAIL_PORT,
-    secure: true,
+    port: Number(process.env.EMAIL_PORT) || 587,
+    secure: Number(process.env.EMAIL_PORT) === 465, // true for 465, false for 587
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
@@ -131,7 +127,7 @@ const sendingEmail = async (options) => {
 
   try {
     const info = await transporter.sendMail({
-      from: process.env.Email_FROM,
+      from: process.env.EMAIL_USER, // Use authenticated email as FROM
       to: options.email,
       subject: options.subject,
       html: verifyEmailTemplate({
@@ -140,7 +136,7 @@ const sendingEmail = async (options) => {
         verifyUrl,
       }),
     });
-    console.log("email send", info);
+    console.log("Email sent successfully:", info.messageId);
   } catch (err) {
     console.log("Error sending the message");
     throw new Error(`Failed to send email: ${err.message}`);
