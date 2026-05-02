@@ -30,7 +30,7 @@ const registerUserController = asyncHandler(async (req, res) => {
   }
 console.log("I'm herer-----------")
   const result = await registerUserService(name, username, email, password);
-  console.log("final result",result)
+  console.log("HUrrrrrrreeeeeeeeeeeeee final result",result)
   res
     .status(201)
     .json(
