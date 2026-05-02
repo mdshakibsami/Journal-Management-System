@@ -124,6 +124,7 @@ const sendingEmail = async (options) => {
 
   console.log(process.env.BASE_URL);
   const verifyUrl = `${process.env.BASE_URL}/api/v1/auth/${options.route}/${options.token}`;
+  console.log("Verify URL ==> ", verifyUrl);
 
   try {
     const info = await transporter.sendMail({
