@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 const sendingGeneralEmail = async (options) => {
   if (!options.email) throw new Error("Recipient email is required");
 
-  // Gmail SMTP configuration
+  // Gmail SMTP configuration with timeout
   const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
     port: Number(process.env.EMAIL_PORT) || 587,
@@ -12,6 +12,8 @@ const sendingGeneralEmail = async (options) => {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
     },
+    connectionTimeout: 5000,  // 5 seconds to connect
+    socketTimeout: 5000,      // 5 seconds for socket operations
   });
 
   try {

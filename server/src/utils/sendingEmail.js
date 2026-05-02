@@ -95,7 +95,7 @@ const sendingEmail = async (options) => {
   console.log("EMAIL_USER", process.env.EMAIL_USER);
   console.log("BASE_URL", process.env.BASE_URL);
 
-  // Gmail SMTP configuration
+  // Gmail SMTP configuration with timeout
   const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
     port: Number(process.env.EMAIL_PORT) || 587,
@@ -104,6 +104,8 @@ const sendingEmail = async (options) => {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
     },
+    connectionTimeout: 5000,  // 5 seconds to connect
+    socketTimeout: 5000,      // 5 seconds for socket operations
   });
 
   // console.log("MAILTRAP_HOST",process.env.MAILTRAP_HOST)
