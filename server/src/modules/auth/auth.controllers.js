@@ -70,7 +70,7 @@ const loginUserController = asyncHandler(async (req, res) => {
   const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    sameSite: "none",
     maxAge: accessTokenMaxAge,
   };
 
@@ -118,7 +118,7 @@ const logoutController = asyncHandler(async (req, res) => {
   const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "none",
   };
 
   return res
@@ -150,8 +150,9 @@ const refreshAccessTokenController = asyncHandler(async (req, res) => {
 
     const options = {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      // secure: process.env.NODE_ENV === "production",
+      secure: true,
+      sameSite: "none",
       maxAge: accessTokenMaxAge,
     };
 

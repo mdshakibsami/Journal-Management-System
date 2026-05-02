@@ -30,6 +30,7 @@ app.use(
 
 
 app.use(morgan("dev"));
+
 app.use(cookieParser());
 
 // ==================== Static Files (Uploads) =======================
@@ -67,13 +68,13 @@ app.use("/api", (req, res, next) => {
 
 // ================= Frontend (React) Serve =================
 
-// Serve static React build
-app.use(express.static(path.join(__dirname, "../../Client/dist")));
+// // Serve static React build
+// app.use(express.static(path.join(__dirname, "../../Client/dist")));
 
-// SPA fallback (FIXED for Render / Express v5 compatibility)
-app.get(/.*/, (req, res) => {
-  res.sendFile(path.join(__dirname, "../../Client/dist/index.html"));
-});
+// // SPA fallback (FIXED for Render / Express v5 compatibility)
+// app.get(/.*/, (req, res) => {
+//   res.sendFile(path.join(__dirname, "../../Client/dist/index.html"));
+// });
 
 // Error Handler
 app.use(errorHandler);
