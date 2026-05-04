@@ -2,7 +2,7 @@ import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import sendingEmail from "../../utils/sendingEmail.js";
+import sendingEmail, { verifySmtp } from "../../utils/sendingEmail.js";
 import {
   loginUserService,
   refreshAccessTokenService,
@@ -45,6 +45,15 @@ const verifyAccountController = asyncHandler(async (req, res) => {
   await verifyAccountService(token);
 
   return res.redirect(`${process.env.FRONTEND_URL}/auth/verify-success`);
+});
+
+const smtpVerifyController = asyncHandler(async (req, res) => {
+  const result = await verifySmtp();
+  if (result.ok) {
+    return res.status(200).json(new ApiResponse(200, {}, "SMTP reachable"));
+  }
+
+  throw new ApiError(500, `SMTP verify failed: ${result.error?.message || "unknown error"}`);
 });
 
 const loginUserController = asyncHandler(async (req, res) => {
@@ -246,6 +255,7 @@ const resetPasswordWithTokenController = asyncHandler(async (req, res) => {
 export {
   registerUserController,
   verifyAccountController,
+  smtpVerifyController,
   loginUserController,
   logoutController,
   refreshAccessTokenController,

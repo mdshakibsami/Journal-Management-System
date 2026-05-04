@@ -169,3 +169,24 @@ export default sendingEmail;
 //   token,
 //   userId,
 // };
+
+export const verifySmtp = async () => {
+  const transporter = nodemailer.createTransport({
+    host: process.env.EMAIL_HOST,
+    port: Number(process.env.EMAIL_PORT) || 587,
+    secure: Number(process.env.EMAIL_PORT) === 465,
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+    connectionTimeout: 10000,
+    socketTimeout: 10000,
+  });
+
+  try {
+    await transporter.verify();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: { message: err.message, code: err.code } };
+  }
+};
