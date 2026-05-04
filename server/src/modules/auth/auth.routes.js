@@ -9,6 +9,7 @@ import {
   resetPasswordWithTokenController,
   verifyAccountController,
   getMeController,
+  smtpVerifyController,
 } from "./auth.controllers.js";
 import { verifyJWT } from "../../middlewares/authMiddleware.js";
 import { captchaMiddleware } from "../../middlewares/captchaMiddleware.js";
@@ -34,5 +35,8 @@ router.post("/forgot-password", forgotPasswordController);
 
 // reset password using token (public): accepts { token, newPassword }
 router.post("/reset-password/:token", resetPasswordWithTokenController);
+
+// Temporary endpoint to verify SMTP connectivity from deployed server
+router.get("/smtp-verify", smtpVerifyController);
 
 export default router;
