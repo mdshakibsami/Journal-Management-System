@@ -13,7 +13,7 @@ import {
   FaBook,
   FaQuoteLeft,
 } from "react-icons/fa";
-import { getLatestIssue } from "../api/article.api";
+import { getLatestIssue, getFileUrl } from "../api/article.api";
 import { ENV } from "../utils/env";
 
 export default function CurrentIssue() {
@@ -282,7 +282,7 @@ export default function CurrentIssue() {
                               </Link>
                               {article.manuscriptFile && (
                                 <a
-                                  href={`${ENV.BACKEND_URL}/${article.manuscriptFile}`}
+                                  href={getFileUrl(article.manuscriptFile)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg transition text-sm font-medium"

@@ -18,6 +18,7 @@ import {
   submitReview,
   editReview,
   respondToReviewInvitation,
+  getFileUrl,
 } from "../../api/article.api";
 import { ENV } from "../../utils/env";
 import StatusBadge from "../../components/Shared/StatusBadge";
@@ -409,7 +410,7 @@ export default function ReviewArticleDetails() {
               Manuscript
             </h3>
             <a
-              href={`${ENV.BACKEND_URL}/${article.manuscriptFile}`}
+              href={getFileUrl(article.manuscriptFile)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition"

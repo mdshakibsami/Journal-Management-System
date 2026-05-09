@@ -15,7 +15,7 @@ import {
   FaIdBadge,
   FaExternalLinkAlt,
 } from "react-icons/fa";
-import { getPublishedArticleByIssue } from "../api/article.api";
+import { getFileUrl, getPublishedArticleByIssue } from "../api/article.api";
 import { ENV } from "../utils/env";
 
 export default function PublishedArticleDetail() {
@@ -199,7 +199,7 @@ export default function PublishedArticleDetail() {
               </h3>
               {article?.manuscriptFile ? (
                 <a
-                  href={`${ENV.BACKEND_URL}/${article.manuscriptFile}`}
+                  href={getFileUrl(article.manuscriptFile)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition"

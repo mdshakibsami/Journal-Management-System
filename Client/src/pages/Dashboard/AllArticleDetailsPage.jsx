@@ -8,6 +8,7 @@ import {
   acceptArticle,
   requestRevision,
   rejectArticle,
+  getFileUrl,
 } from "../../api/article.api";
 import {
   FaSpinner,
@@ -382,7 +383,7 @@ export default function AllArticleDetailsPage() {
   }
 
   const manuscriptUrl = article.manuscriptFile
-    ? `${ENV.BACKEND_URL}/${article.manuscriptFile}`
+    ? getFileUrl(article.manuscriptFile)
     : null;
 
   return (

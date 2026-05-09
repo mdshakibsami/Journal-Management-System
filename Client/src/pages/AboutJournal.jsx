@@ -24,7 +24,7 @@ import {
   getLatestCallForPaperPdf,
   getCallForPaperPdfUrl,
 } from "../api/settings.api";
-import { getStaffInfo } from "../api/public.api";
+import { getStaffInfo, getFileUrl } from "../api/public.api";
 
 export default function AboutJournal() {
   const [settings, setSettings] = useState(null);
@@ -609,7 +609,7 @@ export default function AboutJournal() {
             <div className="flex flex-col items-center text-center py-4">
               {staffInfo.admin.profileImage ? (
                 <img
-                  src={`${ENV.BACKEND_URL}/${staffInfo.admin.profileImage}`}
+                  src={getFileUrl(staffInfo.admin.profileImage)}
                   alt={staffInfo.admin.name}
                   className="w-32 h-32 rounded-full object-cover shadow-lg mb-4"
                 />
@@ -652,7 +652,7 @@ export default function AboutJournal() {
                 >
                   {editor.profileImage ? (
                     <img
-                      src={`${ENV.BACKEND_URL}/${editor.profileImage}`}
+                      src={getFileUrl(editor.profileImage)}
                       alt={editor.name}
                       className="w-20 h-20 rounded-full object-cover mx-auto mb-4"
                     />

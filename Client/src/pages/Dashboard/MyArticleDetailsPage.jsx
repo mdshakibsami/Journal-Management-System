@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { myArticleDetails } from "../../api/article.api";
+import { myArticleDetails, getFileUrl } from "../../api/article.api";
 import {
   FaArrowLeft,
   FaCalendar,
@@ -63,7 +63,7 @@ export default function MyArticleDetailsPage() {
   }
 
   const manuscriptUrl = article.manuscriptFile
-    ? `${ENV.BACKEND_URL}/${article.manuscriptFile}`
+    ? getFileUrl(article.manuscriptFile)
     : null;
 
   return (
@@ -259,7 +259,7 @@ export default function MyArticleDetailsPage() {
                           </p>
                           {review.reviewFile && (
                             <a
-                              href={`${ENV.BACKEND_URL}/${review.reviewFile}`}
+                              href={getFileUrl(review.reviewFile)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-2 mt-3 text-sm text-amber-700 hover:text-amber-900"

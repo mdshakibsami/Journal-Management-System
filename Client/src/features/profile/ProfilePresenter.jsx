@@ -22,7 +22,7 @@ import { SiGooglescholar, SiLinkedin, SiResearchgate } from "react-icons/si";
 import { BsGlobe } from "react-icons/bs";
 import Loader from "../../components/Shared/Loader";
 import profileCover from "../../assets/about.jpg";
-import { roleRequest, emailChangeRequest } from "../../api/profile.api";
+import { roleRequest, emailChangeRequest, getFileUrl } from "../../api/profile.api";
 import { ENV } from "../../utils/env";
 
 export default function ProfilePresenter({
@@ -76,13 +76,7 @@ export default function ProfilePresenter({
 
   const avatarUrl = useMemo(() => {
     const image = profile?.profileImage;
-    if (!image) return null;
-    if (/^https?:\/\//i.test(image)) return image;
-
-    const backendUrl = ENV?.BACKEND_URL || "";
-    const normalized = image.replace(/^\//, "");
-    const base = backendUrl.replace(/\/$/, "");
-    return base ? `${base}/${normalized}` : `/${normalized}`;
+    return getFileUrl(image);
   }, [profile?.profileImage]);
 
   const openModal = () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getAllUsers, deleteUser } from "../../api/admin.api";
+import { getAllUsers, deleteUser, getFileUrl } from "../../api/admin.api";
 import {
   FaUser,
   FaTrash,
@@ -249,7 +249,7 @@ export default function Users() {
                         <div className="flex items-center gap-3">
                           {user.profileImage ? (
                             <img
-                              src={`${ENV.BACKEND_URL}/${user.profileImage}`}
+                              src={getFileUrl(user.profileImage)}
                               alt={user.name}
                               className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
                             />

@@ -1,4 +1,18 @@
 import axiosApi from "./axios.config";
+import { ENV } from "../utils/env.js";
+
+// ==================== URL HELPERS ====================
+// Handle both Cloudinary URLs and local file paths
+
+export const getFileUrl = (filePath) => {
+  if (!filePath) return "";
+  // If path is already an absolute URL (Cloudinary), return as-is
+  if (filePath.startsWith("http://") || filePath.startsWith("https://")) {
+    return filePath;
+  }
+  // For old local file paths, construct the full URL
+  return `${ENV.BACKEND_URL}/${filePath}`;
+};
 
 // Get all users (Editor/Admin) with pagination/search
 export const getAllUsers = (params = {}) => {
