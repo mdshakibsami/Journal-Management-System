@@ -34,7 +34,7 @@ console.log("I'm herer-----------")
   res
     .status(201)
     .json(
-      new ApiResponse(201, {}, "A verification token is sent to your email")
+      new ApiResponse(201, {}, "Account created and verified successfully")
     );
 });
 

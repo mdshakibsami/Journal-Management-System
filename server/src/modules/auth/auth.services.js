@@ -2,7 +2,6 @@ import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import sendingEmail from "../../utils/sendingEmail.js";
 
 // Shared Code
 const generateAccessAndRefreshTokens = async (userId) => {
@@ -44,6 +43,7 @@ const registerUserService = async (name, username, email, password) => {
     username: username.toLowerCase(),
     password,
     email,
+    isVerified: true,
   });
   console.log("After creating user")
   
@@ -56,35 +56,36 @@ const registerUserService = async (name, username, email, password) => {
     throw new ApiError(500, "Something went wrong while registering the user");
   }
   
-  const token = crypto.randomBytes(32).toString("hex");
-  const expireMinutes =
-  Number(process.env.RESET_VERIFY_PROFILE_TOKEN_EXPIRE_MINUTES) || 15;
-  const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
-  console.log("token",token,expireMinutes,expires)
-  
-  user.verificationToken = token;
-  user.verificationTokenExpires = expires;
-  const saveUser = await user.save({ validateBeforeSave: false });
+  // Email verification is disabled for now.
+  // const token = crypto.randomBytes(32).toString("hex");
+  // const expireMinutes =
+  // Number(process.env.RESET_VERIFY_PROFILE_TOKEN_EXPIRE_MINUTES) || 15;
+  // const expires = new Date(Date.now() + expireMinutes * 60 * 1000);
+  // console.log("token",token,expireMinutes,expires)
+  //
+  // user.verificationToken = token;
+  // user.verificationTokenExpires = expires;
+  // const saveUser = await user.save({ validateBeforeSave: false });
+  //
+  // console.log("user is saved ", saveUser)
+  //
+  // const options = {
+  //   email: user.email,
+  //   subject: "Verify your profile",
+  //   route: "verify",
+  //   token: token,
+  // };
+  // console.log("These are the options",options)
+  // try {
+  //   const afterEmail = await sendingEmail(options);
+  //   console.log("Email sent successfully:", afterEmail)
+  // } catch (emailError) {
+  //   console.error("❌ Email sending failed:", emailError.message);
+  //   console.error("Full error:", emailError);
+  //   throw new ApiError(500, `Email sending failed: ${emailError.message}`);
+  // }
 
-  console.log("user is saved ", saveUser)
-
-  const options = {
-    email: user.email,
-    subject: "Verify your profile",
-    route: "verify",
-    token: token,
-  };
-  console.log("These are the options",options)
-  try {
-    const afterEmail = await sendingEmail(options);
-    console.log("Email sent successfully:", afterEmail)
-  } catch (emailError) {
-    console.error("❌ Email sending failed:", emailError.message);
-    console.error("Full error:", emailError);
-    throw new ApiError(500, `Email sending failed: ${emailError.message}`);
-  }
-
-  return;
+  return createdUser;
 };
 
 const verifyAccountService = async (token) => {
