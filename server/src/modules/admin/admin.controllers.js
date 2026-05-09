@@ -10,6 +10,29 @@ import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 // ==================== CLOUDINARY IMPORTS ====================
 import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
 
+// ==================== FILE STORAGE MIGRATION ====================
+// IMPORTANT: This module has been migrated from local disk storage to Cloudinary
+//
+// AFFECTED FUNCTIONS:
+// 1. uploadProofCopyController - Proof copy PDF uploads
+//
+// OLD BEHAVIOR (Commented Out):
+// - Proof copies stored in: /server/uploads/article/
+// - Files stored with filename: req.file.filename
+// - Deletion used: fs.unlinkSync()
+//
+// NEW BEHAVIOR (Currently Active):
+// - Proof copies stored on Cloudinary: https://res.cloudinary.com/cloud_name/.../
+// - Files stored as Cloudinary URLs (secure_url)
+// - Deletion uses Cloudinary API via deleteFromCloudinary()
+// - Folder structure: /JMS/articles/proofCopies
+//
+// ACCESSING PROOF COPIES:
+// - Stored in Article.proofCopyFile field as Cloudinary URL
+// - API responses include the Cloudinary URL
+// - Frontend should use Cloudinary URLs directly
+// ============================================================
+
 //Create a volume
 const createIssueController = asyncHandler(async (req, res) => {
   const { volume, number, year, description } = req.body;

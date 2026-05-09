@@ -33,8 +33,14 @@ app.use(morgan("dev"));
 
 app.use(cookieParser());
 
-// ==================== Static Files (Uploads) =======================
+// ==================== Static Files (Uploads - LOCAL & CLOUDINARY) =======================
+// NOTE: Files are now primarily stored on Cloudinary. This static serve is kept as backup.
+// For new uploads, files are stored at: https://res.cloudinary.com/cloud_name/...
+// This line allows any old local files to still be served if they exist locally.
+// ==================== OLD CODE (Kept for Backward Compatibility) ====================
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+// ==================== NEW: All new files go to Cloudinary ====================
+// To access files: Use the Cloudinary URLs returned from API responses
 
 // =========================== API Routes ==========================
 

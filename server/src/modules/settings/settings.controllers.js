@@ -10,6 +10,26 @@ import Setting from "../../models/setting.model.js";
 // ==================== CLOUDINARY IMPORTS ====================
 import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
 
+// ==================== FILE STORAGE MIGRATION ====================
+// IMPORTANT: This module has been migrated from local disk storage to Cloudinary
+// 
+// OLD BEHAVIOR (Commented Out):
+// - Files were stored in: /server/uploads/cfp/
+// - Files were served via: /uploads/cfp/filename
+// - Deletion used: fs.unlinkSync()
+//
+// NEW BEHAVIOR (Currently Active):
+// - Files are stored on Cloudinary at: https://res.cloudinary.com/cloud_name/...
+// - Files are accessed via Cloudinary URLs (automatic redirects)
+// - Deletion uses Cloudinary API
+//
+// MIGRATION NOTES:
+// 1. All new PDF uploads go to Cloudinary
+// 2. Database stores Cloudinary URLs (not local paths)
+// 3. Old local files can still be served via /uploads static route (for backward compatibility)
+// 4. All new file access should use Cloudinary URLs from API responses
+// ============================================================
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -279,8 +299,20 @@ export const getCallForPaperPdf = asyncHandler(async (req, res) => {
   }
 
   // ==================== NEW CLOUDINARY REDIRECT ====================
-  // Since files are now on Cloudinary, we redirect to the Cloudinary URL
+  // Files are now stored on Cloudinary, so we redirect to the Cloudinary URL
+  // The URL is already stored in the database (either from old local path or new Cloudinary URL)
   res.redirect(latestPdf.path);
+  
+  // ==================== OLD LOCAL FILE SERVING (COMMENTED OUT) ====================
+  // This code was used to serve files from local disk storage
+  // Kept for reference and backup purposes
+  /*
+  const filePath = path.join(__dirname, "../../../", latestPdf.path);
+  if (!fs.existsSync(filePath)) {
+    throw new ApiError(404, "PDF file not found on server");
+  }
+  res.sendFile(filePath);
+  */
 });
 
 // Get latest Call for Paper PDF (metadata)
@@ -390,12 +422,28 @@ export const deleteCallForPaperPdf = asyncHandler(async (req, res) => {
 
   await settings.save();
 
+  // ==================== NEW CLOUDINARY DELETION ====================
+  if (filePath && filePath.includes("cloudinary.com")) {
+    try {
+      await deleteFromCloudinary(filePath, "raw");
+      console.log("File deleted from Cloudinary:", filePath);
+    } catch (err) {
+      console.error("Error deleting from Cloudinary:", err);
+      // Don't throw - continue even if deletion fails
+    }
+  }
+  
+  // ==================== OLD LOCAL FILE DELETION (COMMENTED OUT) ====================
+  // This code was used to delete files from local disk storage
+  // Kept for reference and backup purposes
+  /*
   if (filePath) {
     const absolutePath = path.join(__dirname, "../../../", filePath);
     if (fs.existsSync(absolutePath)) {
       fs.unlinkSync(absolutePath);
     }
   }
+  */
 
   return res
     .status(200)

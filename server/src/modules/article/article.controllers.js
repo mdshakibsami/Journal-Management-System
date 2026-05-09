@@ -13,6 +13,26 @@ import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 // ==================== CLOUDINARY IMPORTS ====================
 import { uploadFileToCloudinary } from "../../Cloudinary/index.js";
 
+// ==================== FILE STORAGE MIGRATION ====================
+// IMPORTANT: This module has been migrated from local disk storage to Cloudinary
+//
+// OLD BEHAVIOR (Commented Out):
+// - Manuscript files stored in: /server/uploads/article/
+// - Files stored as local paths: "uploads/article/filename.pdf"
+// - Deletion used: fs.unlinkSync()
+//
+// NEW BEHAVIOR (Currently Active):
+// - Manuscript files stored on Cloudinary: https://res.cloudinary.com/cloud_name/.../
+// - Files stored as Cloudinary URLs (secure_url)
+// - Deletion uses Cloudinary API via deleteFileIfExists()
+// - Folder structure: /JMS/articles/manuscripts (for manuscripts), /JMS/articles/proofCopies
+//
+// ACCESSING FILES:
+// - Manuscript files are accessed via API responses (manuscriptFile field contains Cloudinary URL)
+// - Frontend should use Cloudinary URLs directly, not /uploads routes
+// - No file serving endpoint needed - clients redirect to Cloudinary CDN
+// ============================================================
+
 // ##################### PUBLIC CONTROLLERS #########################################
 
 // Get all published articles (minimal info)

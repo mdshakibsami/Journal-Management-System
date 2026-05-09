@@ -1,3 +1,28 @@
+// ==================== CLOUDINARY FILE DELETION UTILITY ====================
+// IMPORTANT: This utility has been migrated from local disk deletion to Cloudinary
+//
+// OLD BEHAVIOR (Commented Out):
+// - Deleted files from local disk: fs.unlinkSync(absolutePath)
+// - Accepted local file paths
+// - Synchronous operation
+//
+// NEW BEHAVIOR (Currently Active):
+// - Deletes files from Cloudinary using Cloudinary API
+// - Accepts both Cloudinary URLs and public IDs
+// - Asynchronous operation (returns Promise)
+// - Gracefully handles errors without throwing
+//
+// USAGE:
+// - Old: deleteFileIfExists('uploads/article/file.pdf')
+// - New: await deleteFileIfExists('https://res.cloudinary.com/.../file.pdf')
+// - Or: await deleteFileIfExists('JMS/articles/manuscripts/file', 'raw')
+//
+// NOTES:
+// - This is now async - must be awaited
+// - Handles both old local paths (for backward compatibility) and new Cloudinary URLs
+// - Errors are logged but not thrown (won't crash the app)
+// ============================================================
+
 // ==================== OLD LOCAL FILE DELETION (COMMENTED OUT) ====================
 // This code was used to delete files from local disk storage.
 // It has been replaced with Cloudinary deletion.

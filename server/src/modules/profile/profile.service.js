@@ -8,6 +8,26 @@ import path from "path";
 // ==================== CLOUDINARY IMPORTS ====================
 import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
 
+// ==================== FILE STORAGE MIGRATION ====================
+// IMPORTANT: This module has been migrated from local disk storage to Cloudinary
+//
+// OLD BEHAVIOR (Commented Out):
+// - Profile images stored in: /server/uploads/profile/
+// - Files stored as local relative paths: "uploads/profile/avatar-timestamp.jpg"
+// - Deletion used: fs.unlinkSync()
+//
+// NEW BEHAVIOR (Currently Active):
+// - Profile images stored on Cloudinary: https://res.cloudinary.com/cloud_name/.../
+// - Files stored as Cloudinary URLs (secure_url)
+// - Deletion uses Cloudinary API
+// - Folder structure: /JMS/profiles
+//
+// ACCESSING PROFILE IMAGES:
+// - Stored in User.profileImage field as Cloudinary URL
+// - API responses include the Cloudinary URL
+// - Frontend can display images directly from Cloudinary URLs
+// ============================================================
+
 const getUserProfileServices = async (id) => {
   try {
     const projection =
