@@ -7,6 +7,9 @@ import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import Setting from "../../models/setting.model.js";
 
+// ==================== CLOUDINARY IMPORTS ====================
+import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -205,46 +208,57 @@ export const uploadCallForPaperPdf = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Please upload a PDF file");
   }
 
-  const filePath = `uploads/cfp/${req.file.filename}`;
+  try {
+    // ==================== NEW CLOUDINARY UPLOAD ====================
+    const uploadResult = await uploadFileToCloudinary(
+      req.file,
+      "JMS/cfp",
+      "raw"
+    );
 
-  let settings = await Setting.findOne();
+    const filePath = uploadResult.url;
 
-  if (!settings) {
-    settings = await Setting.create({
-      callForPaperPdf: filePath,
-      callForPaperPdfs: [
-        {
-          path: filePath,
-          originalName: req.file.originalname || req.file.filename,
-          uploadedAt: new Date(),
-        },
-      ],
-    });
-  } else {
-    if (!Array.isArray(settings.callForPaperPdfs)) {
-      settings.callForPaperPdfs = [];
+    let settings = await Setting.findOne();
+
+    if (!settings) {
+      settings = await Setting.create({
+        callForPaperPdf: filePath,
+        callForPaperPdfs: [
+          {
+            path: filePath,
+            originalName: req.file.originalname || req.file.filename,
+            uploadedAt: new Date(),
+          },
+        ],
+      });
+    } else {
+      if (!Array.isArray(settings.callForPaperPdfs)) {
+        settings.callForPaperPdfs = [];
+      }
+
+      settings.callForPaperPdfs.push({
+        path: filePath,
+        originalName: req.file.originalname || req.file.filename,
+        uploadedAt: new Date(),
+      });
+
+      // Keep latest path for backward compatibility
+      settings.callForPaperPdf = filePath;
+      await settings.save();
     }
 
-    settings.callForPaperPdfs.push({
-      path: filePath,
-      originalName: req.file.originalname || req.file.filename,
-      uploadedAt: new Date(),
-    });
-
-    // Keep latest path for backward compatibility
-    settings.callForPaperPdf = filePath;
-    await settings.save();
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { pdfPath: filePath },
+          "Call for Paper PDF uploaded successfully",
+        ),
+      );
+  } catch (error) {
+    throw new ApiError(500, "Error uploading CFP PDF: " + error.message);
   }
-
-  return res
-    .status(200)
-    .json(
-      new ApiResponse(
-        200,
-        { pdfPath: filePath },
-        "Call for Paper PDF uploaded successfully",
-      ),
-    );
 });
 
 // Get Call for Paper PDF
@@ -264,13 +278,9 @@ export const getCallForPaperPdf = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Call for Paper PDF not found");
   }
 
-  const filePath = path.join(__dirname, "../../../", latestPdf.path);
-
-  if (!fs.existsSync(filePath)) {
-    throw new ApiError(404, "PDF file not found on server");
-  }
-
-  res.sendFile(filePath);
+  // ==================== NEW CLOUDINARY REDIRECT ====================
+  // Since files are now on Cloudinary, we redirect to the Cloudinary URL
+  res.redirect(latestPdf.path);
 });
 
 // Get latest Call for Paper PDF (metadata)

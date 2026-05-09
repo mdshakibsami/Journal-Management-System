@@ -1,3 +1,7 @@
+// ==================== OLD LOCAL STORAGE SETUP (COMMENTED OUT) ====================
+// This code was used to store files locally on disk. It has been replaced with Cloudinary storage.
+// Kept for reference and backup purposes.
+/*
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -42,3 +46,10 @@ const upload = multer({
 });
 
 export default upload;
+*/
+
+// ==================== NEW CLOUDINARY SETUP ====================
+// Using Cloudinary for file storage instead of local disk storage
+import { uploadProfileCloudinary } from "../Cloudinary/index.js";
+
+export default uploadProfileCloudinary;

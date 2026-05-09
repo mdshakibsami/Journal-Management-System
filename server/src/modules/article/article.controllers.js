@@ -10,6 +10,9 @@ import { User } from "../../models/user.model.js";
 import { Review } from "../../models/review.model.js";
 import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 
+// ==================== CLOUDINARY IMPORTS ====================
+import { uploadFileToCloudinary } from "../../Cloudinary/index.js";
+
 // ##################### PUBLIC CONTROLLERS #########################################
 
 // Get all published articles (minimal info)
@@ -347,13 +350,8 @@ const submitArticleController = asyncHandler(async (req, res) => {
   const { title, abstract, keywords, authors } = req.body;
   const userId = req.user._id;
 
-  const deleteArticleResources = () => {
-    if (req.file) deleteFileIfExists(req.file.path);
-  };
-
   // --------- Validate required fields ---------
   if (!title || !abstract || !keywords || !authors) {
-    deleteArticleResources();
     throw new ApiError(400, "All fields are required.");
   }
   console.log("File", req.file);
@@ -361,20 +359,22 @@ const submitArticleController = asyncHandler(async (req, res) => {
   if (!req.file) {
     throw new ApiError(400, "Manuscript PDF is required. 22");
   }
+  
   try {
-    const manuscriptFile = req.file;
-
-    // --------- Store relative paths ---------
-    const manuscriptPath = path
-      .relative(process.cwd(), manuscriptFile.path)
-      .replace(/\\/g, "/");
+    // ==================== NEW CLOUDINARY UPLOAD ====================
+    const uploadResult = await uploadFileToCloudinary(
+      req.file,
+      "JMS/articles/manuscripts",
+      "raw" // PDFs are raw files
+    );
+    
+    const manuscriptUrl = uploadResult.url;
 
     // --------- Parse authors JSON array ---------
     let parsedAuthors = [];
     try {
       parsedAuthors = JSON.parse(authors);
     } catch (e) {
-      deleteArticleResources();
       throw new ApiError(400, "Invalid authors format (must be JSON array).");
     }
 
@@ -388,7 +388,7 @@ const submitArticleController = asyncHandler(async (req, res) => {
       title,
       abstract,
       keywords: parsedKeywords,
-      manuscriptFile: manuscriptPath,
+      manuscriptFile: manuscriptUrl, // Store Cloudinary URL
       authors: parsedAuthors,
       owner: { userId },
       status: "submitted",
@@ -414,8 +414,7 @@ const submitArticleController = asyncHandler(async (req, res) => {
         new ApiResponse(201, createdArticle, "Article submitted successfully"),
       );
   } catch (error) {
-    deleteArticleResources();
-    throw new ApiError(500, "Server error while submitting article.");
+    throw new ApiError(500, "Server error while submitting article: " + error.message);
   }
 });
 
@@ -455,11 +454,6 @@ const updateArticleController = asyncHandler(async (req, res) => {
     );
   }
 
-  // ---------- File cleanup helper ----------
-  const rollbackNewFiles = () => {
-    if (req.file) deleteFileIfExists(req.file.path);
-  };
-
   try {
     // ---------- Update fields safely ----------
     if (title) article.title = title;
@@ -474,7 +468,6 @@ const updateArticleController = asyncHandler(async (req, res) => {
       try {
         parsedAuthors = JSON.parse(authors);
       } catch (err) {
-        rollbackNewFiles();
         throw new ApiError(400, "Invalid authors format (must be JSON array).");
       }
       article.authors = parsedAuthors;
@@ -482,12 +475,20 @@ const updateArticleController = asyncHandler(async (req, res) => {
 
     // ---------- Replace manuscript if uploaded ----------
     if (req.file) {
-      deleteFileIfExists(article.manuscriptFile);
+      // ==================== NEW CLOUDINARY UPLOAD ====================
+      // Delete old file from Cloudinary
+      if (article.manuscriptFile) {
+        await deleteFileIfExists(article.manuscriptFile);
+      }
 
-      article.manuscriptFile = path
-        .relative(process.cwd(), req.file.path)
-        .replace(/\\/g, "/");
+      // Upload new file
+      const uploadResult = await uploadFileToCloudinary(
+        req.file,
+        "JMS/articles/manuscripts",
+        "raw"
+      );
 
+      article.manuscriptFile = uploadResult.url;
       article.version += 1;
     }
 
@@ -571,7 +572,6 @@ const updateArticleController = asyncHandler(async (req, res) => {
       ),
     );
   } catch (error) {
-    rollbackNewFiles();
     throw error;
   }
 });

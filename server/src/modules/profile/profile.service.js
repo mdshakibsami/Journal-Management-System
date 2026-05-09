@@ -5,6 +5,9 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 
+// ==================== CLOUDINARY IMPORTS ====================
+import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
+
 const getUserProfileServices = async (id) => {
   try {
     const projection =
@@ -97,30 +100,30 @@ const uploadAvatarService = async (userId, file) => {
   const user = await User.findById(userId).select("profileImage");
   if (!user) throw new ApiError(404, "User not found");
 
-  // Normalize stored path (relative to project root) to avoid absolute Windows paths leakage
-  const relativePath = path
-    .relative(process.cwd(), file.path)
-    .replace(/\\/g, "/");
-
-  if (user.profileImage && user.profileImage !== relativePath) {
-    const oldAbsPath = path.join(process.cwd(), user.profileImage);
-    if (fs.existsSync(oldAbsPath)) {
-      try {
-        fs.unlinkSync(oldAbsPath);
-      } catch (e) {}
-    }
-  }
-
-  console.log(relativePath);
-
   try {
-    user.profileImage = relativePath;
+    // ==================== NEW CLOUDINARY UPLOAD ====================
+    // Delete old profile image if exists
+    if (user.profileImage && user.profileImage.includes("cloudinary.com")) {
+      await deleteFromCloudinary(user.profileImage);
+    }
+
+    // Upload new avatar
+    const uploadResult = await uploadFileToCloudinary(
+      file,
+      "JMS/profiles",
+      "image"
+    );
+
+    const profileImageUrl = uploadResult.url;
+
+    // Save to database
+    user.profileImage = profileImageUrl;
     await user.save({ validateBeforeSave: false });
 
     // Return minimal payload so the client can update without another fetch
     return { profileImage: user.profileImage };
   } catch (err) {
-    throw new ApiError(500, "Server error during uploading avatar");
+    throw new ApiError(500, "Server error during uploading avatar: " + err.message);
   }
 };
 

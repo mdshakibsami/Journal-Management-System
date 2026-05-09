@@ -7,6 +7,9 @@ import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 
+// ==================== CLOUDINARY IMPORTS ====================
+import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
+
 //Create a volume
 const createIssueController = asyncHandler(async (req, res) => {
   const { volume, number, year, description } = req.body;
@@ -627,29 +630,36 @@ const uploadProofCopyController = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Only accepted articles can have proof copy");
   }
 
-  // Delete old proof copy if exists
-  if (article.proofCopyFile) {
-    const fileDeleting = await import("../../utils/fileDeleting.js");
-    try {
-      fileDeleting.default(article.proofCopyFile);
-    } catch (err) {
-      console.log("Error deleting old proof copy:", err);
+  try {
+    // ==================== NEW CLOUDINARY UPLOAD ====================
+    // Delete old proof copy if exists
+    if (article.proofCopyFile) {
+      await deleteFromCloudinary(article.proofCopyFile);
     }
+
+    // Upload new proof copy
+    const uploadResult = await uploadFileToCloudinary(
+      req.file,
+      "JMS/articles/proofCopies",
+      "raw"
+    );
+
+    // Update article with new proof copy
+    article.proofCopyFile = uploadResult.url;
+    article.history.push({
+      action: "Proof copy uploaded",
+      comment: `Proof copy file uploaded by editor`,
+      editorId: req.user?._id,
+    });
+
+    await article.save();
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, article, "Proof copy uploaded successfully"));
+  } catch (error) {
+    throw new ApiError(500, "Error uploading proof copy: " + error.message);
   }
-
-  // Update article with new proof copy
-  article.proofCopyFile = req.file.filename;
-  article.history.push({
-    action: "Proof copy uploaded",
-    comment: `Proof copy file: ${req.file.filename}`,
-    editorId: req.user?._id,
-  });
-
-  await article.save();
-
-  return res
-    .status(200)
-    .json(new ApiResponse(200, article, "Proof copy uploaded successfully"));
 });
 
 // Reject an article with email to author
