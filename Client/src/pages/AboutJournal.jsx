@@ -118,7 +118,7 @@ export default function AboutJournal() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: 'url("/about.jpg")' }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-800 opacity-85"></div>
+        <div className="absolute inset-0 bg-linear-to-r from-green-600 to-green-800 opacity-85"></div>
         <div className="relative max-w-11/12 mx-auto px-4 py-10 sm:py-12 md:py-16">
           <div className="flex items-center gap-3 mb-4">
             <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans">
@@ -181,7 +181,7 @@ export default function AboutJournal() {
               "Interdisciplinary studies related to the journal scope",
             ].map((area, index) => (
               <li key={index} className="flex items-center gap-2 text-gray-700">
-                <FaCheckCircle className="text-green-500 flex-shrink-0" />
+                <FaCheckCircle className="text-green-500 shrink-0" />
                 <span>{area}</span>
               </li>
             ))}
@@ -203,15 +203,15 @@ export default function AboutJournal() {
             </div>
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-gray-700">
-                <FaCheckCircle className="text-green-500 mt-1 flex-shrink-0" />
+                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
                 <span>Double-blind peer review process</span>
               </li>
               <li className="flex items-start gap-2 text-gray-700">
-                <FaCheckCircle className="text-green-500 mt-1 flex-shrink-0" />
+                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
                 <span>Minimum two independent reviewers per manuscript</span>
               </li>
               <li className="flex items-start gap-2 text-gray-700">
-                <FaCheckCircle className="text-green-500 mt-1 flex-shrink-0" />
+                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
                 <span>Ethical review practices strictly followed</span>
               </li>
             </ul>
@@ -298,7 +298,7 @@ export default function AboutJournal() {
               "Follows the journal's formatting guidelines",
             ].map((req, index) => (
               <li key={index} className="flex items-center gap-3 text-gray-700">
-                <FaCheckCircle className="text-green-500 flex-shrink-0" />
+                <FaCheckCircle className="text-green-500 shrink-0" />
                 <span>{req}</span>
               </li>
             ))}
@@ -355,7 +355,7 @@ export default function AboutJournal() {
                 key={item.num}
                 className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg"
               >
-                <span className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                <span className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold shrink-0">
                   {item.num}
                 </span>
                 <div>
@@ -542,21 +542,6 @@ export default function AboutJournal() {
           className="bg-white rounded-xl my-10   shadow-md p-5 sm:p-6 md:p-8 mb-8"
         >
           <div className="flex flex-col lg:flex-row  gap-6">
-            {/* PDF Preview */}
-            <div className="flex-1 bg-gray-100 rounded-lg border-2 border-red-500 overflow-hidden h-[500px] lg:h-[600px]">
-              {latestCfp?.path ? (
-                <iframe
-                  src={getCallForPaperPdfUrl(latestCfp.path)}
-                  className="w-full h-full"
-                  title="Call for Papers PDF"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-500">
-                  No Call for Papers PDF available
-                </div>
-              )}
-            </div>
-
             {/* Download Section */}
             <div className="flex flex-col justify-between w-full lg:w-64">
               <div>
@@ -578,6 +563,27 @@ export default function AboutJournal() {
                 <FaDownload />
                 Download PDF
               </button>
+            </div>
+
+            {/* PDF Preview */}
+            <div className="flex-1 bg-gray-100 rounded-lg border-2 border-red-500 overflow-hidden h-125 lg:h-150">
+              {latestCfp?.path ? (
+                <object
+                  data={getCallForPaperPdfUrl(latestCfp.path)}
+                  type="application/pdf"
+                  className="w-full h-full"
+                  aria-label="Call for Papers PDF preview"
+                >
+                  <div className="w-full h-full flex items-center justify-center text-gray-500 px-6 text-center">
+                    Your browser cannot display this PDF inline. Use the download
+                    button to open the Call for Papers document.
+                  </div>
+                </object>
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-500">
+                  No Call for Papers PDF available
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -614,7 +620,7 @@ export default function AboutJournal() {
                   className="w-32 h-32 rounded-full object-cover shadow-lg mb-4"
                 />
               ) : (
-                <div className="w-32 h-32 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center shadow-lg mb-4">
+                <div className="w-32 h-32 bg-linear-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center shadow-lg mb-4">
                   <FaUserTie className="text-5xl text-white" />
                 </div>
               )}

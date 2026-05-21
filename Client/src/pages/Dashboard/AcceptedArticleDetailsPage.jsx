@@ -5,6 +5,7 @@ import {
   FaDownload,
   FaCheckCircle,
   FaFile,
+  FaSpinner,
   FaUser,
   FaCalendar,
   FaTag,
@@ -49,7 +50,7 @@ export default function AcceptedArticleDetailsPage() {
     };
 
     fetchArticle();
-  }, [id, navigate]);
+  }, [id, navigate, showAlert]);
 
   const handleUploadProofCopy = () => {
     setProofError("");
