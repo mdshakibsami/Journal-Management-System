@@ -62,4 +62,4 @@ export const getCallForPaperPdfUrl = (path) => {
 };
 
 export const getCallForPaperPdfPreviewUrl = () =>
-  `${ENV.BACKEND_URL}/api/v1/settings/call-for-paper/pdf`;
+  `${ENV.API_BASE_URL}/settings/call-for-paper/pdf`;
