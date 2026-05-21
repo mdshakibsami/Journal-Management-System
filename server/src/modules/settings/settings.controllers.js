@@ -34,6 +34,38 @@ import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const getPdfBufferFromPath = async (pdfPath) => {
+  if (!pdfPath) {
+    throw new ApiError(404, "Call for Paper PDF not found");
+  }
+
+  if (pdfPath.startsWith("http://") || pdfPath.startsWith("https://")) {
+    const response = await fetch(pdfPath);
+
+    if (!response.ok) {
+      throw new ApiError(404, "Call for Paper PDF not found");
+    }
+
+    return {
+      buffer: Buffer.from(await response.arrayBuffer()),
+      contentType: response.headers.get("content-type") || "application/pdf",
+    };
+  }
+
+  const localFilePath = path.isAbsolute(pdfPath)
+    ? pdfPath
+    : path.join(process.cwd(), pdfPath);
+
+  if (!fs.existsSync(localFilePath)) {
+    throw new ApiError(404, "Call for Paper PDF not found");
+  }
+
+  return {
+    buffer: await fs.promises.readFile(localFilePath),
+    contentType: "application/pdf",
+  };
+};
+
 // Get settings
 export const getSettings = asyncHandler(async (req, res) => {
   let settings = await Setting.findOne();
@@ -299,21 +331,15 @@ export const getCallForPaperPdf = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Call for Paper PDF not found");
   }
 
-  // ==================== NEW CLOUDINARY REDIRECT ====================
-  // Files are now stored on Cloudinary, so we redirect to the Cloudinary URL
-  // The URL is already stored in the database (either from old local path or new Cloudinary URL)
-  res.redirect(latestPdf.path);
-  
-  // ==================== OLD LOCAL FILE SERVING (COMMENTED OUT) ====================
-  // This code was used to serve files from local disk storage
-  // Kept for reference and backup purposes
-  /*
-  const filePath = path.join(__dirname, "../../../", latestPdf.path);
-  if (!fs.existsSync(filePath)) {
-    throw new ApiError(404, "PDF file not found on server");
-  }
-  res.sendFile(filePath);
-  */
+  const { buffer, contentType } = await getPdfBufferFromPath(latestPdf.path);
+
+  res.setHeader("Content-Type", contentType);
+  res.setHeader(
+    "Content-Disposition",
+    `inline; filename="${latestPdf.originalName || "call-for-paper.pdf"}"`,
+  );
+  res.setHeader("Content-Length", buffer.length);
+  return res.status(200).send(buffer);
 });
 
 // Get latest Call for Paper PDF (metadata)

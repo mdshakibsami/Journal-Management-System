@@ -23,6 +23,7 @@ import {
   getPublicSettings,
   getLatestCallForPaperPdf,
   getCallForPaperPdfUrl,
+  getCallForPaperPdfPreviewUrl,
 } from "../api/settings.api";
 import { getStaffInfo, getFileUrl } from "../api/public.api";
 
@@ -568,17 +569,11 @@ export default function AboutJournal() {
             {/* PDF Preview */}
             <div className="flex-1 bg-gray-100 rounded-lg border-2 border-red-500 overflow-hidden h-125 lg:h-150">
               {latestCfp?.path ? (
-                <object
-                  data={getCallForPaperPdfUrl(latestCfp.path)}
-                  type="application/pdf"
-                  className="w-full h-full"
-                  aria-label="Call for Papers PDF preview"
-                >
-                  <div className="w-full h-full flex items-center justify-center text-gray-500 px-6 text-center">
-                    Your browser cannot display this PDF inline. Use the download
-                    button to open the Call for Papers document.
-                  </div>
-                </object>
+                <iframe
+                  src={getCallForPaperPdfPreviewUrl()}
+                  title="Call for Papers PDF"
+                  className="w-full h-full border-0"
+                />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-500">
                   No Call for Papers PDF available

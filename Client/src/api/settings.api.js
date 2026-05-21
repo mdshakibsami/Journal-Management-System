@@ -51,6 +51,7 @@ export const deleteCallForPaperPdf = async (id) => {
 // OLD: Prepend BACKEND_URL to local path (kept for backward compatibility)
 export const getCallForPaperPdfUrl = (path) => {
   if (!path) return "";
+
   // If path is already an absolute URL (Cloudinary), return as-is
   if (path.startsWith("http://") || path.startsWith("https://")) {
     return path;
@@ -59,3 +60,6 @@ export const getCallForPaperPdfUrl = (path) => {
   // For old local file paths, construct the full URL
   return `${ENV.BACKEND_URL}/${path}`;
 };
+
+export const getCallForPaperPdfPreviewUrl = () =>
+  `${ENV.BACKEND_URL}/api/v1/settings/call-for-paper/pdf`;
