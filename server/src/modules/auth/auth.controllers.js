@@ -13,6 +13,17 @@ import {
   verifyAccountService,
 } from "./auth.services.js";
 
+const getAuthCookieOptions = (maxAge) => {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    maxAge,
+  };
+};
+
 const registerUserController = asyncHandler(async (req, res) => {
   const { name, username, email, password } = req.body;
   console.log(req.body)
@@ -76,18 +87,11 @@ const loginUserController = asyncHandler(async (req, res) => {
     parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) ||
     7 * 24 * 60 * 60 * 1000; // 7 days default
 
-  const options = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "none",
-    maxAge: accessTokenMaxAge,
-  };
-
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
+    .cookie("accessToken", accessToken, getAuthCookieOptions(accessTokenMaxAge))
     .cookie("refreshToken", refreshToken, {
-      ...options,
+      ...getAuthCookieOptions(refreshTokenMaxAge),
       maxAge: refreshTokenMaxAge,
     })
     .json(new ApiResponse(200, { user }, "User logged in successfully"));
@@ -127,7 +131,7 @@ const logoutController = asyncHandler(async (req, res) => {
   const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "none",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   };
 
   return res
@@ -157,19 +161,11 @@ const refreshAccessTokenController = asyncHandler(async (req, res) => {
       parseInt(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE) ||
       7 * 24 * 60 * 60 * 1000; // 7 days default
 
-    const options = {
-      httpOnly: true,
-      // secure: process.env.NODE_ENV === "production",
-      secure: true,
-      sameSite: "none",
-      maxAge: accessTokenMaxAge,
-    };
-
     return res
       .status(200)
-      .cookie("accessToken", accessToken, options)
+      .cookie("accessToken", accessToken, getAuthCookieOptions(accessTokenMaxAge))
       .cookie("refreshToken", newRefreshToken, {
-        ...options,
+        ...getAuthCookieOptions(refreshTokenMaxAge),
         maxAge: refreshTokenMaxAge,
       })
       .json(new ApiResponse(200, {}, "Access token refreshed"));

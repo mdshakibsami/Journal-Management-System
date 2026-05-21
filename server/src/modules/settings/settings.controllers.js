@@ -8,7 +8,8 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import Setting from "../../models/setting.model.js";
 
 // ==================== CLOUDINARY IMPORTS ====================
-import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
+import { uploadFileToCloudinary } from "../../Cloudinary/index.js";
+import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 
 // ==================== FILE STORAGE MIGRATION ====================
 // IMPORTANT: This module has been migrated from local disk storage to Cloudinary
@@ -425,7 +426,7 @@ export const deleteCallForPaperPdf = asyncHandler(async (req, res) => {
   // ==================== NEW CLOUDINARY DELETION ====================
   if (filePath && filePath.includes("cloudinary.com")) {
     try {
-      await deleteFromCloudinary(filePath, "raw");
+      await deleteFileIfExists(filePath, "raw");
       console.log("File deleted from Cloudinary:", filePath);
     } catch (err) {
       console.error("Error deleting from Cloudinary:", err);

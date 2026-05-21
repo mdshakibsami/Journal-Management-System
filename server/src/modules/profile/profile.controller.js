@@ -4,9 +4,10 @@ import { User } from "../../models/user.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 import mongoose from "mongoose";
 import sendingEmail from "../../utils/sendingEmail.js";
+import { deleteFileIfExists } from "../../utils/fileDeleting.js";
+import { uploadFileToCloudinary } from "../../Cloudinary/index.js";
 import {
   getUserProfileServices,
   updateUserProfileService,
@@ -258,8 +259,11 @@ const updateArticleController = asyncHandler(async (req, res) => {
   }
 
   // ---------- File cleanup helper ----------
-  const rollbackNewFiles = () => {
-    if (req.file) deleteFileIfExists(req.file.path);
+  let uploadedManuscriptUrl = null;
+  const rollbackNewFiles = async () => {
+    if (uploadedManuscriptUrl) {
+      await deleteFileIfExists(uploadedManuscriptUrl, "raw");
+    }
   };
 
   try {
@@ -276,7 +280,7 @@ const updateArticleController = asyncHandler(async (req, res) => {
       try {
         parsedAuthors = JSON.parse(authors);
       } catch (err) {
-        rollbackNewFiles();
+        await rollbackNewFiles();
         throw new ApiError(400, "Invalid authors format (must be JSON array).");
       }
       article.authors = parsedAuthors;
@@ -285,7 +289,14 @@ const updateArticleController = asyncHandler(async (req, res) => {
     // ---------- Replace manuscript if uploaded ----------
     if (req.file) {
       const oldManuscript = article.manuscriptFile;
-      article.manuscriptFile = req.file.path;
+      const uploadResult = await uploadFileToCloudinary(
+        req.file,
+        "JMS/articles/manuscripts",
+        "raw",
+      );
+
+      uploadedManuscriptUrl = uploadResult.url;
+      article.manuscriptFile = uploadResult.url;
 
       // Increment version on manuscript update
       article.version += 1;
@@ -293,9 +304,9 @@ const updateArticleController = asyncHandler(async (req, res) => {
       // Try to save, rollback on failure
       try {
         await article.save();
-        deleteFileIfExists(oldManuscript);
+        await deleteFileIfExists(oldManuscript);
       } catch (err) {
-        rollbackNewFiles();
+        await rollbackNewFiles();
         throw err;
       }
     } else {
@@ -307,7 +318,7 @@ const updateArticleController = asyncHandler(async (req, res) => {
       .status(200)
       .json(new ApiResponse(200, article, "Article updated successfully"));
   } catch (error) {
-    rollbackNewFiles();
+    await rollbackNewFiles();
     throw error;
   }
 });
@@ -334,7 +345,7 @@ const deleteArticleController = asyncHandler(async (req, res) => {
 
   // ---------- Delete manuscript file ----------
   if (article.manuscriptFile) {
-    deleteFileIfExists(article.manuscriptFile);
+    await deleteFileIfExists(article.manuscriptFile);
   }
 
   // ---------- Delete article ----------

@@ -8,7 +8,8 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import sendingGeneralEmail from "../../utils/sendingGeneralEmail.js";
 
 // ==================== CLOUDINARY IMPORTS ====================
-import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
+import { uploadFileToCloudinary } from "../../Cloudinary/index.js";
+import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 
 // ==================== FILE STORAGE MIGRATION ====================
 // IMPORTANT: This module has been migrated from local disk storage to Cloudinary
@@ -657,7 +658,7 @@ const uploadProofCopyController = asyncHandler(async (req, res) => {
     // ==================== NEW CLOUDINARY UPLOAD ====================
     // Delete old proof copy if exists
     if (article.proofCopyFile) {
-      await deleteFromCloudinary(article.proofCopyFile);
+        await deleteFileIfExists(article.proofCopyFile, "raw");
     }
 
     // Upload new proof copy

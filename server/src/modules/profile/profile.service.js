@@ -6,7 +6,8 @@ import fs from "fs";
 import path from "path";
 
 // ==================== CLOUDINARY IMPORTS ====================
-import { uploadFileToCloudinary, deleteFromCloudinary } from "../../Cloudinary/index.js";
+import { uploadFileToCloudinary } from "../../Cloudinary/index.js";
+import { deleteFileIfExists } from "../../utils/fileDeleting.js";
 
 // ==================== FILE STORAGE MIGRATION ====================
 // IMPORTANT: This module has been migrated from local disk storage to Cloudinary
@@ -124,7 +125,7 @@ const uploadAvatarService = async (userId, file) => {
     // ==================== NEW CLOUDINARY UPLOAD ====================
     // Delete old profile image if exists
     if (user.profileImage && user.profileImage.includes("cloudinary.com")) {
-      await deleteFromCloudinary(user.profileImage);
+      await deleteFileIfExists(user.profileImage, "image");
     }
 
     // Upload new avatar
