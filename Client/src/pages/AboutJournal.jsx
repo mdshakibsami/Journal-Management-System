@@ -31,6 +31,7 @@ export default function AboutJournal() {
   const [settings, setSettings] = useState(null);
   const [staffInfo, setStaffInfo] = useState({ admin: null, editors: [] });
   const [latestCfp, setLatestCfp] = useState(null);
+  const [previewPdfUrl, setPreviewPdfUrl] = useState("");
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -68,6 +69,46 @@ export default function AboutJournal() {
     };
     fetchLatestCfp();
   }, []);
+
+  useEffect(() => {
+    let objectUrl = "";
+    let isActive = true;
+
+    const loadPreview = async () => {
+      if (!latestCfp?.path) {
+        setPreviewPdfUrl("");
+        return;
+      }
+
+      try {
+        const response = await fetch(getCallForPaperPdfPreviewUrl());
+        if (!response.ok) {
+          throw new Error("Failed to load CFP preview");
+        }
+
+        const blob = await response.blob();
+        objectUrl = URL.createObjectURL(blob);
+
+        if (isActive) {
+          setPreviewPdfUrl(objectUrl);
+        }
+      } catch (error) {
+        console.error("Failed to load CFP preview:", error);
+        if (isActive) {
+          setPreviewPdfUrl("");
+        }
+      }
+    };
+
+    loadPreview();
+
+    return () => {
+      isActive = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [latestCfp?.path]);
 
   const handleDownloadPDF = async () => {
     try {
@@ -568,15 +609,17 @@ export default function AboutJournal() {
 
             {/* PDF Preview */}
             <div className="flex-1 bg-gray-100 rounded-lg border-2 border-red-500 overflow-hidden h-125 lg:h-150">
-              {latestCfp?.path ? (
+              {previewPdfUrl ? (
                 <iframe
-                  src={getCallForPaperPdfPreviewUrl()}
+                  src={previewPdfUrl}
                   title="Call for Papers PDF"
                   className="w-full h-full border-0"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-500">
-                  No Call for Papers PDF available
+                  {latestCfp?.path
+                    ? "Loading Call for Papers PDF preview..."
+                    : "No Call for Papers PDF available"}
                 </div>
               )}
             </div>

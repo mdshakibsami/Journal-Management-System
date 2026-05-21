@@ -48,7 +48,6 @@ const getPdfBufferFromPath = async (pdfPath) => {
 
     return {
       buffer: Buffer.from(await response.arrayBuffer()),
-      contentType: response.headers.get("content-type") || "application/pdf",
     };
   }
 
@@ -62,7 +61,6 @@ const getPdfBufferFromPath = async (pdfPath) => {
 
   return {
     buffer: await fs.promises.readFile(localFilePath),
-    contentType: "application/pdf",
   };
 };
 
@@ -331,9 +329,9 @@ export const getCallForPaperPdf = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Call for Paper PDF not found");
   }
 
-  const { buffer, contentType } = await getPdfBufferFromPath(latestPdf.path);
+  const { buffer } = await getPdfBufferFromPath(latestPdf.path);
 
-  res.setHeader("Content-Type", contentType);
+  res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
     `inline; filename="${latestPdf.originalName || "call-for-paper.pdf"}"`,
