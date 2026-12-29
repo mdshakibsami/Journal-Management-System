@@ -8,6 +8,13 @@ const ReviewSchema = new mongoose.Schema(
       required: true,
     },
 
+    version: {
+      type: Number,
+      required: true,
+      default: 1,
+      min: 1,
+    },
+
     reviewerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -31,6 +38,11 @@ const ReviewSchema = new mongoose.Schema(
     isCompleted: { type: Boolean, default: false },
   },
   { timestamps: true },
+);
+
+ReviewSchema.index(
+  { articleId: 1, reviewerId: 1, version: 1 },
+  { unique: true },
 );
 
 export const Review = mongoose.model("Review", ReviewSchema);

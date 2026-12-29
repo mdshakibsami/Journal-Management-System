@@ -5,21 +5,34 @@ import {
   verifyJWT,
 } from "../../middlewares/authMiddleware.js";
 import uploadArticle from "../../middlewares/multer.article.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  createIssueSchema,
+  idParamsSchema,
+  publishArticleSchema,
+} from "../../validation/schemas.js";
 import {
   assignReviewersController,
-  createIssueController,
+  getRecommendedReviewersController,
+  removeReviewerController,
+} from "./admin.reviewers.controllers.js";
+import {
+  getAllUsersController,
   deleteUserController,
+} from "./admin.users.controllers.js";
+import {
+  getUsersWithPendingRoleRequestsController,
+  handleRoleRequestController,
+} from "./admin.roles.controllers.js";
+import {
+  createIssueController,
+  getAllIssueIdsController,
   getAcceptedArticlesController,
   getAcceptedArticlesDetailsController,
   uploadProofCopyController,
-  getAllIssueIdsController,
-  getAllUsersController,
-  getRecommendedReviewersController,
-  getUsersWithPendingRoleRequestsController,
-  handleRoleRequestController,
   publishArticleToIssueController,
-  removeReviewerController,
-} from "./admin.controllers.js";
+  rejectArticleController,
+} from "./admin.production.controllers.js";
 
 const router = express.Router();
 
@@ -78,7 +91,13 @@ router.patch(
 );
 
 // Create a new issue
-router.post("/create-issue", verifyJWT, adminMiddleware, createIssueController);
+router.post(
+  "/create-issue",
+  verifyJWT,
+  adminMiddleware,
+  validate({ body: createIssueSchema }),
+  createIssueController,
+);
 
 // Get all the issues
 router.get("/all-issues", verifyJWT, adminMiddleware, getAllIssueIdsController);
@@ -114,7 +133,16 @@ router.put(
   "/:id/publish",
   verifyJWT,
   adminMiddleware,
+  validate({ params: idParamsSchema, body: publishArticleSchema }),
   publishArticleToIssueController,
+);
+
+// Editor/Admin: Reject an article with a message to the author
+router.put(
+  "/:id/reject",
+  verifyJWT,
+  editorOrAdminMiddleware,
+  rejectArticleController,
 );
 
 export default router;

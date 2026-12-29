@@ -1,4 +1,8 @@
-// import nodemailer from "nodemailer";
+import {
+  isEmailDeliveryEnabled,
+  sendEmail,
+  verifyEmailTransport,
+} from "./emailClient.js";
 
 export const verifyEmailTemplate = ({ appName, userEmail, verifyUrl }) => {
   return `
@@ -89,69 +93,28 @@ export const verifyEmailTemplate = ({ appName, userEmail, verifyUrl }) => {
 
 const sendingEmail = async (options) => {
   if (!options.email) throw new Error("Recipient email is required");
+  if (!isEmailDeliveryEnabled()) {
+    return { skipped: true, email: options.email, subject: options.subject };
+  }
 
-  // Email delivery is temporarily disabled.
-  // The original SMTP transport and sendMail flow is intentionally left commented
-  // so the application can keep working without relying on Render email delivery.
-  //
-  // console.log("EMAIL_HOST", process.env.EMAIL_HOST);
-  // console.log("EMAIL_PORT", process.env.EMAIL_PORT);
-  // console.log("EMAIL_USER", process.env.EMAIL_USER);
-  // console.log("BASE_URL", process.env.BASE_URL);
-  //
-  // const transporter = nodemailer.createTransport({
-  //   host: process.env.EMAIL_HOST,
-  //   port: Number(process.env.EMAIL_PORT) || 587,
-  //   secure: Number(process.env.EMAIL_PORT) === 465,
-  //   auth: {
-  //     user: process.env.EMAIL_USER,
-  //     pass: process.env.EMAIL_PASS,
-  //   },
-  //   connectionTimeout: 5000,
-  //   socketTimeout: 5000,
-  // });
-  //
-  // const verifyUrl = `${process.env.BASE_URL}/api/v1/auth/${options.route}/${options.token}`;
-  //
-  // const info = await transporter.sendMail({
-  //   from: process.env.EMAIL_USER,
-  //   to: options.email,
-  //   subject: options.subject,
-  //   html: verifyEmailTemplate({
-  //     appName: "Journal of Nazrul University",
-  //     userEmail: options.email,
-  //     verifyUrl,
-  //   }),
-  // });
-  // return info;
+  const routeGroup = ["change-email-verify", "new-email-verify"].includes(
+    options.route,
+  )
+    ? "profile"
+    : "auth";
+  const verifyUrl = `${process.env.BASE_URL}/api/v1/${routeGroup}/${options.route}/${options.token}`;
 
-  return { skipped: true, email: options.email, subject: options.subject };
+  return sendEmail({
+    to: options.email,
+    subject: options.subject,
+    html: verifyEmailTemplate({
+      appName: "Journal of Nazrul University",
+      userEmail: options.email,
+      verifyUrl,
+    }),
+  });
 };
 
 export default sendingEmail;
 
-// const options = {
-//   email,
-//   subject,
-//   route,
-//   token,
-//   userId,
-// };
-
-export const verifySmtp = async () => {
-  // SMTP verification is disabled together with email delivery.
-  // const transporter = nodemailer.createTransport({
-  //   host: process.env.EMAIL_HOST,
-  //   port: Number(process.env.EMAIL_PORT) || 587,
-  //   secure: Number(process.env.EMAIL_PORT) === 465,
-  //   auth: {
-  //     user: process.env.EMAIL_USER,
-  //     pass: process.env.EMAIL_PASS,
-  //   },
-  //   connectionTimeout: 10000,
-  //   socketTimeout: 10000,
-  // });
-  //
-  // await transporter.verify();
-  return { ok: true, skipped: true };
-};
+export const verifySmtp = () => verifyEmailTransport();

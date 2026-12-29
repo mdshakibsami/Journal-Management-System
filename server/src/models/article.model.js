@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { ARTICLE_STATUS, ARTICLE_STATUS_VALUES } from "../constants/articleStatus.js";
 
 const ArticleSchema = new mongoose.Schema(
   {
@@ -39,17 +40,8 @@ const ArticleSchema = new mongoose.Schema(
     // Status Lifecycle
     status: {
       type: String,
-      enum: [
-        "submitted",
-        "editor_assigned",
-        "under_review",
-        "revision_required",
-        "revised",
-        "accepted",
-        "rejected",
-        "published",
-      ],
-      default: "submitted",
+      enum: ARTICLE_STATUS_VALUES,
+      default: ARTICLE_STATUS.SUBMITTED,
     },
 
     assignedReviewers: [

@@ -4,12 +4,10 @@ import { ApiError } from "../utils/ApiError.js";
  * Global error handler middleware for Express (MongoDB/Mongoose aware)
  */
 const errorHandler = (err, req, res, next) => {
-  // If headers already sent, delegate to default Express handler
   if (res.headersSent) return next(err);
 
   const isDev = process.env.NODE_ENV === "development";
 
-  // Helper to build a consistent payload
   const buildPayload = (message, errors = []) => ({
     success: false,
     message: message || "Internal Server Error",
@@ -18,12 +16,25 @@ const errorHandler = (err, req, res, next) => {
     ...(isDev && { stack: err.stack }),
   });
 
-  // ApiError (our own operational errors)
   if (err instanceof ApiError) {
-    return res.status(err.statusCode).json(buildPayload(err.message, err.errors));
+    return res
+      .status(err.statusCode)
+      .json(buildPayload(err.message, err.errors));
   }
 
-  // JWT errors
+  if (err.name === "MulterError") {
+    const statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded file is too large"
+        : err.message || "File upload failed";
+    return res.status(statusCode).json(buildPayload(message));
+  }
+
+  if (err.name === "FileValidationError") {
+    return res.status(400).json(buildPayload(err.message));
+  }
+
   if (err.name === "JsonWebTokenError") {
     return res.status(401).json(buildPayload("Invalid token"));
   }
@@ -31,7 +42,6 @@ const errorHandler = (err, req, res, next) => {
     return res.status(401).json(buildPayload("Token expired"));
   }
 
-  // Mongoose ValidationError
   if (err.name === "ValidationError") {
     const details = Object.values(err.errors || {}).map((e) => ({
       path: e.path,
@@ -42,7 +52,6 @@ const errorHandler = (err, req, res, next) => {
     return res.status(400).json(buildPayload("Validation failed", details));
   }
 
-  // Mongoose CastError (e.g., invalid ObjectId)
   if (err.name === "CastError") {
     const detail = {
       path: err.path,
@@ -50,10 +59,11 @@ const errorHandler = (err, req, res, next) => {
       kind: err.kind,
       value: err.value,
     };
-    return res.status(400).json(buildPayload("Invalid parameter", detail));
+    return res
+      .status(400)
+      .json(buildPayload("Invalid parameter", detail));
   }
 
-  // Mongo duplicate key error
   if (err.code === 11000) {
     const fields = Object.keys(err.keyValue || {});
     const details = fields.map((f) => ({
@@ -62,24 +72,35 @@ const errorHandler = (err, req, res, next) => {
       value: err.keyValue?.[f],
       code: 11000,
     }));
-    return res.status(409).json(buildPayload("Duplicate key error", details));
+    return res
+      .status(409)
+      .json(buildPayload("Duplicate key error", details));
   }
 
-  // General MongoServerError (other codes)
   if (err.name === "MongoServerError") {
     return res
       .status(500)
-      .json(buildPayload(err.message || "Database error occurred"));
+      .json(
+        buildPayload(
+          isDev
+            ? err.message || "Database error occurred"
+            : "Internal Server Error",
+        ),
+      );
   }
 
-  // Mongoose VersionError (optimistic concurrency)
   if (err.name === "VersionError") {
     return res.status(409).json(buildPayload("Document update conflict"));
   }
 
-  // Default fallthrough
-  const status = err.statusCode && Number.isInteger(err.statusCode) ? err.statusCode : 500;
-  return res.status(status).json(buildPayload(err.message));
+  const status =
+    err.statusCode && Number.isInteger(err.statusCode) ? err.statusCode : 500;
+  const message =
+    status >= 500 && !isDev
+      ? "Internal Server Error"
+      : err.message || "Internal Server Error";
+
+  return res.status(status).json(buildPayload(message));
 };
 
 export default errorHandler;

@@ -8,8 +8,11 @@ export const captchaMiddleware = async (req, _res, next) => {
     return next(new ApiError(400, "Captcha is required"));
   }
 
+  if (process.env.NODE_ENV === "test") {
+    return next();
+  }
+
   const isHuman = await verifyCaptcha(captchaToken);
-  console.log("Capcha Token",isHuman);
 
   if (!isHuman) {
     return next(new ApiError(400, "Captcha verification failed"));

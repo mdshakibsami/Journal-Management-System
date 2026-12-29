@@ -2,6 +2,7 @@ import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import jwt from "jsonwebtoken";
+import { ROLES } from "../constants/roles.js";
 
 export const verifyJWT = asyncHandler(async (req, _, next) => {
   const token =
@@ -26,7 +27,7 @@ export const verifyJWT = asyncHandler(async (req, _, next) => {
 
 // Must run after verifyJWT
 export const adminMiddleware = (req, _, next) => { 
-  if (!req.user || req.user.role !== "admin") {
+  if (!req.user || req.user.role !== ROLES.ADMIN) {
     throw new ApiError(403, "Your are not authorized to perform this action");
   }
   next();
@@ -37,9 +38,9 @@ export const editorOrAdminMiddleware = (req, _, next) => {
   if (!req.user) {
     throw new ApiError(403, "Unauthorized");
   }
-  if (req.user.role === "admin") return next();
+  if (req.user.role === ROLES.ADMIN) return next();
 
-  if (req.user.role === "editor") return next();
+  if (req.user.role === ROLES.EDITOR) return next();
 
   throw new ApiError(403, "Only editors or admins can perform this action ");
 };

@@ -1,33 +1,43 @@
 import express from "express";
 
 import {
-  submitArticleController,
   getAllArticlesController,
+  getArticlesByIssueController,
+  getLatestArticlesForHomeController,
+  getLatestIssueController,
+  getLatestIssuesForHomeController,
+  getPublicSingleArticleController,
+  getPublishedArticleByIssueController,
+  getPublishedArticleDetailController,
+  getPublishedArticlesController,
+  getAllIssuesController,
+} from "./article.public.controllers.js";
+import {
+  submitArticleController,
   updateArticleController,
+} from "./article.author.controllers.js";
+import {
+  editReviewController,
   getArticleReviewersController,
   submitReviewController,
-  editReviewController,
-  acceptArticleController,
-  requestRevisionController,
-  getPublishedArticlesController,
-  getPublishedArticleDetailController,
-  getPublicSingleArticleController,
-  deleteArticleController,
-  getMyAssignedArticlesController,
+} from "./article.reviews.controllers.js";
+import {
   getAssignedArticleDetailsController,
+  getMyAssignedArticlesController,
   respondToReviewInvitationController,
-  getAllIssuesController,
-  getLatestIssueController,
-  getArticlesByIssueController,
-  getPublishedArticleByIssueController,
-  getLatestIssuesForHomeController,
-  getLatestArticlesForHomeController,
-} from "./article.controllers.js";
+} from "./article.invitations.controllers.js";
+import {
+  acceptArticleController,
+  deleteArticleController,
+  requestRevisionController,
+} from "./article.editorial.controllers.js";
 import {
   editorOrAdminMiddleware,
   verifyJWT,
 } from "../../middlewares/authMiddleware.js";
 import uploadArticle from "../../middlewares/multer.article.js";
+import { validate } from "../../middlewares/validate.js";
+import { submitArticleSchema } from "../../validation/schemas.js";
 
 const router = express.Router();
 
@@ -65,6 +75,7 @@ router.post(
   "/submit",
   verifyJWT,
   uploadArticle.single("manuscript"),
+  validate({ body: submitArticleSchema }),
   submitArticleController,
 );
 

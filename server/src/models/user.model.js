@@ -1,6 +1,13 @@
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
+import { randomUUID } from "crypto";
+import {
+  ALL_ROLES,
+  REQUESTABLE_ROLES,
+  ROLE_REQUEST_STATUS,
+  ROLES,
+} from "../constants/roles.js";
 
 // ========================= Sub-schemas ========================= //
 
@@ -8,14 +15,14 @@ const roleRequestSchema = new mongoose.Schema(
   {
     requestedRole: {
       type: String,
-      enum: ["reviewer", "editor"],
+      enum: REQUESTABLE_ROLES,
       required: true,
     },
     reason: { type: String, trim: true },
     status: {
       type: String,
-      enum: ["pending", "approved", "rejected"],
-      default: "pending",
+      enum: Object.values(ROLE_REQUEST_STATUS),
+      default: ROLE_REQUEST_STATUS.PENDING,
     },
     requestedAt: { type: Date, default: Date.now },
     reviewedAt: { type: Date },
@@ -64,8 +71,8 @@ const userSchema = new mongoose.Schema(
     // ---------- Access Control ----------
     role: {
       type: String,
-      enum: ["author", "reviewer", "editor", "admin"],
-      default: "author",
+      enum: ALL_ROLES,
+      default: ROLES.AUTHOR,
     },
     isActive: { type: Boolean, default: true },
     isBanned: { type: Boolean, default: false },
@@ -123,6 +130,7 @@ userSchema.methods.generateAccessToken = function () {
       username: this.username,
       email: this.email,
       role: this.role,
+      jti: randomUUID(),
     },
     process.env.ACCESS_TOKEN_SECRET,
     { expiresIn: process.env.ACCESS_TOKEN_EXPIRY }
@@ -130,9 +138,13 @@ userSchema.methods.generateAccessToken = function () {
 };
 
 userSchema.methods.generateRefreshToken = function () {
-  return jwt.sign({ _id: this._id }, process.env.REFRESH_TOKEN_SECRET, {
-    expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
-  });
+  return jwt.sign(
+    { _id: this._id, jti: randomUUID() },
+    process.env.REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
+    },
+  );
 };
 
 export const User = mongoose.model("User", userSchema);

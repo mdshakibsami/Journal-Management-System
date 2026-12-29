@@ -3,6 +3,11 @@ import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import sendingEmail, { verifySmtp } from "../../utils/sendingEmail.js";
+import { isEmailDeliveryEnabled } from "../../utils/emailClient.js";
+import {
+  isValidPassword,
+  PASSWORD_REQUIREMENTS_MESSAGE,
+} from "../../utils/password.js";
 import {
   loginUserService,
   refreshAccessTokenService,
@@ -26,27 +31,19 @@ const getAuthCookieOptions = (maxAge) => {
 
 const registerUserController = asyncHandler(async (req, res) => {
   const { name, username, email, password } = req.body;
-  console.log(req.body)
   if (!name || !username || !email || !password) {
     throw new ApiError(400, "All fields are required");
   }
 
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-
-  if (!passwordRegex.test(password)) {
-    throw new ApiError(
-      400,
-      "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 lowercase letter, and 1 number"
-    );
+  if (!isValidPassword(password)) {
+    throw new ApiError(400, PASSWORD_REQUIREMENTS_MESSAGE);
   }
-console.log("I'm herer-----------")
-  const result = await registerUserService(name, username, email, password);
-  console.log("HUrrrrrrreeeeeeeeeeeeee final result",result)
-  res
-    .status(201)
-    .json(
-      new ApiResponse(201, {}, "Account created and verified successfully")
-    );
+
+  await registerUserService(name, username, email, password);
+  const message = isEmailDeliveryEnabled()
+    ? "Account created. Please verify your email."
+    : "Account created and verified successfully";
+  return res.status(201).json(new ApiResponse(201, {}, message));
 });
 
 const verifyAccountController = asyncHandler(async (req, res) => {
@@ -177,6 +174,13 @@ const refreshAccessTokenController = asyncHandler(async (req, res) => {
 const resetPasswordController = asyncHandler(async (req, res) => {
   try {
     const { oldPassword, newPassword } = req.body;
+    if (!oldPassword || !newPassword) {
+      throw new ApiError(400, "Old and new passwords are required");
+    }
+    if (!isValidPassword(newPassword)) {
+      throw new ApiError(400, PASSWORD_REQUIREMENTS_MESSAGE);
+    }
+
     const user = await User.findById(req.user?._id).select("+password");
     if (!user) throw new ApiError(404, "User not found");
 
@@ -186,6 +190,7 @@ const resetPasswordController = asyncHandler(async (req, res) => {
       .status(200)
       .json(new ApiResponse(200, {}, "Password changed successfully"));
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new ApiError(401, error?.message || "Something went wrong");
   }
 });
@@ -220,6 +225,7 @@ const forgotPasswordController = asyncHandler(async (req, res) => {
         )
       );
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new ApiError(500, "Password reset request failed");
   }
 });
@@ -232,13 +238,8 @@ const resetPasswordWithTokenController = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Invalid token or password");
   }
 
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-
-  if (!passwordRegex.test(newPassword)) {
-    throw new ApiError(
-      400,
-      "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 lowercase letter, and 1 number"
-    );
+  if (!isValidPassword(newPassword)) {
+    throw new ApiError(400, PASSWORD_REQUIREMENTS_MESSAGE);
   }
 
   await resetPasswordWithTokenService(token, newPassword);

@@ -1,14 +1,13 @@
 import express from "express";
 const router = express.Router();
+import { getSettings, updateSettings } from "./settings.controllers.js";
 import {
-  getSettings,
-  updateSettings,
   uploadCallForPaperPdf,
   getCallForPaperPdf,
   getLatestCallForPaperPdf,
   getCallForPaperPdfList,
   deleteCallForPaperPdf,
-} from "./settings.controllers.js";
+} from "./callForPaper.controllers.js";
 import {
   adminMiddleware,
   verifyJWT,

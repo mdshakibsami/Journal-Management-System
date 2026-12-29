@@ -19,4 +19,7 @@ const IssueSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+IssueSchema.index({ volume: 1, number: 1, year: 1 }, { unique: true });
+
 export const Issue = mongoose.model("Issue", IssueSchema);

@@ -5,8 +5,6 @@ import {
   getEditorReviewsController,
   getMyArticlesController,
   getSingleArticleController,
-  updateArticleController,
-  deleteArticleController,
   getUserProfileController,
   newEmailVerifyController,
   requestRoleController,
@@ -16,9 +14,13 @@ import {
   uploadAvatarController,
   getPublicStaffInfoController,
   getPublicStatisticsController,
-} from "./profile.controller.js";
+} from "./profile.controllers.js";
 import upload from "../../middlewares/multer.profile.js";
 import uploadArticle from "../../middlewares/multer.article.js";
+import {
+  deleteOwnedArticleController,
+  updateArticleController,
+} from "../article/article.author.controllers.js";
 
 const router = express.Router();
 
@@ -46,7 +48,7 @@ router.put(
   updateArticleController
 );
 
-router.delete("/articles/:id", verifyJWT, deleteArticleController);
+router.delete("/articles/:id", verifyJWT, deleteOwnedArticleController);
 
 // ---------------------- Account Management --------------------------
 router.get("/me", verifyJWT, getUserProfileController);
