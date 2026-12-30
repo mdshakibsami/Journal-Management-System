@@ -8,7 +8,7 @@ import {
   FaCalendar,
 } from "react-icons/fa";
 import StatusBadge from "../../Shared/StatusBadge";
-import { getFileUrl } from "../../../api/article.api";
+import { getDownloadUrl } from "../../../api/article.api";
 
 export default function ReviewArticleInfo({ article, onOpenReviewModal }) {
   return (
@@ -131,9 +131,8 @@ export default function ReviewArticleInfo({ article, onOpenReviewModal }) {
               Manuscript
             </h3>
             <a
-              href={getFileUrl(article.manuscriptFile)}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={getDownloadUrl(article.manuscriptFile)}
+              download
               className="inline-flex items-center gap-2 px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
             >
               <FaDownload />

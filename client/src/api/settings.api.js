@@ -1,4 +1,6 @@
-import { getFileUrl } from "../utils/fileUrl";
+import { getFileUrl, getDownloadUrl } from "../utils/fileUrl";
+
+export { getDownloadUrl };
 import api from "./axios.config";
 
 // Get settings (admin only)

@@ -1,9 +1,9 @@
 import { FaDownload, FaFileAlt } from "react-icons/fa";
+import { getDownloadUrl } from "../../api/settings.api";
 
 export default function CallForPapersSection({
   latestCfp,
   previewPdfUrl,
-  onDownloadPDF,
 }) {
   return (
     <>
@@ -34,14 +34,25 @@ export default function CallForPapersSection({
                 </p>
               </div>
 
-              <button
-                onClick={onDownloadPDF}
-                disabled={!latestCfp?.path}
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white rounded-md font-medium transition w-full text-sm sm:text-base"
-              >
-                <FaDownload />
-                Download PDF
-              </button>
+              {latestCfp?.path ? (
+                <a
+                  href={getDownloadUrl(latestCfp.path)}
+                  download
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition w-full text-sm sm:text-base"
+                >
+                  <FaDownload />
+                  Download PDF
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-hairline text-white rounded-md font-medium w-full text-sm sm:text-base"
+                >
+                  <FaDownload />
+                  Download PDF
+                </button>
+              )}
             </div>
 
             {/* PDF Preview */}

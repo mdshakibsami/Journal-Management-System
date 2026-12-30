@@ -10,6 +10,7 @@ import {
   FaTrash,
   FaUser,
 } from "react-icons/fa";
+import { getDownloadUrl } from "../../../utils/fileUrl";
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString("en-US", {
@@ -166,9 +167,8 @@ function ReviewContent({ review }) {
             <FaFileAlt className="text-navy flex-shrink-0" />
             <span className="text-ink font-medium">Review File:</span>
             <a
-              href={review.reviewFile}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={getDownloadUrl(review.reviewFile)}
+              download
               className="text-navy hover:text-burgundy underline flex items-center gap-1"
             >
               {review.reviewFile.split("/").pop()}

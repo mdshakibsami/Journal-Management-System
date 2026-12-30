@@ -15,7 +15,7 @@ import {
   FaIdBadge,
   FaExternalLinkAlt,
 } from "react-icons/fa";
-import { getFileUrl, getPublishedArticleByIssue } from "../api/article.api";
+import { getDownloadUrl, getPublishedArticleByIssue } from "../api/article.api";
 
 export default function PublishedArticleDetail() {
   const { volume, number, articleId } = useParams();
@@ -204,9 +204,8 @@ export default function PublishedArticleDetail() {
               </h3>
               {article?.manuscriptFile ? (
                 <a
-                  href={getFileUrl(article.manuscriptFile)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={getDownloadUrl(article.manuscriptFile)}
+                  download
                   className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
                 >
                   <FaDownload />

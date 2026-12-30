@@ -1,6 +1,6 @@
 import axiosApi from "./axios.config";
 
-export { getFileUrl } from "../utils/fileUrl";
+export { getFileUrl, getDownloadUrl } from "../utils/fileUrl";
 
 // By user
 export const submitArticle = (formData) => {

@@ -13,7 +13,7 @@ import {
   FaBook,
   FaQuoteLeft,
 } from "react-icons/fa";
-import { getLatestIssue, getFileUrl } from "../api/article.api";
+import { getLatestIssue, getDownloadUrl } from "../api/article.api";
 
 export default function CurrentIssue() {
   const [articles, setArticles] = useState([]);
@@ -281,9 +281,8 @@ export default function CurrentIssue() {
                               </Link>
                               {article.manuscriptFile && (
                                 <a
-                                  href={getFileUrl(article.manuscriptFile)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                  href={getDownloadUrl(article.manuscriptFile)}
+                                  download
                                   className="flex items-center gap-1 px-3 py-1.5 bg-navy hover:bg-navy-hover text-white rounded-md transition text-sm font-medium"
                                 >
                                   <FaDownload />

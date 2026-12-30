@@ -1,4 +1,5 @@
 import { FaCalendar, FaDownload, FaFileAlt, FaUser } from "react-icons/fa";
+import { getDownloadUrl } from "../../../utils/fileUrl";
 
 export default function ArticleOverview({ article, manuscriptUrl }) {
   const formattedDate = new Date(article.createdAt).toLocaleDateString("en-US", {
@@ -58,9 +59,8 @@ export default function ArticleOverview({ article, manuscriptUrl }) {
             Manuscript
           </h3>
           <a
-            href={manuscriptUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={getDownloadUrl(manuscriptUrl)}
+            download
             className="inline-flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-md hover:bg-navy-hover transition"
           >
             <FaDownload />

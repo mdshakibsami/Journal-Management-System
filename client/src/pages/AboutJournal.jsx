@@ -89,23 +89,6 @@ export default function AboutJournal() {
     };
   }, [latestCfp?.path]);
 
-  const handleDownloadPDF = async () => {
-    try {
-      if (!latestCfp?.path) return;
-      const blob = await fetchCallForPaperPdfBlob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = latestCfp.originalName || "call-for-paper.pdf";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch {
-      // Download errors are non-fatal for the page.
-    }
-  };
-
   // Handle scroll to anchor on page load and when hash changes
   useEffect(() => {
     const handleHashChange = () => {
@@ -139,7 +122,6 @@ export default function AboutJournal() {
         <CallForPapersSection
           latestCfp={latestCfp}
           previewPdfUrl={previewPdfUrl}
-          onDownloadPDF={handleDownloadPDF}
         />
         <EditorialBoardSection staffInfo={staffInfo} />
       </div>

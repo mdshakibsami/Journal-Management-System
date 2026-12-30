@@ -5,7 +5,7 @@ import { FiArrowRight } from "react-icons/fi";
 import { FaFilePdf } from "react-icons/fa";
 import {
   getLatestCallForPaperPdf,
-  getCallForPaperPdfUrl,
+  getDownloadUrl,
 } from "../../api/settings.api";
 
 const formatDate = (value) => {
@@ -83,9 +83,7 @@ export default function CallToActionBand() {
                     </div>
                   </div>
                   <a
-                    href={getCallForPaperPdfUrl(latestCfp.path)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={getDownloadUrl(latestCfp.path)}
                     download
                     className="mt-4 inline-flex items-center justify-center gap-2 rounded-md border border-navy bg-white px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
                   >

@@ -7,6 +7,7 @@ import {
   FaTag,
   FaUsers,
 } from "react-icons/fa";
+import { getDownloadUrl } from "../../../utils/fileUrl";
 
 export default function AcceptedArticleOverview({
   article,
@@ -193,9 +194,14 @@ export default function AcceptedArticleOverview({
                   </p>
                 </div>
               </div>
-              <button className="p-2 text-navy hover:bg-navy-soft rounded-md transition">
+              <a
+                href={getDownloadUrl(article.manuscriptFile)}
+                download
+                title="Download Manuscript"
+                className="p-2 text-navy hover:bg-navy-soft rounded-md transition"
+              >
                 <FaDownload className="w-5 h-5" />
-              </button>
+              </a>
             </div>
 
             {/* Proof Copy */}
@@ -211,9 +217,14 @@ export default function AcceptedArticleOverview({
                       </p>
                     </div>
                   </div>
-                  <button className="p-2 text-navy hover:bg-navy-soft rounded-md transition">
+                  <a
+                    href={getDownloadUrl(article.proofCopyFile)}
+                    download
+                    title="Download Proof Copy"
+                    className="p-2 text-navy hover:bg-navy-soft rounded-md transition"
+                  >
                     <FaDownload className="w-5 h-5" />
-                  </button>
+                  </a>
                 </div>
               ) : (
                 <div className="text-center py-6 bg-warning-soft rounded-lg border border-warning-line">

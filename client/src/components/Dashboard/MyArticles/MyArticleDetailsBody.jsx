@@ -7,7 +7,7 @@ import {
   FaCommentAlt,
   FaEdit,
 } from "react-icons/fa";
-import { getFileUrl } from "../../../api/article.api";
+import { getDownloadUrl } from "../../../api/article.api";
 
 export default function MyArticleDetailsBody({
   article,
@@ -110,9 +110,8 @@ export default function MyArticleDetailsBody({
               Manuscript
             </h3>
             <a
-              href={manuscriptUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={getDownloadUrl(manuscriptUrl)}
+              download
               className="inline-flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-md hover:bg-navy-hover transition"
             >
               <FaDownload />
@@ -189,9 +188,8 @@ export default function MyArticleDetailsBody({
                           </p>
                           {review.reviewFile && (
                             <a
-                              href={getFileUrl(review.reviewFile)}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href={getDownloadUrl(review.reviewFile)}
+                              download
                               className="inline-flex items-center gap-2 mt-3 text-sm text-warning hover:text-warning"
                             >
                               <FaDownload className="w-3 h-3" />

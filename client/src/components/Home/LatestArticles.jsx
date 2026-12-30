@@ -8,11 +8,8 @@ import {
   FaSpinner,
   FaUser,
 } from "react-icons/fa";
-import { getLatestArticlesForHome, getFileUrl } from "../../api/article.api";
-import {
-  getLatestCallForPaperPdf,
-  getCallForPaperPdfUrl,
-} from "../../api/settings.api";
+import { getLatestArticlesForHome, getDownloadUrl } from "../../api/article.api";
+import { getLatestCallForPaperPdf } from "../../api/settings.api";
 
 const quickLinks = [
   { label: "Author Guidelines", to: "/about-journal#author-guidelines" },
@@ -191,9 +188,8 @@ export default function LatestArticles() {
                         </Link>
                         {article.manuscriptFile && (
                           <a
-                            href={getFileUrl(article.manuscriptFile)}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href={getDownloadUrl(article.manuscriptFile)}
+                            download
                             className="inline-flex items-center gap-1.5 text-burgundy transition-colors hover:text-burgundy-hover"
                           >
                             <FaFilePdf className="h-3.5 w-3.5" />
@@ -251,9 +247,7 @@ export default function LatestArticles() {
                       Download the current call for papers for full details.
                     </p>
                     <a
-                      href={getCallForPaperPdfUrl(latestCfp.path)}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={getDownloadUrl(latestCfp.path)}
                       download
                       className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-hover"
                     >
