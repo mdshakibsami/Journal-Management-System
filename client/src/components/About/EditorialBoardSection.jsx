@@ -1,6 +1,4 @@
 import {
-  FaGlobe,
-  FaUniversity,
   FaUserGraduate,
   FaUserTie,
   FaUsers,
@@ -107,35 +105,6 @@ export default function EditorialBoardSection({ staffInfo }) {
           )}
         </section>
 
-        {/* Editorial Board Members
-        <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8">
-          <div className="flex items-center gap-3 mb-6">
-            <FaUsers className="text-3xl text-violet" />
-            <h2 className="text-2xl font-semibold text-navy">
-              Editorial Board Members
-            </h2>
-          </div>
-          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
-            {editorialBoardMembers.map((member, index) => (
-              <div
-                key={index}
-                className="p-4 bg-paper rounded-lg hover:bg-navy-soft transition"
-              >
-                <h3 className="font-semibold text-navy mb-1">
-                  {member.name}
-                </h3>
-                <div className="flex items-center gap-1 text-muted text-sm mb-1">
-                  <FaUniversity className="flex-shrink-0" />
-                  <span>{member.institution}</span>
-                </div>
-                <div className="flex items-center gap-1 text-muted text-sm">
-                  <FaGlobe className="flex-shrink-0" />
-                  <span>{member.country}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section> */}
     </>
   );
 }

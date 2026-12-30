@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   FaFileAlt,
@@ -12,7 +12,6 @@ import {
   FaBook,
 } from "react-icons/fa";
 import { getArticlesByIssue, getFileUrl } from "../api/article.api";
-import { ENV } from "../utils/env";
 
 export default function IssueArticles() {
   const { volume, number } = useParams();

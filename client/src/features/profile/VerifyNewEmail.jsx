@@ -1,5 +1,5 @@
 import { getApiErrorMessage } from "../../utils/apiResponse.js";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaEnvelope } from "react-icons/fa";
 import { verifyNewEmail } from "../../api/profile.api";

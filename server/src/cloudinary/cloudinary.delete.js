@@ -24,34 +24,3 @@ export const deleteFromCloudinary = async (publicId, resourceType = "auto") => {
     return { error: error.message };
   }
 };
-
-/**
- * Delete multiple files from Cloudinary
- * @param {string[]} publicIds - Array of public IDs
- * @param {string} resourceType - Resource type
- * @returns {Promise<Object>} - Deletion results
- */
-export const deleteMultipleFromCloudinary = async (
-  publicIds,
-  resourceType = "auto"
-) => {
-  try {
-    if (!Array.isArray(publicIds) || publicIds.length === 0) {
-      return { deleted_count: 0 };
-    }
-
-    const results = await Promise.all(
-      publicIds.map((publicId) =>
-        deleteFromCloudinary(publicId, resourceType)
-      )
-    );
-
-    return {
-      deleted_count: results.filter((r) => r.result === "ok").length,
-      results,
-    };
-  } catch (error) {
-    logger.error({ err: error }, "Error deleting multiple files from Cloudinary");
-    return { error: error.message };
-  }
-};

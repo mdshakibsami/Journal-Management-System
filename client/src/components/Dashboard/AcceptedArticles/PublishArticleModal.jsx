@@ -1,5 +1,5 @@
 import { getApiErrorMessage } from "../../../utils/apiResponse.js";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { FaSpinner, FaNewspaper } from "react-icons/fa";
 import { getAllIssues } from "../../../api/admin.api";
 import BaseModal from "../../Shared/BaseModal";

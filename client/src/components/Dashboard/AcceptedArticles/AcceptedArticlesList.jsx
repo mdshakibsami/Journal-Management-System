@@ -1,5 +1,5 @@
 import { getApiErrorMessage } from "../../../utils/apiResponse.js";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaDownload, FaCheckCircle } from "react-icons/fa";
 import { uploadProofCopy, publishArticle } from "../../../api/admin.api";

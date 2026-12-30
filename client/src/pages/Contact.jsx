@@ -1,5 +1,5 @@
 import { unwrapApiData } from "../utils/apiResponse.js";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FaEnvelope,
   FaPhone,

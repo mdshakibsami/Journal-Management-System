@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   FaBook,
@@ -16,7 +16,6 @@ import {
   FaExternalLinkAlt,
 } from "react-icons/fa";
 import { getFileUrl, getPublishedArticleByIssue } from "../api/article.api";
-import { ENV } from "../utils/env";
 
 export default function PublishedArticleDetail() {
   const { volume, number, articleId } = useParams();

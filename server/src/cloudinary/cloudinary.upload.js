@@ -39,42 +39,6 @@ export const uploadToCloudinary = async (
 };
 
 /**
- * Upload file from stream to Cloudinary
- * @param {Stream} fileStream - File stream
- * @param {string} fileName - Original file name
- * @param {string} folder - Cloudinary folder path
- * @param {string} resourceType - Resource type
- * @returns {Promise<Object>} - Upload result
- */
-export const uploadStreamToCloudinary = async (
-  fileStream,
-  fileName,
-  folder,
-  resourceType = "auto"
-) => {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder: folder,
-        resource_type: resourceType,
-        public_id: fileName.replace(/\.[^/.]+$/, ""),
-        use_filename: true,
-        unique_filename: true,
-      },
-      (error, result) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve(result);
-        }
-      }
-    );
-
-    fileStream.pipe(stream);
-  });
-};
-
-/**
  * Parse Cloudinary URL to get public_id
  * @param {string} url - Cloudinary URL
  * @returns {string} - Public ID

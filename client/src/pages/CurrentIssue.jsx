@@ -14,7 +14,6 @@ import {
   FaQuoteLeft,
 } from "react-icons/fa";
 import { getLatestIssue, getFileUrl } from "../api/article.api";
-import { ENV } from "../utils/env";
 
 export default function CurrentIssue() {
   const [articles, setArticles] = useState([]);
