@@ -146,20 +146,22 @@ Tests run against an in-memory single-node MongoDB replica set so transactions a
 
 ## Deployment
 
-### Client — Vercel
+### Render Blueprint
 
-- Root directory: `client`
-- Build command: `npm run build`
-- Output directory: `dist`
-- Set the environment variables from the client table above
-- `client/vercel.json` rewrites routes to `index.html` for SPA routing
+`render.yaml` defines both services:
+
+- `jms-client` (static site): root directory `client`, build command `npm ci && npm run build`, publish directory `dist`, with SPA rewrites to `/index.html`
+- `jms-server` (web service): root directory `server`, build command `npm ci`, start command `npm start`
+
+Set `VITE_API_BASE_URL`, `VITE_API_BACKEND_URL`, and `VITE_RECAPTCHA_SITE_KEY` for `jms-client` in the Render dashboard.
 
 ### Server — Render
 
 - Root directory: `server`
+- Build command: `npm ci`
 - Start command: `npm start`
 - Health/root endpoint: `/`
-- Set all required server environment variables, including `FRONTEND_URL` matching the deployed Vercel URL and `BASE_URL` matching the Render service URL
+- Set all required server environment variables, including `FRONTEND_URL` matching the deployed client URL and `BASE_URL` matching the Render service URL
 - Use MongoDB Atlas or another replica-set-capable MongoDB provider for transactions
 - Set `NODE_ENV=production`; the server trusts one reverse proxy hop in production
 - Configure Cloudinary and SMTP credentials; leave `ENABLE_EMAIL_DELIVERY=false` if email is not configured yet
