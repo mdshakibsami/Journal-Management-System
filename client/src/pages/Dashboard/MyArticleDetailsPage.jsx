@@ -59,7 +59,7 @@ export default function MyArticleDetailsPage() {
 
   return (
     <>
-      <div className="p-8 max-w-5xl mx-auto">
+      <div className="p-5 sm:p-6 max-w-5xl mx-auto">
       {/* Header with Back Button */}
       <div className="mb-6">
         <button
@@ -70,7 +70,7 @@ export default function MyArticleDetailsPage() {
           <span>Back to Articles</span>
         </button>
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold ibm-plex-sans text-navy">Article Details</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">Article Details</h1>
           <StatusBadge status={article.status} />
         </div>
       </div>
@@ -90,7 +90,7 @@ export default function MyArticleDetailsPage() {
               {/* Modal Header */}
               <div className="bg-paper px-6 py-4 border-b border-hairline flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-semibold ibm-plex-sans text-navy">
+                  <h2 className="text-xl font-semibold font-serif text-navy">
                     Revision Comment Details
                   </h2>
                   {selectedComment.date && (
@@ -115,7 +115,7 @@ export default function MyArticleDetailsPage() {
               </div>
 
               {/* Modal Content */}
-              <div className="flex-1 overflow-y-auto p-6">
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6">
                 {selectedComment.revisionType && (
                   <div className="mb-4 pb-4 border-b border-hairline">
                     <span
@@ -140,7 +140,7 @@ export default function MyArticleDetailsPage() {
               <div className="bg-paper px-6 py-4 border-t border-hairline flex justify-end gap-3">
                 <button
                   onClick={() => setSelectedComment(null)}
-                  className="px-4 py-2 bg-navy hover:bg-navy-hover text-white font-medium rounded-lg transition"
+                  className="px-4 py-2 bg-navy hover:bg-navy-hover text-white font-medium rounded-md transition"
                 >
                   Close
                 </button>

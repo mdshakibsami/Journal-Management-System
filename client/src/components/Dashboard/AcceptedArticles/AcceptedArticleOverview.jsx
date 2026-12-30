@@ -19,8 +19,8 @@ export default function AcceptedArticleOverview({
         {/* Main Content */}
         <div className="max-w-6xl mx-auto space-y-6">
           {/* Article Header */}
-        <div className="bg-white rounded-lg border border-hairline shadow-none p-6">
-          <h1 className="text-3xl font-bold ibm-plex-sans text-navy mb-4">
+        <div className="bg-white rounded-lg border border-hairline shadow-none p-5 sm:p-6">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy mb-4">
             {article.title}
           </h1>
           <p className="text-muted leading-relaxed mb-4">
@@ -73,8 +73,8 @@ export default function AcceptedArticleOverview({
         </div>
 
         {/* Authors */}
-        <div className="bg-white rounded-lg border border-hairline shadow-none p-6">
-          <h2 className="text-xl font-bold text-navy mb-4 flex items-center gap-2">
+        <div className="bg-white rounded-lg border border-hairline shadow-none p-5 sm:p-6">
+          <h2 className="text-xl font-semibold text-navy mb-4 flex items-center gap-2">
             <FaUsers className="w-5 h-5 text-navy" />
             Authors
           </h2>
@@ -122,8 +122,8 @@ export default function AcceptedArticleOverview({
 
         {/* Keywords */}
         {article.keywords && article.keywords.length > 0 && (
-          <div className="bg-white rounded-lg border border-hairline shadow-none p-6">
-            <h2 className="text-xl font-bold text-navy mb-4 flex items-center gap-2">
+          <div className="bg-white rounded-lg border border-hairline shadow-none p-5 sm:p-6">
+            <h2 className="text-xl font-semibold text-navy mb-4 flex items-center gap-2">
               <FaTag className="w-5 h-5 text-navy" />
               Keywords
             </h2>
@@ -142,8 +142,8 @@ export default function AcceptedArticleOverview({
 
         {/* Reviewers */}
         {article.assignedReviewers && article.assignedReviewers.length > 0 && (
-          <div className="bg-white rounded-lg border border-hairline shadow-none p-6">
-            <h2 className="text-xl font-bold text-navy mb-4 flex items-center gap-2">
+          <div className="bg-white rounded-lg border border-hairline shadow-none p-5 sm:p-6">
+            <h2 className="text-xl font-semibold text-navy mb-4 flex items-center gap-2">
               <FaUser className="w-5 h-5 text-violet" />
               Assigned Reviewers
             </h2>
@@ -176,8 +176,8 @@ export default function AcceptedArticleOverview({
         )}
 
         {/* Files Section */}
-        <div className="bg-white rounded-lg border border-hairline shadow-none p-6">
-          <h2 className="text-xl font-bold text-navy mb-4 flex items-center gap-2">
+        <div className="bg-white rounded-lg border border-hairline shadow-none p-5 sm:p-6">
+          <h2 className="text-xl font-semibold text-navy mb-4 flex items-center gap-2">
             <FaFile className="w-5 h-5 text-burgundy" />
             Files
           </h2>
@@ -193,7 +193,7 @@ export default function AcceptedArticleOverview({
                   </p>
                 </div>
               </div>
-              <button className="p-2 text-navy hover:bg-navy-soft rounded-lg transition">
+              <button className="p-2 text-navy hover:bg-navy-soft rounded-md transition">
                 <FaDownload className="w-5 h-5" />
               </button>
             </div>
@@ -211,7 +211,7 @@ export default function AcceptedArticleOverview({
                       </p>
                     </div>
                   </div>
-                  <button className="p-2 text-navy hover:bg-navy-soft rounded-lg transition">
+                  <button className="p-2 text-navy hover:bg-navy-soft rounded-md transition">
                     <FaDownload className="w-5 h-5" />
                   </button>
                 </div>
@@ -221,7 +221,7 @@ export default function AcceptedArticleOverview({
                   <button
                     onClick={onUploadProofCopy}
                     disabled={uploading}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-warning text-white rounded-lg hover:bg-[#5f4610] transition disabled:bg-hairline"
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-warning text-white rounded-md hover:bg-warning/85 transition disabled:bg-hairline"
                   >
                     {uploading ? (
                       <>
@@ -242,11 +242,11 @@ export default function AcceptedArticleOverview({
         </div>
 
         {/* Action Buttons */}
-        <div className="bg-white rounded-lg border border-hairline shadow-none p-6 flex gap-3">
+        <div className="bg-white rounded-lg border border-hairline shadow-none p-5 sm:p-6 flex gap-3">
           {article.proofCopyFile ? (
             <button
               onClick={onPublish}
-              className="flex items-center justify-center gap-2 px-6 py-3 bg-navy text-white rounded-lg hover:bg-navy-hover transition font-medium"
+              className="flex items-center justify-center gap-2 px-6 py-3 bg-navy text-white rounded-md hover:bg-navy-hover transition font-medium"
             >
               <FaCheckCircle className="w-5 h-5" />
               Publish Article
@@ -255,7 +255,7 @@ export default function AcceptedArticleOverview({
             <button
               onClick={onUploadProofCopy}
               disabled={uploading}
-              className="flex items-center justify-center gap-2 px-6 py-3 bg-burgundy text-white rounded-lg hover:bg-burgundy-hover transition font-medium disabled:bg-hairline"
+              className="flex items-center justify-center gap-2 px-6 py-3 bg-burgundy text-white rounded-md hover:bg-burgundy-hover transition font-medium disabled:bg-hairline"
             >
               {uploading ? (
                 <>

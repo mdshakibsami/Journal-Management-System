@@ -85,12 +85,12 @@ export default function CurrentIssue() {
         <div className="absolute inset-0 bg-navy opacity-95"></div>
         <div className="relative max-w-7xl mx-auto px-4 py-10 sm:py-12 md:py-16">
           <div className="flex items-center gap-3 mb-3 md:mb-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold ibm-plex-sans">
+            <h1 className="text-2xl sm:text-3xl font-semibold font-serif">
               Current Issue
             </h1>
           </div>
           {currentIssue && (
-            <p className="text-base sm:text-lg md:text-xl libre-baskerville text-white/80">
+            <p className="text-base sm:text-lg md:text-xl font-sans text-white/80">
               Volume {currentIssue.volume}, Issue {currentIssue.issue} •{" "}
               {currentIssue.year}
             </p>
@@ -100,7 +100,7 @@ export default function CurrentIssue() {
 
       <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 md:py-12">
         {error ? (
-          <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-8 text-center">
+          <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-5 sm:p-6 text-center">
             <p className="text-burgundy">{error}</p>
           </div>
         ) : !currentIssue ? (
@@ -119,17 +119,17 @@ export default function CurrentIssue() {
                 <div className="w-28 h-40 sm:w-32 sm:h-44 bg-navy rounded-lg flex items-center justify-center shadow-none flex-shrink-0">
                   <div className="text-center text-white">
                     <FaBook className="text-3xl mx-auto mb-2" />
-                    <p className="text-sm font-bold">
+                    <p className="text-sm font-semibold">
                       Vol. {currentIssue.volume}
                     </p>
                     <p className="text-xs">Issue {currentIssue.issue}</p>
                   </div>
                 </div>
                 <div className="flex-1">
-                  <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-navy mb-2">
+                  <h2 className="text-xl sm:text-2xl font-semibold font-serif text-navy mb-2">
                     Latest Published Issue
                   </h2>
-                  <p className="text-sm sm:text-base libre-baskerville text-muted mb-4">
+                  <p className="text-sm sm:text-base font-sans text-muted mb-4">
                     Volume {currentIssue.volume}, Issue {currentIssue.issue} (
                     {currentIssue.year})
                   </p>
@@ -173,14 +173,14 @@ export default function CurrentIssue() {
                   placeholder="Search articles by title, author, or keyword..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-2.5 sm:py-3 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+                  className="w-full pl-12 pr-4 py-2.5 sm:py-3 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
                 />
               </div>
             </div>
 
             {/* Articles List */}
             <div className="space-y-6">
-              <h3 className="text-lg sm:text-xl font-bold ibm-plex-sans text-navy">
+              <h3 className="text-lg sm:text-xl font-semibold font-serif text-navy">
                 Table of Contents
               </h3>
 
@@ -190,15 +190,15 @@ export default function CurrentIssue() {
                     key={article._id}
                     className="border border-hairline bg-white rounded-lg shadow-none overflow-hidden hover:shadow-none transition"
                   >
-                    <div className="p-6">
+                    <div className="p-5 sm:p-6">
                       <div className="flex items-start gap-4">
                         <div className="w-10 h-10 bg-navy-soft rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-navy font-bold">
+                          <span className="text-navy font-semibold">
                             {index + 1}
                           </span>
                         </div>
                         <div className="flex-1">
-                          <h4 className="text-base sm:text-lg font-semibold ibm-plex-sans text-navy mb-2 hover:text-burgundy transition cursor-pointer">
+                          <h4 className="text-base sm:text-lg font-semibold font-serif text-navy mb-2 hover:text-burgundy transition cursor-pointer">
                             {article.title}
                           </h4>
 
@@ -275,7 +275,7 @@ export default function CurrentIssue() {
                             <div className="flex flex-wrap gap-2">
                               <Link
                                 to={`/archives/${currentIssue?.volume}/${currentIssue?.issue}/${article._id}`}
-                                className="flex items-center gap-1 px-3 py-1.5 text-navy hover:bg-navy-soft rounded-lg transition text-sm font-medium"
+                                className="flex items-center gap-1 px-3 py-1.5 text-navy hover:bg-navy-soft rounded-md transition text-sm font-medium"
                               >
                                 <FaEye />
                                 View Details
@@ -285,7 +285,7 @@ export default function CurrentIssue() {
                                   href={getFileUrl(article.manuscriptFile)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex items-center gap-1 px-3 py-1.5 bg-navy hover:bg-navy-hover text-white rounded-lg transition text-sm font-medium"
+                                  className="flex items-center gap-1 px-3 py-1.5 bg-navy hover:bg-navy-hover text-white rounded-md transition text-sm font-medium"
                                 >
                                   <FaDownload />
                                   PDF
@@ -314,7 +314,7 @@ export default function CurrentIssue() {
             <div className="mt-10 sm:mt-12 text-center">
               <Link
                 to="/archives"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-navy hover:bg-navy-hover text-white rounded-lg font-medium transition"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
               >
                 <FaBook />
                 Browse All Archives

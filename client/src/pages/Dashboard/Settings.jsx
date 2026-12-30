@@ -353,16 +353,16 @@ export default function Settings() {
 
   return (
     <>
-      <div className="p-8">
+      <div className="p-5 sm:p-6">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <FaCog className="text-2xl text-navy" />
-            <h1 className="text-3xl font-bold ibm-plex-sans text-navy">
+            <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">
               Settings
             </h1>
           </div>
-          <p className="text-muted libre-baskerville">
+          <p className="text-muted font-sans">
             Configure system settings and preferences
           </p>
         </div>

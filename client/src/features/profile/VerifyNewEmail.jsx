@@ -51,7 +51,7 @@ export default function VerifyNewEmail() {
     <>
       <div className="min-h-screen bg-paper flex items-center justify-center px-4">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-lg shadow-none border border-hairline p-8 space-y-6">
+          <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6 space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
             <div className="flex justify-center">
@@ -59,7 +59,7 @@ export default function VerifyNewEmail() {
                 <FaEnvelope className="text-navy text-3xl" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold ibm-plex-sans text-navy">Verify New Email</h1>
+            <h1 className="text-2xl font-semibold font-serif text-navy">Verify New Email</h1>
             <p className="text-muted text-sm">
               A verification link has been sent to <span className="font-semibold">{email}</span>
             </p>
@@ -77,7 +77,7 @@ export default function VerifyNewEmail() {
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder="Enter the token from your email"
-                className="w-full px-4 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-transparent"
                 disabled={loading}
               />
             </div>
@@ -85,7 +85,7 @@ export default function VerifyNewEmail() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-navy hover:bg-navy-hover disabled:bg-hairline text-white font-medium py-2 rounded-lg transition duration-200"
+              className="w-full bg-navy hover:bg-navy-hover disabled:bg-hairline text-white font-medium py-2 rounded-md transition duration-200"
             >
               {loading ? "Verifying..." : "Verify Email"}
             </button>

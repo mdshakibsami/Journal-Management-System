@@ -29,7 +29,7 @@ export default function ReviewArticleHeader({
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <FaFileAlt className="text-2xl text-navy" />
-            <h1 className="text-3xl font-bold ibm-plex-sans text-navy">
+            <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">
               Article Details
             </h1>
           </div>
@@ -41,7 +41,7 @@ export default function ReviewArticleHeader({
                 <button
                   onClick={() => onInvitationResponse("rejected")}
                   disabled={respondingToInvitation}
-                  className="flex items-center gap-2 bg-burgundy hover:bg-burgundy-hover disabled:bg-hairline text-white px-6 py-3 rounded-lg font-medium transition"
+                  className="flex items-center gap-2 bg-burgundy hover:bg-burgundy-hover disabled:bg-hairline text-white px-6 py-3 rounded-md font-medium transition"
                 >
                   {respondingToInvitation ? (
                     <FaSpinner className="animate-spin" />
@@ -53,7 +53,7 @@ export default function ReviewArticleHeader({
                 <button
                   onClick={() => onInvitationResponse("accepted")}
                   disabled={respondingToInvitation}
-                  className="flex items-center gap-2 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white px-6 py-3 rounded-lg font-medium transition"
+                  className="flex items-center gap-2 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white px-6 py-3 rounded-md font-medium transition"
                 >
                   {respondingToInvitation ? (
                     <FaSpinner className="animate-spin" />
@@ -68,7 +68,7 @@ export default function ReviewArticleHeader({
               article.myReview ? (
                 <button
                   onClick={() => onOpenReviewModal(true)}
-                  className="flex items-center gap-2 bg-burgundy hover:bg-burgundy-hover text-white px-6 py-3 rounded-lg font-medium transition"
+                  className="flex items-center gap-2 bg-burgundy hover:bg-burgundy-hover text-white px-6 py-3 rounded-md font-medium transition"
                 >
                   <FaEdit />
                   Edit Review
@@ -76,7 +76,7 @@ export default function ReviewArticleHeader({
               ) : (
                 <button
                   onClick={() => onOpenReviewModal(false)}
-                  className="flex items-center gap-2 bg-navy hover:bg-navy-hover text-white px-6 py-3 rounded-lg font-medium transition"
+                  className="flex items-center gap-2 bg-navy hover:bg-navy-hover text-white px-6 py-3 rounded-md font-medium transition"
                 >
                   <FaPlusCircle />
                   Add Review

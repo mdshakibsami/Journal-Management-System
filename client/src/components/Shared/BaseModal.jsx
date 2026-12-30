@@ -47,7 +47,7 @@ const BaseModal = ({
           )}
         </div>
 
-        <div className={`flex-1 overflow-y-auto p-6 ${bodyClassName}`}>
+        <div className={`flex-1 overflow-y-auto p-5 sm:p-6 ${bodyClassName}`}>
           {children}
         </div>
 

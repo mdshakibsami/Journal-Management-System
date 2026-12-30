@@ -210,7 +210,7 @@ export default function ReviewArticleDetails() {
 
   return (
     <>
-      <div className="p-8">
+      <div className="p-5 sm:p-6">
         <ReviewArticleHeader
           article={article}
           respondingToInvitation={respondingToInvitation}

@@ -1,11 +1,12 @@
 import { unwrapApiData, getApiErrorMessage } from "../../../utils/apiResponse.js";
 import { useCallback, useEffect, useState } from "react";
-import { FaSearch, FaSpinner, FaStar, FaTimes } from "react-icons/fa";
+import { FaSearch, FaSpinner, FaStar } from "react-icons/fa";
 import {
   assignReviewers,
   getArticleDetails,
   getRecommendedReviewers,
 } from "../../../api/article.api";
+import BaseModal from "../../Shared/BaseModal";
 
 const normalizeId = (value) => (value ? value.toString() : "");
 
@@ -137,179 +138,165 @@ export default function AssignReviewersModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-navy/40 flex items-center justify-center z-50 p-4">
-      <div className="border border-hairline bg-white rounded-lg shadow-none w-full max-w-4xl h-[90vh] flex flex-col">
-        <div className="bg-paper px-6 py-4 border-b border-hairline flex items-center justify-between shrink-0">
-          <div className="flex-1 min-w-0">
-            <h2 className="text-xl font-semibold text-navy truncate">
-              Assign Reviewers
-            </h2>
-            <p className="text-sm text-muted mt-1 truncate">
-              {articleTitle}
-            </p>
+    <BaseModal
+      isOpen
+      onClose={onClose}
+      title="Assign Reviewers"
+      size="xxl"
+      footer={
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <p className="text-sm text-muted">
+            {selectedReviewers.length} reviewer(s) selected
+          </p>
+          <div className="flex gap-3">
+            <button
+              onClick={onClose}
+              className="px-4 py-2 text-ink bg-white border border-line rounded-md hover:bg-paper transition font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleAssignReviewers}
+              disabled={selectedReviewers.length === 0 || submitting}
+              className={`px-4 py-2 rounded-md transition font-medium ${
+                selectedReviewers.length === 0 || submitting
+                  ? "bg-line text-muted cursor-not-allowed"
+                  : "bg-navy text-white hover:bg-navy-hover"
+              }`}
+            >
+              {submitting ? "Assigning..." : "Assign Reviewers"}
+            </button>
+          </div>
+        </div>
+      }
+    >
+      <p className="text-sm text-muted -mt-2 mb-4 truncate">{articleTitle}</p>
+      <div className="space-y-4">
+        <div className="flex gap-3">
+          <div className="relative flex-1">
+            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted/70 w-4 h-4" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search reviewers by name, username, or email"
+              className="w-full pl-9 pr-3 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
+            />
           </div>
           <button
-            onClick={onClose}
-            className="text-muted/70 hover:text-navy transition ml-4 shrink-0"
+            onClick={() => loadReviewers(searchQuery.trim())}
+            className="px-4 py-2 bg-navy text-white rounded-md hover:bg-navy-hover transition shrink-0 font-medium"
           >
-            <FaTimes className="w-5 h-5" />
+            Search
           </button>
         </div>
 
-        <div className="flex flex-col flex-1 min-h-0">
-          <div className="bg-white px-6 py-4 border-b border-hairline shrink-0">
-            <div className="flex gap-3">
-              <div className="relative flex-1">
-                <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted/70 w-4 h-4" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search reviewers by name, username, or email"
-                  className="w-full pl-9 pr-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
-                />
+        <div className="max-h-[38vh] overflow-y-auto space-y-2 pr-1">
+          {reviewersLoading ? (
+            <div className="flex items-center justify-center h-32">
+              <div className="text-center">
+                <FaSpinner className="w-6 h-6 animate-spin text-navy mx-auto mb-2" />
+                <p className="text-sm text-muted">Loading reviewers...</p>
               </div>
-              <button
-                onClick={() => loadReviewers(searchQuery.trim())}
-                className="px-4 py-2 bg-navy text-white rounded-lg hover:bg-navy-hover transition shrink-0 font-medium"
-              >
-                Search
-              </button>
             </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-6 py-4">
-            {reviewersLoading ? (
-              <div className="flex items-center justify-center h-32">
-                <div className="text-center">
-                  <FaSpinner className="w-6 h-6 animate-spin text-navy mx-auto mb-2" />
-                  <p className="text-sm text-muted">Loading reviewers...</p>
-                </div>
-              </div>
-            ) : allReviewers.length === 0 ? (
-              <div className="flex items-center justify-center h-32">
-                <p className="text-sm text-muted">
-                  No reviewers found. Try a different search.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {allReviewers.map((reviewer) => {
-                  const reviewerId = normalizeId(reviewer._id || reviewer.id);
-                  if (!reviewerId) return null;
-                  const isSelected = selectedReviewers.includes(reviewerId);
-                  return (
-                    <div
-                      key={reviewerId}
-                      className={`border rounded-lg p-4 cursor-pointer transition ${
-                        isSelected
-                          ? "border-burgundy bg-navy-soft"
-                          : "border-hairline hover:border-navy/40 hover:bg-paper"
-                      }`}
-                      onClick={() => handleToggleReviewer(reviewerId)}
-                    >
-                      <div className="flex items-start gap-3">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => handleToggleReviewer(reviewerId)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="w-5 h-5 mt-1 text-navy border-line rounded focus:ring-navy/20 shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-medium text-navy truncate">
-                              {reviewer.name ||
-                                reviewer.username ||
-                                "Unknown"}
-                            </h4>
-                            {reviewer.recommended && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-soft text-success shrink-0">
-                                <FaStar className="w-3 h-3" /> Recommended
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-sm text-muted mt-1 truncate">
-                            {reviewer.expertise?.length
-                              ? reviewer.expertise.join(", ")
-                              : "No expertise listed"}
-                          </p>
-                          <p className="text-xs text-muted mt-1 truncate">
-                            {reviewer.email}
-                          </p>
+          ) : allReviewers.length === 0 ? (
+            <div className="flex items-center justify-center h-32">
+              <p className="text-sm text-muted">
+                No reviewers found. Try a different search.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {allReviewers.map((reviewer) => {
+                const reviewerId = normalizeId(reviewer._id || reviewer.id);
+                if (!reviewerId) return null;
+                const isSelected = selectedReviewers.includes(reviewerId);
+                return (
+                  <div
+                    key={reviewerId}
+                    className={`border rounded-lg p-4 cursor-pointer transition ${
+                      isSelected
+                        ? "border-burgundy bg-navy-soft"
+                        : "border-hairline hover:border-navy/40 hover:bg-paper"
+                    }`}
+                    onClick={() => handleToggleReviewer(reviewerId)}
+                  >
+                    <div className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleReviewer(reviewerId)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-5 h-5 mt-1 text-navy border-line rounded focus:ring-navy/20 shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="font-medium text-navy truncate">
+                            {reviewer.name ||
+                              reviewer.username ||
+                              "Unknown"}
+                          </h4>
+                          {reviewer.recommended && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-soft text-success shrink-0">
+                              <FaStar className="w-3 h-3" /> Recommended
+                            </span>
+                          )}
                         </div>
+                        <p className="text-sm text-muted mt-1 truncate">
+                          {reviewer.expertise?.length
+                            ? reviewer.expertise.join(", ")
+                            : "No expertise listed"}
+                        </p>
+                        <p className="text-xs text-muted mt-1 truncate">
+                          {reviewer.email}
+                        </p>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="bg-paper px-6 py-4 border-t border-hairline shrink-0">
-            <h3 className="text-sm font-semibold text-navy mb-3">
-              Set Review Deadlines
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-ink mb-1">
-                  Invitation Deadline *
-                </label>
-                <input
-                  type="datetime-local"
-                  min={getMinDateTime()}
-                  value={invitationDeadline}
-                  onChange={(e) => setInvitationDeadline(e.target.value)}
-                  className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition text-sm"
-                />
-                <p className="text-xs text-muted mt-1">
-                  Reviewers must accept by this date
-                </p>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-ink mb-1">
-                  Review Deadline *
-                </label>
-                <input
-                  type="datetime-local"
-                  min={getMinDateTime()}
-                  value={reviewDeadline}
-                  onChange={(e) => setReviewDeadline(e.target.value)}
-                  className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition text-sm"
-                />
-                <p className="text-xs text-muted mt-1">
-                  Reviews must be completed by this date
-                </p>
-              </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          )}
+        </div>
 
-          <div className="bg-white px-6 py-4 border-t border-hairline flex items-center justify-between gap-3 shrink-0 flex-wrap">
-            <p className="text-sm text-muted">
-              {selectedReviewers.length} reviewer(s) selected
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={onClose}
-                className="px-4 py-2 text-ink bg-white border border-line rounded-lg hover:bg-paper transition font-medium"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleAssignReviewers}
-                disabled={selectedReviewers.length === 0 || submitting}
-                className={`px-4 py-2 rounded-lg transition font-medium ${
-                  selectedReviewers.length === 0 || submitting
-                    ? "bg-line text-muted cursor-not-allowed"
-                    : "bg-navy text-white hover:bg-navy-hover"
-                }`}
-              >
-                {submitting ? "Assigning..." : "Assign Reviewers"}
-              </button>
+        <div className="border-t border-hairline pt-4">
+          <h3 className="text-sm font-semibold text-navy mb-3">
+            Set Review Deadlines
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-ink mb-1">
+                Invitation Deadline *
+              </label>
+              <input
+                type="datetime-local"
+                min={getMinDateTime()}
+                value={invitationDeadline}
+                onChange={(e) => setInvitationDeadline(e.target.value)}
+                className="w-full px-3 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition text-sm"
+              />
+              <p className="text-xs text-muted mt-1">
+                Reviewers must accept by this date
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-ink mb-1">
+                Review Deadline *
+              </label>
+              <input
+                type="datetime-local"
+                min={getMinDateTime()}
+                value={reviewDeadline}
+                onChange={(e) => setReviewDeadline(e.target.value)}
+                className="w-full px-3 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition text-sm"
+              />
+              <p className="text-xs text-muted mt-1">
+                Reviews must be completed by this date
+              </p>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </BaseModal>
   );
 }

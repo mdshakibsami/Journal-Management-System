@@ -153,7 +153,7 @@ export default function AcceptedArticlesList({ articles, refresh }) {
                       <button
                         onClick={() => handleViewDetails(article)}
                         title="View Details"
-                        className="p-2 text-navy hover:bg-navy-soft rounded-lg transition"
+                        className="p-2 text-navy hover:bg-navy-soft rounded-md transition"
                       >
                         <FaEye className="w-4 h-4" />
                       </button>
@@ -161,14 +161,14 @@ export default function AcceptedArticlesList({ articles, refresh }) {
                         onClick={() => handleProofCopy(article)}
                         title="Upload Proof Copy"
                         disabled={uploading}
-                        className="p-2 text-warning hover:bg-warning-soft rounded-lg transition disabled:opacity-50"
+                        className="p-2 text-warning hover:bg-warning-soft rounded-md transition disabled:opacity-50"
                       >
                         <FaDownload className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handlePublish(article)}
                         title="Publish Article"
-                        className="p-2 text-navy hover:bg-navy-soft rounded-lg transition"
+                        className="p-2 text-navy hover:bg-navy-soft rounded-md transition"
                       >
                         <FaCheckCircle className="w-4 h-4" />
                       </button>
@@ -200,14 +200,14 @@ export default function AcceptedArticlesList({ articles, refresh }) {
           <div className="flex justify-end gap-3">
             <button
               onClick={() => setShowUploadModal(false)}
-              className="px-4 py-2 text-ink bg-white border border-line rounded-lg hover:bg-paper transition font-medium"
+              className="px-4 py-2 text-ink bg-white border border-line rounded-md hover:bg-paper transition font-medium"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirmUpload}
               disabled={uploading}
-              className={`px-4 py-2 rounded-lg transition font-medium ${
+              className={`px-4 py-2 rounded-md transition font-medium ${
                 uploading
                   ? "bg-line text-muted cursor-not-allowed"
                   : "bg-navy text-white hover:bg-navy-hover"
@@ -228,7 +228,7 @@ export default function AcceptedArticlesList({ articles, refresh }) {
             setProofError("");
             setProofFile(e.target.files?.[0] || null);
           }}
-          className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20"
+          className="w-full px-3 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20"
         />
         {proofError && (
           <p className="text-xs text-burgundy mt-2">{proofError}</p>

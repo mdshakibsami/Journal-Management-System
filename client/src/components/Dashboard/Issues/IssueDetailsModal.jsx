@@ -25,10 +25,10 @@ export default function IssueDetailsModal({
                 className="border border-hairline rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
               >
                 <div className="min-w-0">
-                  <h3 className="text-lg font-semibold ibm-plex-sans text-navy line-clamp-2">
+                  <h3 className="text-lg font-semibold font-serif text-navy line-clamp-2">
                     {article?.title || "Untitled Article"}
                   </h3>
-                  <p className="text-sm libre-baskerville text-muted mt-1 line-clamp-1">
+                  <p className="text-sm font-sans text-muted mt-1 line-clamp-1">
                     {getAuthorNames(article?.authors)}
                   </p>
                   {article?.publishedDate && (
@@ -41,7 +41,7 @@ export default function IssueDetailsModal({
                 {article?._id && (
                   <Link
                     to={`/archives/${issue.volume}/${issue.number}/${article._id}`}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-medium transition"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-md text-sm font-medium transition"
                   >
                     <FaEye />
                     View

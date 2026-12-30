@@ -53,7 +53,7 @@ function RoleRequestStatus({ roleRequest }) {
   if (!roleRequest) return null;
 
   return (
-    <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+    <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
       <h2 className="text-xl font-semibold text-navy mb-4">
         Role Request Status
       </h2>
@@ -111,7 +111,7 @@ export default function ProfileInfoSections({
   return (
     <>
       {profile.bio && (
-        <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+        <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-navy mb-4">About</h2>
           <p className="text-ink text-justify font-semibold leading-relaxed">
             {profile.bio}
@@ -122,7 +122,7 @@ export default function ProfileInfoSections({
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {profile.expertise?.length > 0 && (
-            <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+            <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
               <h2 className="text-xl font-semibold text-navy mb-4">
                 Areas of Expertise
               </h2>
@@ -140,7 +140,7 @@ export default function ProfileInfoSections({
           )}
 
           {(profile.organization || profile.ORCID) && (
-            <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+            <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
               <h2 className="text-xl font-semibold text-navy mb-4 flex items-center gap-2">
                 <FaUser className="text-navy" />
                 Professional Information
@@ -164,7 +164,7 @@ export default function ProfileInfoSections({
             </div>
           )}
 
-          <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+          <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-navy mb-4">
               Account Activity
             </h2>
@@ -193,7 +193,7 @@ export default function ProfileInfoSections({
 
         <div className="lg:col-span-2 space-y-6">
           {hasSocialLinks && (
-            <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+            <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
               <h2 className="text-xl font-semibold text-navy mb-4">
                 Social & Research Links
               </h2>
@@ -206,7 +206,7 @@ export default function ProfileInfoSections({
                       href={profile.socialLinks[key]}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 p-3 rounded-lg border border-hairline hover:border-navy hover:bg-navy-soft transition"
+                      className="flex items-center gap-3 p-3 rounded-md border border-hairline hover:border-navy hover:bg-navy-soft transition"
                     >
                       {icon}
                       <span className="text-ink font-medium">{label}</span>
@@ -217,7 +217,7 @@ export default function ProfileInfoSections({
             </div>
           )}
 
-          <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+          <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-navy mb-4 flex items-center gap-2">
               <FaEnvelope className="text-navy" />
               Contact Information
@@ -230,7 +230,7 @@ export default function ProfileInfoSections({
 
           <RoleRequestStatus roleRequest={profile.roleRequest} />
 
-          <div className="bg-white rounded-lg shadow-none border border-hairline p-6">
+          <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-navy mb-4">
               Account Actions
             </h2>

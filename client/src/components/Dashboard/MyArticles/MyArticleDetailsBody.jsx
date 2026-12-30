@@ -17,8 +17,8 @@ export default function MyArticleDetailsBody({
   return (
     <>
         {/* Article Header */}
-        <div className="p-6 border-b border-hairline">
-          <h2 className="text-2xl font-bold text-navy mb-4">
+        <div className="p-5 sm:p-6 border-b border-hairline">
+          <h2 className="text-2xl font-semibold text-navy mb-4">
             {article.title}
           </h2>
           <div className="flex flex-wrap gap-4 text-sm text-muted">
@@ -41,14 +41,14 @@ export default function MyArticleDetailsBody({
         </div>
 
         {/* Abstract Section */}
-        <div className="p-6 border-b border-hairline">
+        <div className="p-5 sm:p-6 border-b border-hairline">
           <h3 className="text-lg font-semibold text-navy mb-3">Abstract</h3>
           <p className="text-ink leading-relaxed">{article.abstract}</p>
         </div>
 
         {/* Keywords Section */}
         {article.keywords && article.keywords.length > 0 && (
-          <div className="p-6 border-b border-hairline">
+          <div className="p-5 sm:p-6 border-b border-hairline">
             <h3 className="text-lg font-semibold text-navy mb-3">
               Keywords
             </h3>
@@ -67,7 +67,7 @@ export default function MyArticleDetailsBody({
 
         {/* Authors Section */}
         {article.authors && article.authors.length > 0 && (
-          <div className="p-6 border-b border-hairline">
+          <div className="p-5 sm:p-6 border-b border-hairline">
             <h3 className="text-lg font-semibold text-navy mb-4">
               Authors
             </h3>
@@ -105,7 +105,7 @@ export default function MyArticleDetailsBody({
 
         {/* Manuscript Download */}
         {manuscriptUrl && (
-          <div className="p-6">
+          <div className="p-5 sm:p-6">
             <h3 className="text-lg font-semibold text-navy mb-3">
               Manuscript
             </h3>
@@ -113,7 +113,7 @@ export default function MyArticleDetailsBody({
               href={manuscriptUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-navy-hover transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-md hover:bg-navy-hover transition"
             >
               <FaDownload />
               <span>Download Manuscript PDF</span>
@@ -123,7 +123,7 @@ export default function MyArticleDetailsBody({
 
         {/* Reviewer Feedback Section */}
         {article.reviews && article.reviews.length > 0 && (
-          <div className="p-6 border-t border-hairline">
+          <div className="p-5 sm:p-6 border-t border-hairline">
             <h3 className="text-lg font-semibold text-navy mb-4">
               Reviewer Feedback
             </h3>
@@ -211,7 +211,7 @@ export default function MyArticleDetailsBody({
         {/* Editor's Revision Comments Section */}
         {article.editorCommentsToAuthor &&
           article.editorCommentsToAuthor.length > 0 && (
-            <div className="p-6 border-t border-hairline">
+            <div className="p-5 sm:p-6 border-t border-hairline">
               <h3 className="text-lg font-semibold text-navy mb-4">
                 Editor's Revision Notes
               </h3>

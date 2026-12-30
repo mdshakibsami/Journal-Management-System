@@ -10,16 +10,16 @@ export default function SettingsCfpSection({
   return (
     <>
         {/* Call for Paper PDF Upload */}
-        <div className="mt-6 bg-white rounded-lg shadow-none border border-hairline p-6">
+        <div className="mt-6 bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
             <FaFileAlt className="text-xl text-navy" />
-            <h2 className="text-xl font-semibold ibm-plex-sans text-navy">
+            <h2 className="text-xl font-semibold font-serif text-navy">
               Call for Paper
             </h2>
           </div>
 
           <div className="space-y-4">
-            <p className="text-sm text-muted libre-baskerville">
+            <p className="text-sm text-muted font-sans">
               Upload the Call for Paper PDF document. New uploads will replace
               the existing file.
             </p>
@@ -59,7 +59,7 @@ export default function SettingsCfpSection({
                   href={getCallForPaperPdfUrl(latestCfp?.path)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition ${
+                  className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition ${
                     latestCfp?.path
                       ? "bg-paper hover:bg-hairline text-ink"
                       : "bg-hairline text-muted/70 cursor-not-allowed"

@@ -24,7 +24,7 @@ export default function ArticleFormFields({
               name="title"
               value={formData.title}
               onChange={handleInputChange}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent ${
+              className={`w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent ${
                 errors.title ? "border-burgundy" : "border-line"
               }`}
               placeholder="Enter article title"
@@ -44,7 +44,7 @@ export default function ArticleFormFields({
               value={formData.abstract}
               onChange={handleInputChange}
               rows="6"
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent ${
+              className={`w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent ${
                 errors.abstract ? "border-burgundy" : "border-line"
               }`}
               placeholder="Enter article abstract (minimum 50 characters)"
@@ -64,7 +64,7 @@ export default function ArticleFormFields({
               name="keywords"
               value={formData.keywords}
               onChange={handleInputChange}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent ${
+              className={`w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent ${
                 errors.keywords ? "border-burgundy" : "border-line"
               }`}
               placeholder="Enter keywords separated by commas (minimum 3)"
@@ -119,7 +119,7 @@ export default function ArticleFormFields({
               <button
                 type="button"
                 onClick={addAuthor}
-                className="flex items-center gap-2 px-3 py-1 bg-navy text-white text-sm rounded-lg hover:bg-navy-hover transition"
+                className="flex items-center gap-2 px-3 py-1 bg-navy text-white text-sm rounded-md hover:bg-navy-hover transition"
               >
                 <FaPlus /> Add Author
               </button>
@@ -164,7 +164,7 @@ export default function ArticleFormFields({
                           handleAuthorChange(index, "name", e.target.value)
                         }
                         placeholder="Full Name *"
-                        className={`w-full px-3 py-2 border rounded-lg text-sm ${
+                        className={`w-full px-3 py-2 border rounded-md text-sm ${
                           errors.authorFields?.[index]?.name
                             ? "border-burgundy"
                             : "border-line"
@@ -186,7 +186,7 @@ export default function ArticleFormFields({
                           handleAuthorChange(index, "email", e.target.value)
                         }
                         placeholder="Email"
-                        className={`w-full px-3 py-2 border rounded-lg text-sm ${
+                        className={`w-full px-3 py-2 border rounded-md text-sm ${
                           errors.authorFields?.[index]?.email
                             ? "border-burgundy"
                             : "border-line"
@@ -208,7 +208,7 @@ export default function ArticleFormFields({
                           handleAuthorChange(index, "affiliation", e.target.value)
                         }
                         placeholder="Affiliation"
-                        className="w-full px-3 py-2 border border-line rounded-lg text-sm"
+                        className="w-full px-3 py-2 border border-line rounded-md text-sm"
                       />
                     </div>
 
@@ -221,7 +221,7 @@ export default function ArticleFormFields({
                           handleAuthorChange(index, "ORCID", e.target.value)
                         }
                         placeholder="ORCID (0000-0000-0000-0000)"
-                        className={`w-full px-3 py-2 border rounded-lg text-sm ${
+                        className={`w-full px-3 py-2 border rounded-md text-sm ${
                           errors.authorFields?.[index]?.ORCID
                             ? "border-burgundy"
                             : "border-line"

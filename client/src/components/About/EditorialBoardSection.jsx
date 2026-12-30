@@ -19,16 +19,16 @@ export default function EditorialBoardSection({ staffInfo }) {
 
         <div className="flex items-center gap-3 mb-8">
           <FaUsers className="text-4xl text-navy" />
-          <h2 className="text-3xl font-bold ibm-plex-sans text-navy">
+          <h2 className="text-3xl font-semibold font-serif text-navy">
             Editorial Board
           </h2>
         </div>
 
         {/* Editor-in-Chief */}
-        <section className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8 max-w-md mx-auto">
+        <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8 max-w-md mx-auto">
           <div className="flex items-center justify-center gap-3 mb-6">
             <FaUserTie className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold text-navy">
+            <h2 className="text-2xl font-semibold text-navy">
               Editor-in-Chief
             </h2>
           </div>
@@ -46,7 +46,7 @@ export default function EditorialBoardSection({ staffInfo }) {
                   <FaUserTie className="text-5xl text-white" />
                 </div>
               )}
-              <h3 className="text-2xl font-bold text-navy mb-2">
+              <h3 className="text-2xl font-semibold text-navy mb-2">
                 {staffInfo.admin.name}
               </h3>
               {staffInfo.admin.organization && (
@@ -63,11 +63,11 @@ export default function EditorialBoardSection({ staffInfo }) {
         {/* Associate Editors */}
         <section
           id="associate-editors"
-          className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8"
+          className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8"
         >
           <div className="flex items-center gap-3 mb-6">
             <FaUserGraduate className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold text-navy">
+            <h2 className="text-2xl font-semibold text-navy">
               Associate Editors
             </h2>
           </div>
@@ -76,7 +76,7 @@ export default function EditorialBoardSection({ staffInfo }) {
               {staffInfo.editors.map((editor, index) => (
                 <div
                   key={index}
-                  className="text-center p-6 bg-paper rounded-lg hover:shadow-none transition"
+                  className="text-center p-5 sm:p-6 bg-paper rounded-lg hover:shadow-none transition"
                 >
                   {editor.profileImage ? (
                     <img
@@ -108,10 +108,10 @@ export default function EditorialBoardSection({ staffInfo }) {
         </section>
 
         {/* Editorial Board Members
-        <section className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8">
+        <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaUsers className="text-3xl text-violet" />
-            <h2 className="text-2xl font-bold text-navy">
+            <h2 className="text-2xl font-semibold text-navy">
               Editorial Board Members
             </h2>
           </div>

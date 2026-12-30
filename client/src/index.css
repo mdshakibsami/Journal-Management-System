@@ -173,18 +173,6 @@
   }
 }
 
-/* Legacy typography utility aliases mapped to the new type system. */
-.ibm-plex-sans {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-}
-
-.libre-baskerville {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  font-style: normal;
-}
-
 /* Custom animations for modals */
 @keyframes fadeIn {
   from {

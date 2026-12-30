@@ -113,7 +113,7 @@ export default function AllArticlesList({ refresh }) {
               placeholder="Search articles by title, author, or status..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
+              className="w-full pl-10 pr-4 py-2.5 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
             />
           </div>
         </div>
@@ -204,7 +204,7 @@ export default function AllArticlesList({ refresh }) {
                           <button
                             onClick={() => handleArticleDetails(article._id)}
                             title="View details"
-                            className="p-2 text-muted/70 hover:text-burgundy hover:bg-navy-soft rounded-lg transition"
+                            className="p-2 text-muted/70 hover:text-burgundy hover:bg-navy-soft rounded-md transition"
                           >
                             <FaEye className="w-4 h-4" />
                           </button>
@@ -215,7 +215,7 @@ export default function AllArticlesList({ refresh }) {
                               handleDeleteArticle(article._id, article.title)
                             }
                             title="Delete article"
-                            className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-lg transition"
+                            className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-md transition"
                           >
                             <FaTrash className="w-4 h-4" />
                           </button>

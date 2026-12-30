@@ -28,7 +28,7 @@ export default function ArticleDetailsHeader({
         <span>Back to All Articles</span>
       </button>
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="text-3xl font-bold ibm-plex-sans text-navy">
+        <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">
           Article Details
         </h1>
 
@@ -38,7 +38,7 @@ export default function ArticleDetailsHeader({
           <button
             onClick={onOpenReject}
             disabled={decisionLocked}
-            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition ${
+            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition ${
               decisionLocked
                 ? "bg-line text-muted cursor-not-allowed"
                 : "bg-burgundy text-white hover:bg-burgundy-hover"
@@ -51,7 +51,7 @@ export default function ArticleDetailsHeader({
           <button
             onClick={onOpenRevision}
             disabled={decisionLocked}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+            className={`px-4 py-2 text-sm font-medium rounded-md transition ${
               decisionLocked
                 ? "bg-line text-muted cursor-not-allowed"
                 : "bg-burgundy text-white hover:bg-burgundy-hover"
@@ -63,7 +63,7 @@ export default function ArticleDetailsHeader({
           <button
             onClick={onAccept}
             disabled={decisionLocked}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+            className={`px-4 py-2 text-sm font-medium rounded-md transition ${
               decisionLocked
                 ? "bg-line text-muted cursor-not-allowed"
                 : "bg-navy text-white hover:bg-navy-hover"

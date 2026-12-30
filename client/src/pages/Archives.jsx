@@ -71,11 +71,11 @@ export default function Archives() {
         <div className="absolute inset-0 bg-navy opacity-95"></div>
         <div className="relative max-w-7xl mx-auto px-4 py-10 sm:py-12 md:py-16">
           <div className="flex items-center gap-3 mb-3 md:mb-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold ibm-plex-sans">
+            <h1 className="text-2xl sm:text-3xl font-semibold font-serif">
               Archives
             </h1>
           </div>
-          <p className="text-base sm:text-lg md:text-xl libre-baskerville text-white/80">
+          <p className="text-base sm:text-lg md:text-xl font-sans text-white/80">
             Browse previously published issues by year
           </p>
         </div>
@@ -83,7 +83,7 @@ export default function Archives() {
 
       <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 md:py-12">
         {error ? (
-          <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-8 text-center">
+          <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-5 sm:p-6 text-center">
             <p className="text-burgundy">{error}</p>
           </div>
         ) : (
@@ -101,7 +101,7 @@ export default function Archives() {
                       <p className="text-xs sm:text-sm text-muted">
                         Total Issues
                       </p>
-                      <p className="text-xl sm:text-2xl font-bold text-navy">
+                      <p className="text-xl sm:text-2xl font-semibold text-navy">
                         {totalIssues}
                       </p>
                     </div>
@@ -116,7 +116,7 @@ export default function Archives() {
                       <p className="text-xs sm:text-sm text-muted">
                         Total Years
                       </p>
-                      <p className="text-xl sm:text-2xl font-bold text-navy">
+                      <p className="text-xl sm:text-2xl font-semibold text-navy">
                         {totalYears}
                       </p>
                     </div>
@@ -133,7 +133,7 @@ export default function Archives() {
                     placeholder="Search by year...."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-11 pr-4 py-2.5 border border-hairline rounded-lg bg-paper focus:bg-white focus:ring-2 focus:ring-navy/20 focus:border-transparent shadow-none"
+                    className="w-full pl-11 pr-4 py-2.5 border border-hairline rounded-md bg-paper focus:bg-white focus:ring-2 focus:ring-navy/20 focus:border-transparent shadow-none"
                   />
                 </div>
               </div>
@@ -157,7 +157,7 @@ export default function Archives() {
                           <FaCalendarAlt className="text-navy text-lg sm:text-xl" />
                         </div>
                         <div className="text-left">
-                          <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-navy">
+                          <h2 className="text-xl sm:text-2xl font-semibold font-serif text-navy">
                             {year}
                           </h2>
                           <p className="text-sm sm:text-base text-muted">
@@ -186,7 +186,7 @@ export default function Archives() {
                                   <FaBook className="text-white text-xl sm:text-2xl" />
                                 </div>
                                 <div>
-                                  <h3 className="text-base sm:text-lg font-semibold ibm-plex-sans text-navy">
+                                  <h3 className="text-base sm:text-lg font-semibold font-serif text-navy">
                                     Volume {issue.volume}, Issue {issue.number}
                                   </h3>
                                   <p className="text-sm sm:text-base text-muted">
@@ -202,7 +202,7 @@ export default function Archives() {
                               <div className="flex gap-3">
                                 <Link
                                   to={`/archives/${issue.volume}/${issue.number}`}
-                                  className="flex items-center gap-2 px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-lg transition font-medium text-sm sm:text-base"
+                                  className="flex items-center gap-2 px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-md transition font-medium text-sm sm:text-base"
                                 >
                                   <FaFileAlt />
                                   View Articles

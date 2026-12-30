@@ -255,7 +255,7 @@ export default function ReviewerCard({ reviewer, onRemove }) {
         <button
           onClick={() => onRemove(reviewer.userId?._id, reviewerName)}
           title="Remove reviewer"
-          className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-lg transition flex-shrink-0"
+          className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-md transition flex-shrink-0"
         >
           <FaTrash className="w-4 h-4" />
         </button>

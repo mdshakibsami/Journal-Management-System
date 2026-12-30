@@ -18,7 +18,7 @@ export default function AuthorGuidelinesSection({ settings }) {
 
         <div id="author-guidelines" className="flex items-center gap-3 mb-8">
           <FaPenFancy className="text-4xl text-navy" />
-          <h2 className="text-3xl font-bold ibm-plex-sans text-navy">
+          <h2 className="text-3xl font-semibold font-serif text-navy">
             Author Guidelines
           </h2>
         </div>
@@ -26,15 +26,15 @@ export default function AuthorGuidelinesSection({ settings }) {
         {/* Submission Requirements */}
         <section
           id="submission-requirements"
-          className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8"
+          className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8"
         >
           <div className="flex items-center gap-3 mb-6">
             <FaClipboardList className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-navy">
+            <h2 className="text-2xl font-semibold font-serif text-navy">
               Submission Requirements
             </h2>
           </div>
-          <p className="text-ink libre-baskerville mb-4">
+          <p className="text-ink font-sans mb-4">
             Authors are requested to ensure that their manuscripts meet the
             following requirements:
           </p>
@@ -55,14 +55,14 @@ export default function AuthorGuidelinesSection({ settings }) {
         </section>
 
         {/* Manuscript Structure */}
-        <section className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8">
+        <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaFileAlt className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-navy">
+            <h2 className="text-2xl font-semibold font-serif text-navy">
               Manuscript Structure
             </h2>
           </div>
-          <p className="text-ink libre-baskerville mb-6">
+          <p className="text-ink font-sans mb-6">
             Please structure your manuscript according to the following format:
           </p>
           <div className="grid md:grid-cols-2 gap-4">
@@ -104,7 +104,7 @@ export default function AuthorGuidelinesSection({ settings }) {
                 key={item.num}
                 className="flex items-start gap-4 p-4 bg-paper rounded-lg"
               >
-                <span className="w-8 h-8 bg-navy text-white rounded-full flex items-center justify-center font-bold shrink-0">
+                <span className="w-8 h-8 bg-navy text-white rounded-full flex items-center justify-center font-semibold shrink-0">
                   {item.num}
                 </span>
                 <div>
@@ -117,28 +117,28 @@ export default function AuthorGuidelinesSection({ settings }) {
         </section>
 
         {/* Formatting Guidelines */}
-        <section className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8">
+        <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaPenFancy className="text-3xl text-violet" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-navy">
+            <h2 className="text-2xl font-semibold font-serif text-navy">
               Formatting Guidelines
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="text-center p-6 bg-paper rounded-lg">
+            <div className="text-center p-5 sm:p-6 bg-paper rounded-lg">
               <div className="w-16 h-16 bg-navy-soft rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-serif text-navy">Aa</span>
               </div>
-              <p className="text-sm text-muted mb-1 libre-baskerville">
+              <p className="text-sm text-muted mb-1 font-sans">
                 Font
               </p>
               <p className="font-semibold text-navy">
                 {settings?.formatting?.font || "Times New Roman"}
               </p>
             </div>
-            <div className="text-center p-6 bg-paper rounded-lg">
+            <div className="text-center p-5 sm:p-6 bg-paper rounded-lg">
               <div className="w-16 h-16 bg-navy-soft rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-navy">
+                <span className="text-2xl font-semibold text-navy">
                   {settings?.formatting?.fontSize || "12"}
                 </span>
               </div>
@@ -147,9 +147,9 @@ export default function AuthorGuidelinesSection({ settings }) {
                 {settings?.formatting?.fontSize || "12"} pt
               </p>
             </div>
-            <div className="text-center p-6 bg-paper rounded-lg">
+            <div className="text-center p-5 sm:p-6 bg-paper rounded-lg">
               <div className="w-16 h-16 bg-violet-soft rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-violet">
+                <span className="text-2xl font-semibold text-violet">
                   {settings?.formatting?.lineSpacing || "1.5"}
                 </span>
               </div>
@@ -158,9 +158,9 @@ export default function AuthorGuidelinesSection({ settings }) {
                 {settings?.formatting?.lineSpacing || "1.5"} lines
               </p>
             </div>
-            <div className="text-center p-6 bg-paper rounded-lg">
+            <div className="text-center p-5 sm:p-6 bg-paper rounded-lg">
               <div className="w-16 h-16 bg-burgundy-soft rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-lg font-bold text-burgundy">
+                <span className="text-lg font-semibold text-burgundy">
                   {(settings?.formatting?.citationStyle || "APA").substring(
                     0,
                     3,
@@ -178,22 +178,22 @@ export default function AuthorGuidelinesSection({ settings }) {
         {/* AI Score Policy */}
         <section
           id="ai-score"
-          className="bg-navy-soft border border-hairline rounded-lg p-8 mb-8"
+          className="bg-navy-soft border border-hairline rounded-lg p-5 sm:p-6 mb-8"
         >
           <div className="flex items-center gap-3 mb-6">
             <FaCheckCircle className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-navy">
+            <h2 className="text-2xl font-semibold font-serif text-navy">
               AI Score
             </h2>
           </div>
           <div className="space-y-4">
-            <p className="text-navy libre-baskerville">
+            <p className="text-navy font-sans">
               All submissions are assessed using AI-detection tools to ensure
               originality and proper authorship.
             </p>
             <div className="border border-hairline flex items-center gap-4 p-4 bg-white rounded-lg">
               <div className="text-center">
-                <p className="text-3xl font-bold text-navy">
+                <p className="text-3xl font-semibold text-navy">
                   {settings?.aiScore || "15"}%
                 </p>
                 <p className="text-sm text-muted">Maximum AI Score</p>
@@ -211,22 +211,22 @@ export default function AuthorGuidelinesSection({ settings }) {
         {/* Plagiarism Policy */}
         <section
           id="plagiarism-policy"
-          className="bg-burgundy-soft border border-burgundy-line rounded-lg p-8 mb-8"
+          className="bg-burgundy-soft border border-burgundy-line rounded-lg p-5 sm:p-6 mb-8"
         >
           <div className="flex items-center gap-3 mb-6">
             <FaExclamationTriangle className="text-3xl text-burgundy" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-burgundy">
+            <h2 className="text-2xl font-semibold font-serif text-burgundy">
               Plagiarism Policy
             </h2>
           </div>
           <div className="space-y-4">
-            <p className="text-burgundy libre-baskerville">
+            <p className="text-burgundy font-sans">
               All submissions are checked using plagiarism detection software
               before the review process.
             </p>
             <div className="border border-hairline flex items-center gap-4 p-4 bg-white rounded-lg">
               <div className="text-center">
-                <p className="text-3xl font-bold text-burgundy">
+                <p className="text-3xl font-semibold text-burgundy">
                   {settings?.plagiarismScore || "20"}%
                 </p>
                 <p className="text-sm text-muted">Maximum Similarity</p>
@@ -242,32 +242,32 @@ export default function AuthorGuidelinesSection({ settings }) {
         </section>
 
         {/* Submission Process */}
-        <section className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8">
+        <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <FaUpload className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-navy">
+            <h2 className="text-2xl font-semibold font-serif text-navy">
               Submission Process
             </h2>
           </div>
-          <p className="text-ink libre-baskerville mb-6">
+          <p className="text-ink font-sans mb-6">
             Online submission through the journal system. Follow these steps:
           </p>
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="text-center p-6 border-2 border-dashed border-line rounded-lg hover:border-navy transition">
+            <div className="text-center p-5 sm:p-6 border-2 border-dashed border-line rounded-lg hover:border-navy transition">
               <div className="w-16 h-16 bg-navy-soft rounded-full flex items-center justify-center mx-auto mb-4">
                 <FaUsers className="text-2xl text-navy" />
               </div>
               <h3 className="font-semibold text-navy mb-2">Step 1</h3>
               <p className="text-muted">Register for an account</p>
             </div>
-            <div className="text-center p-6 border-2 border-dashed border-line rounded-lg hover:border-navy transition">
+            <div className="text-center p-5 sm:p-6 border-2 border-dashed border-line rounded-lg hover:border-navy transition">
               <div className="w-16 h-16 bg-navy-soft rounded-full flex items-center justify-center mx-auto mb-4">
                 <FaUserTie className="text-2xl text-navy" />
               </div>
               <h3 className="font-semibold text-navy mb-2">Step 2</h3>
               <p className="text-muted">Log in to your dashboard</p>
             </div>
-            <div className="text-center p-6 border-2 border-dashed border-line rounded-lg hover:border-navy transition">
+            <div className="text-center p-5 sm:p-6 border-2 border-dashed border-line rounded-lg hover:border-navy transition">
               <div className="w-16 h-16 bg-violet-soft rounded-full flex items-center justify-center mx-auto mb-4">
                 <FaUpload className="text-2xl text-violet" />
               </div>

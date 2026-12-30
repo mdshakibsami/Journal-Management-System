@@ -16,15 +16,15 @@ export default function JournalOverviewSection() {
         {/* Journal Overview */}
         <section
           id="journal-overview"
-          className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8"
+          className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8"
         >
           <div className="flex items-center gap-3 mb-6">
             <FaBook className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-navy">
+            <h2 className="text-2xl font-semibold font-serif text-navy">
               Journal Overview
             </h2>
           </div>
-          <p className="text-ink libre-baskerville leading-relaxed text-lg text-justify">
+          <p className="text-ink font-sans leading-relaxed text-lg text-justify">
             The <strong>Journal of Nazrul University </strong> is a
             peer-reviewed academic journal dedicated to publishing high-quality
             original research and scholarly articles in the field of science and
@@ -36,15 +36,15 @@ export default function JournalOverviewSection() {
         {/* Aims and Scope */}
         <section
           id="aims-and-scope"
-          className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-8"
+          className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8"
         >
           <div className="flex items-center gap-3 mb-6">
             <FaGlobe className="text-3xl text-navy" />
-            <h2 className="text-2xl font-bold ibm-plex-sans text-navy">
+            <h2 className="text-2xl font-semibold font-serif text-navy">
               Aims and Scope
             </h2>
           </div>
-          <p className="text-ink libre-baskerville mb-4">
+          <p className="text-ink font-sans mb-4">
             The journal publishes research in the following areas:
           </p>
           <ul className="grid md:grid-cols-2 gap-3">
@@ -71,11 +71,11 @@ export default function JournalOverviewSection() {
           {/* Peer Review Policy */}
           <section
             id="peer-review"
-            className="border border-hairline bg-white rounded-lg shadow-none p-8"
+            className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6"
           >
             <div className="flex items-center gap-3 mb-6">
               <FaUserShield className="text-3xl text-violet" />
-              <h2 className="text-xl font-bold text-navy">
+              <h2 className="text-xl font-semibold text-navy">
                 Peer Review Policy
               </h2>
             </div>
@@ -96,10 +96,10 @@ export default function JournalOverviewSection() {
           </section>
 
           {/* Publication Frequency */}
-          <section className="border border-hairline bg-white rounded-lg shadow-none p-8">
+          <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
             <div className="flex items-center gap-3 mb-6">
               <FaCalendarAlt className="text-3xl text-burgundy" />
-              <h2 className="text-xl font-bold ibm-plex-sans text-navy">
+              <h2 className="text-xl font-semibold font-serif text-navy">
                 Publication Frequency
               </h2>
             </div>
@@ -110,10 +110,10 @@ export default function JournalOverviewSection() {
           </section>
 
           {/* Open Access Policy */}
-          <section className="border border-hairline bg-white rounded-lg shadow-none p-8">
+          <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
             <div className="flex items-center gap-3 mb-6">
               <FaUnlock className="text-3xl text-navy" />
-              <h2 className="text-xl font-bold ibm-plex-sans text-navy">
+              <h2 className="text-xl font-semibold font-serif text-navy">
                 Open Access Policy
               </h2>
             </div>
@@ -126,10 +126,10 @@ export default function JournalOverviewSection() {
           </section>
 
           {/* Ethics Statement */}
-          <section className="border border-hairline bg-white rounded-lg shadow-none p-8">
+          <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
             <div className="flex items-center gap-3 mb-6">
               <FaBalanceScale className="text-3xl text-burgundy" />
-              <h2 className="text-xl font-bold ibm-plex-sans text-navy">
+              <h2 className="text-xl font-semibold font-serif text-navy">
                 Ethics Statement
               </h2>
             </div>

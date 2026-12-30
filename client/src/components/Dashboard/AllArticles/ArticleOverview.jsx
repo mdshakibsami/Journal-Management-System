@@ -9,8 +9,8 @@ export default function ArticleOverview({ article, manuscriptUrl }) {
 
   return (
     <div className="bg-white rounded-lg shadow-none border border-hairline overflow-hidden">
-      <div className="p-6 border-b border-hairline">
-        <h2 className="text-2xl font-bold text-navy mb-4">
+      <div className="p-5 sm:p-6 border-b border-hairline">
+        <h2 className="text-2xl font-semibold text-navy mb-4">
           {article.title}
         </h2>
         <div className="flex flex-wrap gap-4 text-sm text-muted">
@@ -31,13 +31,13 @@ export default function ArticleOverview({ article, manuscriptUrl }) {
         </div>
       </div>
 
-      <div className="p-6 border-b border-hairline">
+      <div className="p-5 sm:p-6 border-b border-hairline">
         <h3 className="text-lg font-semibold text-navy mb-3">Abstract</h3>
         <p className="text-ink leading-relaxed">{article.abstract}</p>
       </div>
 
       {article.keywords?.length > 0 && (
-        <div className="p-6 border-b border-hairline">
+        <div className="p-5 sm:p-6 border-b border-hairline">
           <h3 className="text-lg font-semibold text-navy mb-3">Keywords</h3>
           <div className="flex flex-wrap gap-2">
             {article.keywords.map((keyword, index) => (
@@ -53,7 +53,7 @@ export default function ArticleOverview({ article, manuscriptUrl }) {
       )}
 
       {manuscriptUrl && (
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
           <h3 className="text-lg font-semibold text-navy mb-3">
             Manuscript
           </h3>
@@ -61,7 +61,7 @@ export default function ArticleOverview({ article, manuscriptUrl }) {
             href={manuscriptUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-navy-hover transition"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-md hover:bg-navy-hover transition"
           >
             <FaDownload />
             <span>Download Manuscript PDF</span>

@@ -109,12 +109,12 @@ export default function RoleRequests() {
 
   return (
     <>
-      <div className="p-8">
+      <div className="p-5 sm:p-6">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <FaFileAlt className="text-2xl text-navy" />
-          <h1 className="text-3xl font-bold ibm-plex-sans text-navy">Role Requests</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">Role Requests</h1>
         </div>
         <p className="text-muted">
           Review and manage user role requests below
@@ -125,7 +125,7 @@ export default function RoleRequests() {
       <div className="mb-6 flex gap-3">
         <button
           onClick={() => setFilterRole("all")}
-          className={`px-4 py-2 rounded-lg font-medium transition ${
+          className={`px-4 py-2 rounded-md font-medium transition ${
             filterRole === "all"
               ? "bg-navy text-white"
               : "bg-hairline text-navy hover:bg-line"
@@ -141,7 +141,7 @@ export default function RoleRequests() {
             <button
               key={role}
               onClick={() => setFilterRole(role)}
-              className={`px-4 py-2 rounded-lg font-medium transition capitalize ${
+              className={`px-4 py-2 rounded-md font-medium transition capitalize ${
                 filterRole === role
                   ? "bg-navy text-white"
                   : "bg-hairline text-navy hover:bg-line"
@@ -171,13 +171,13 @@ export default function RoleRequests() {
           {filteredRequests.map((request) => (
             <div
               key={request.userId._id}
-              className="bg-white border border-hairline rounded-lg p-6 hover:shadow-none transition"
+              className="bg-white border border-hairline rounded-lg p-5 sm:p-6 hover:shadow-none transition"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   {/* User Info */}
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-full bg-navy flex items-center justify-center text-white font-bold text-lg">
+                    <div className="w-12 h-12 rounded-full bg-navy flex items-center justify-center text-white font-semibold text-lg">
                       {request.userId.name?.charAt(0).toUpperCase() || "U"}
                     </div>
                     <div>
@@ -261,7 +261,7 @@ export default function RoleRequests() {
                       handleApproveReject(request.userId._id, "approve")
                     }
                     disabled={actionLoading[request.userId._id]}
-                    className="flex items-center gap-2 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white px-4 py-2 rounded-lg font-medium transition"
+                    className="flex items-center gap-2 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white px-4 py-2 rounded-md font-medium transition"
                   >
                     {actionLoading[request.userId._id] ? (
                       <FaSpinner className="animate-spin" />
@@ -275,7 +275,7 @@ export default function RoleRequests() {
                       handleApproveReject(request.userId._id, "reject")
                     }
                     disabled={actionLoading[request.userId._id]}
-                    className="flex items-center gap-2 bg-burgundy hover:bg-burgundy-hover disabled:bg-hairline text-white px-4 py-2 rounded-lg font-medium transition"
+                    className="flex items-center gap-2 bg-burgundy hover:bg-burgundy-hover disabled:bg-hairline text-white px-4 py-2 rounded-md font-medium transition"
                   >
                     {actionLoading[request.userId._id] ? (
                       <FaSpinner className="animate-spin" />

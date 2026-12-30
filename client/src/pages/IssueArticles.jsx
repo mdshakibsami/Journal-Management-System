@@ -80,7 +80,7 @@ export default function IssueArticles() {
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex items-center gap-3 mb-4">
             <FaBook className="text-4xl" />
-            <h1 className="text-4xl md:text-5xl font-bold ibm-plex-sans">
+            <h1 className="text-2xl sm:text-3xl font-semibold font-serif">
               Volume {volume}, Issue {number}
             </h1>
           </div>
@@ -94,26 +94,26 @@ export default function IssueArticles() {
 
       <div className="max-w-6xl mx-auto px-4 py-12">
         {error ? (
-          <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-8 text-center">
+          <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-5 sm:p-6 text-center">
             <p className="text-burgundy">{error}</p>
           </div>
         ) : (
           <>
             {/* Issue Info Card */}
             {issueInfo && (
-              <div className="border border-hairline bg-white rounded-lg shadow-none p-6 mb-8">
+              <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8">
                 <div className="flex flex-col md:flex-row gap-6 items-start">
                   <div className="w-32 h-44 bg-navy rounded-lg flex items-center justify-center shadow-none flex-shrink-0">
                     <div className="text-center text-white">
                       <FaBook className="text-3xl mx-auto mb-2" />
-                      <p className="text-sm font-bold">
+                      <p className="text-sm font-semibold">
                         Vol. {issueInfo.volume}
                       </p>
                       <p className="text-xs">Issue {issueInfo.number}</p>
                     </div>
                   </div>
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold ibm-plex-sans text-navy mb-2">
+                    <h2 className="text-2xl font-semibold font-serif text-navy mb-2">
                       Volume {issueInfo.volume}, Issue {issueInfo.number}
                     </h2>
                     <p className="text-muted mb-4">Year: {issueInfo.year}</p>
@@ -134,7 +134,7 @@ export default function IssueArticles() {
             )}
 
             {/* Search */}
-            <div className="border border-hairline bg-white rounded-lg shadow-none p-6 mb-8">
+            <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-8">
               <div className="relative">
                 <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-muted/70" />
                 <input
@@ -142,14 +142,14 @@ export default function IssueArticles() {
                   placeholder="Search articles by title, author, or keyword..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+                  className="w-full pl-12 pr-4 py-3 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
                 />
               </div>
             </div>
 
             {/* Articles List */}
             <div className="space-y-6">
-              <h3 className="text-xl font-bold ibm-plex-sans text-navy">
+              <h3 className="text-xl font-semibold font-serif text-navy">
                 Table of Contents
               </h3>
 
@@ -159,15 +159,15 @@ export default function IssueArticles() {
                     key={article._id}
                     className="border border-hairline bg-white rounded-lg shadow-none overflow-hidden hover:shadow-none transition"
                   >
-                    <div className="p-6">
+                    <div className="p-5 sm:p-6">
                       <div className="flex items-start gap-4">
                         <div className="w-10 h-10 bg-navy-soft rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-navy font-bold">
+                          <span className="text-navy font-semibold">
                             {index + 1}
                           </span>
                         </div>
                         <div className="flex-1">
-                          <h4 className="text-lg font-semibold ibm-plex-sans text-navy mb-2 hover:text-burgundy transition cursor-pointer">
+                          <h4 className="text-lg font-semibold font-serif text-navy mb-2 hover:text-burgundy transition cursor-pointer">
                             {article.title}
                           </h4>
 
@@ -244,7 +244,7 @@ export default function IssueArticles() {
                             <div className="flex gap-2">
                               <Link
                                 to={`/archives/${volume}/${number}/${article._id}`}
-                                className="flex items-center gap-1 px-3 py-1.5 text-navy hover:bg-navy-soft rounded-lg transition text-sm font-medium"
+                                className="flex items-center gap-1 px-3 py-1.5 text-navy hover:bg-navy-soft rounded-md transition text-sm font-medium"
                               >
                                 <FaEye />
                                 View Details
@@ -254,7 +254,7 @@ export default function IssueArticles() {
                                   href={getFileUrl(article.manuscriptFile)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex items-center gap-1 px-3 py-1.5 bg-navy hover:bg-navy-hover text-white rounded-lg transition text-sm font-medium"
+                                  className="flex items-center gap-1 px-3 py-1.5 bg-navy hover:bg-navy-hover text-white rounded-md transition text-sm font-medium"
                                 >
                                   <FaDownload />
                                   PDF

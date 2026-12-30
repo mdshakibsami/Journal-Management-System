@@ -2,7 +2,7 @@ export default function ArticleHistory({ history = [] }) {
   if (!history.length) return null;
 
   return (
-    <div className="p-6 bg-paper border-t border-hairline">
+    <div className="p-5 sm:p-6 bg-paper border-t border-hairline">
       <h3 className="text-lg font-semibold text-navy mb-4">
         Article History
       </h3>

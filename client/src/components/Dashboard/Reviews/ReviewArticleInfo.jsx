@@ -14,9 +14,9 @@ export default function ReviewArticleInfo({ article, onOpenReviewModal }) {
   return (
     <>
       {/* Article Information */}
-      <div className="border border-hairline bg-white rounded-lg shadow-none p-8 mb-6">
+      <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 mb-6">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold ibm-plex-sans text-navy mb-4">
+          <h2 className="text-2xl font-semibold font-serif text-navy mb-4">
             {article.title}
           </h2>
           <div className="flex flex-wrap gap-2 mb-4">
@@ -134,7 +134,7 @@ export default function ReviewArticleInfo({ article, onOpenReviewModal }) {
               href={getFileUrl(article.manuscriptFile)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-lg font-medium transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
             >
               <FaDownload />
               Download Manuscript
@@ -144,7 +144,7 @@ export default function ReviewArticleInfo({ article, onOpenReviewModal }) {
 
         {/* My Review (if exists) */}
         {article.myReview && (
-          <div className="mb-6 bg-navy-soft border-l-4 border-burgundy rounded-lg p-6">
+          <div className="mb-6 bg-navy-soft border-l-4 border-burgundy rounded-lg p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-navy flex items-center gap-2">
                 <FaCheckCircle className="text-navy" />

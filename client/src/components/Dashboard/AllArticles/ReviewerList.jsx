@@ -3,7 +3,7 @@ import ReviewerCard from "./ReviewerCard";
 
 export default function ReviewerList({ reviewers = [], onAssign, onRemove }) {
   return (
-    <div className="p-6 border-b border-hairline">
+    <div className="p-5 sm:p-6 border-b border-hairline">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-navy flex items-center gap-2">
           <FaUsers className="w-5 h-5" />
@@ -12,7 +12,7 @@ export default function ReviewerList({ reviewers = [], onAssign, onRemove }) {
         <button
           onClick={onAssign}
           title="Assign reviewers"
-          className="flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-navy-hover transition"
+          className="flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-md hover:bg-navy-hover transition"
         >
           <FaUserPlus className="w-4 h-4" />
           <span>Assign Reviewers</span>

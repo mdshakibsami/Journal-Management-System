@@ -65,14 +65,14 @@ export default function PublishArticleModal({ article, onClose, onConfirm }) {
           <div className="flex items-center justify-between gap-3">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-ink bg-white border border-line rounded-lg hover:bg-paper transition font-medium"
+              className="px-4 py-2 text-ink bg-white border border-line rounded-md hover:bg-paper transition font-medium"
             >
               Cancel
             </button>
             <button
               onClick={handlePublish}
               disabled={publishing || loading || issues.length === 0}
-              className={`px-4 py-2 rounded-lg transition font-medium flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-md transition font-medium flex items-center gap-2 ${
                 publishing || loading || issues.length === 0
                   ? "bg-line text-muted cursor-not-allowed"
                   : "bg-navy text-white hover:bg-navy-hover"
@@ -117,7 +117,7 @@ export default function PublishArticleModal({ article, onClose, onConfirm }) {
             <select
               value={selectedIssueId}
               onChange={(e) => setSelectedIssueId(e.target.value)}
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
             >
               <option value="">-- Select an issue --</option>
               {issues.map((issue) => (

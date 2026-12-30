@@ -133,7 +133,7 @@ export default function AcceptedArticleDetailsPage() {
 
   return (
     <>
-      <div className="p-6 bg-paper min-h-screen">
+      <div className="p-5 sm:p-6 bg-paper min-h-screen">
         {/* Header with Back Button */}
         <div className="mb-6">
           <button
@@ -172,14 +172,14 @@ export default function AcceptedArticleDetailsPage() {
           <div className="flex justify-end gap-3">
             <button
               onClick={() => setShowUploadModal(false)}
-              className="px-4 py-2 text-ink bg-white border border-line rounded-lg hover:bg-paper transition font-medium"
+              className="px-4 py-2 text-ink bg-white border border-line rounded-md hover:bg-paper transition font-medium"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirmUpload}
               disabled={uploading}
-              className={`px-4 py-2 rounded-lg transition font-medium ${
+              className={`px-4 py-2 rounded-md transition font-medium ${
                 uploading
                   ? "bg-line text-muted cursor-not-allowed"
                   : "bg-navy text-white hover:bg-navy-hover"
@@ -200,7 +200,7 @@ export default function AcceptedArticleDetailsPage() {
             setProofError("");
             setProofFile(e.target.files?.[0] || null);
           }}
-          className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20"
+          className="w-full px-3 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20"
         />
         {proofError && (
           <p className="text-xs text-burgundy mt-2">{proofError}</p>

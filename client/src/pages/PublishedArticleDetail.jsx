@@ -62,7 +62,7 @@ export default function PublishedArticleDetail() {
   if (error) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
-        <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-8 text-center max-w-md">
+        <div className="bg-burgundy-soft border border-burgundy-line rounded-lg p-5 sm:p-6 text-center max-w-md">
           <p className="text-burgundy mb-4">{error}</p>
           <Link
             to={`/archives/${volume}/${number}`}
@@ -95,7 +95,7 @@ export default function PublishedArticleDetail() {
               {issueInfo?.year && ` (${issueInfo.year})`}
             </span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold ibm-plex-sans leading-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif leading-tight">
             {article?.title}
           </h1>
         </div>
@@ -106,8 +106,8 @@ export default function PublishedArticleDetail() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Authors Section */}
-            <div className="border border-hairline bg-white rounded-lg shadow-none p-6">
-              <h2 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+            <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
+              <h2 className="text-lg font-semibold text-navy mb-4 flex items-center gap-2">
                 <FaUser className="text-navy" />
                 Authors
               </h2>
@@ -118,7 +118,7 @@ export default function PublishedArticleDetail() {
                     className="flex items-start gap-4 p-4 bg-paper rounded-lg"
                   >
                     <div className="w-12 h-12 bg-navy-soft rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-navy font-bold text-lg">
+                      <span className="text-navy font-semibold text-lg">
                         {author.userId?.name?.charAt(0) ||
                           author.name?.charAt(0) ||
                           "A"}
@@ -164,8 +164,8 @@ export default function PublishedArticleDetail() {
             </div>
 
             {/* Abstract Section */}
-            <div className="border border-hairline bg-white rounded-lg shadow-none p-6">
-              <h2 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+            <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
+              <h2 className="text-lg font-semibold text-navy mb-4 flex items-center gap-2">
                 <FaQuoteRight className="text-navy" />
                 Abstract
               </h2>
@@ -176,8 +176,8 @@ export default function PublishedArticleDetail() {
 
             {/* Keywords Section */}
             {article?.keywords?.length > 0 && (
-              <div className="border border-hairline bg-white rounded-lg shadow-none p-6">
-                <h2 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+              <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
+                <h2 className="text-lg font-semibold text-navy mb-4 flex items-center gap-2">
                   <FaTag className="text-navy" />
                   Keywords
                 </h2>
@@ -198,8 +198,8 @@ export default function PublishedArticleDetail() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Download Card */}
-            <div className="border border-hairline bg-white rounded-lg shadow-none p-6">
-              <h3 className="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+            <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
+              <h3 className="text-lg font-semibold text-navy mb-4 flex items-center gap-2">
                 <FaFileAlt className="text-navy" />
                 Download
               </h3>
@@ -208,7 +208,7 @@ export default function PublishedArticleDetail() {
                   href={getFileUrl(article.manuscriptFile)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-navy hover:bg-navy-hover text-white rounded-lg font-medium transition"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
                 >
                   <FaDownload />
                   Download PDF
@@ -221,8 +221,8 @@ export default function PublishedArticleDetail() {
             </div>
 
             {/* Article Info Card */}
-            <div className="border border-hairline bg-white rounded-lg shadow-none p-6">
-              <h3 className="text-lg font-bold text-navy mb-4">
+            <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
+              <h3 className="text-lg font-semibold text-navy mb-4">
                 Article Information
               </h3>
               <div className="space-y-3 text-sm">
@@ -289,8 +289,8 @@ export default function PublishedArticleDetail() {
 
             {/* Issue Description */}
             {issueInfo?.description && (
-              <div className="border border-hairline bg-white rounded-lg shadow-none p-6">
-                <h3 className="text-lg font-bold text-navy mb-4">
+              <div className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
+                <h3 className="text-lg font-semibold text-navy mb-4">
                   About This Issue
                 </h3>
                 <p className="text-ink text-sm">{issueInfo.description}</p>

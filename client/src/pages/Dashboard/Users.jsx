@@ -110,9 +110,9 @@ export default function Users() {
 
   return (
     <>
-      <div className="p-8">
+      <div className="p-5 sm:p-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold ibm-plex-sans text-navy">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">
             Users Management
           </h1>
           <p className="text-muted mt-2">
@@ -123,65 +123,65 @@ export default function Users() {
         {/* Stats section */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
           {/* Total Users Card */}
-          <div className="bg-white rounded-lg p-6 border border-hairline hover:border-line transition-colors">
+          <div className="bg-white rounded-lg p-5 sm:p-6 border border-hairline hover:border-line transition-colors">
             <div className="flex items-center justify-between mb-2">
               <div className="p-2 bg-paper rounded-lg">
                 <FaUser className="text-lg text-muted" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-navy mb-1">
+            <p className="text-2xl font-semibold text-navy mb-1">
               {filteredUsers.length}
             </p>
             <p className="text-sm text-muted font-medium">Total Users</p>
           </div>
 
           {/* Admins Card */}
-          <div className="bg-white rounded-lg p-6 border border-hairline hover:border-line transition-colors">
+          <div className="bg-white rounded-lg p-5 sm:p-6 border border-hairline hover:border-line transition-colors">
             <div className="flex items-center justify-between mb-2">
               <div className="p-2 bg-burgundy-soft rounded-lg">
                 <FaUsers className="text-lg text-burgundy" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-navy mb-1">
+            <p className="text-2xl font-semibold text-navy mb-1">
               {filteredUsers.filter((u) => u.role === "admin").length}
             </p>
             <p className="text-sm text-muted font-medium">Admins</p>
           </div>
 
           {/* Editors Card */}
-          <div className="bg-white rounded-lg p-6 border border-hairline hover:border-line transition-colors">
+          <div className="bg-white rounded-lg p-5 sm:p-6 border border-hairline hover:border-line transition-colors">
             <div className="flex items-center justify-between mb-2">
               <div className="p-2 bg-violet-soft rounded-lg">
                 <FaUsers className="text-lg text-violet" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-navy mb-1">
+            <p className="text-2xl font-semibold text-navy mb-1">
               {filteredUsers.filter((u) => u.role === "editor").length}
             </p>
             <p className="text-sm text-muted font-medium">Editors</p>
           </div>
 
           {/* Reviewers Card */}
-          <div className="bg-white rounded-lg p-6 border border-hairline hover:border-line transition-colors">
+          <div className="bg-white rounded-lg p-5 sm:p-6 border border-hairline hover:border-line transition-colors">
             <div className="flex items-center justify-between mb-2">
               <div className="p-2 bg-navy-soft rounded-lg">
                 <FaUsers className="text-lg text-navy" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-navy mb-1">
+            <p className="text-2xl font-semibold text-navy mb-1">
               {filteredUsers.filter((u) => u.role === "reviewer").length}
             </p>
             <p className="text-sm text-muted font-medium">Reviewers</p>
           </div>
 
           {/* Authors Card */}
-          <div className="bg-white rounded-lg p-6 border border-hairline hover:border-line transition-colors">
+          <div className="bg-white rounded-lg p-5 sm:p-6 border border-hairline hover:border-line transition-colors">
             <div className="flex items-center justify-between mb-2">
               <div className="p-2 bg-navy-soft rounded-lg">
                 <FaUsers className="text-lg text-navy" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-navy mb-1">
+            <p className="text-2xl font-semibold text-navy mb-1">
               {filteredUsers.filter((u) => u.role === "author").length}
             </p>
             <p className="text-sm text-muted font-medium">Authors</p>
@@ -200,12 +200,12 @@ export default function Users() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleSearch();
                 }}
-                className="w-full pl-10 pr-4 py-2.5 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
+                className="w-full pl-10 pr-4 py-2.5 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
               />
             </div>
             <button
               onClick={handleSearch}
-              className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg font-medium transition"
+              className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
             >
               Search
             </button>
@@ -311,7 +311,7 @@ export default function Users() {
                               handleDeleteUser(user._id, user.name)
                             }
                             title="Delete user"
-                            className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-lg transition"
+                            className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-md transition"
                           >
                             <FaTrash className="w-4 h-4" />
                           </button>
@@ -333,7 +333,7 @@ export default function Users() {
                 <button
                   onClick={() => setPage((p) => Math.max(p - 1, 1))}
                   disabled={page === 1}
-                  className="px-3 py-2 rounded-lg border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
+                  className="px-3 py-2 rounded-md border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -342,7 +342,7 @@ export default function Users() {
                     setPage((p) => Math.min(p + 1, pagination.pages))
                   }
                   disabled={page === pagination.pages}
-                  className="px-3 py-2 rounded-lg border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
+                  className="px-3 py-2 rounded-md border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
                 >
                   Next
                 </button>

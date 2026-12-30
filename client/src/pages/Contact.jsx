@@ -65,11 +65,11 @@ export default function Contact() {
         <div className="absolute inset-0 bg-navy opacity-95"></div>
         <div className="relative max-w-7xl mx-auto px-4 py-10 sm:py-12 md:py-16">
           <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold ibm-plex-sans">
+            <h1 className="text-2xl sm:text-3xl font-semibold font-serif">
               Contact Us
             </h1>
           </div>
-          <p className="text-base sm:text-lg md:text-xl libre-baskerville text-white/80">
+          <p className="text-base sm:text-lg md:text-xl font-sans text-white/80">
             Get in touch with our editorial team
           </p>
         </div>
@@ -80,10 +80,10 @@ export default function Contact() {
           {/* Contact Information */}
           <div className="space-y-4 sm:space-y-6 flex flex-col">
             {/* Editorial Office */}
-            <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 md:p-8">
+            <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6">
               <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
                 <FaMapMarkerAlt className="text-2xl sm:text-3xl text-navy" />
-                <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-navy">
+                <h2 className="text-xl sm:text-2xl font-semibold font-serif text-navy">
                   Editorial Office
                 </h2>
               </div>
@@ -103,10 +103,10 @@ export default function Contact() {
             </section>
 
             {/* Email Contacts */}
-            <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 md:p-8 flex-1">
+            <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 flex-1">
               <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
                 <FaHeadset className="text-2xl sm:text-3xl text-navy" />
-                <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-navy">
+                <h2 className="text-xl sm:text-2xl font-semibold font-serif text-navy">
                   Support
                 </h2>
               </div>
@@ -114,7 +114,7 @@ export default function Contact() {
                 {settings?.contractInfo?.email && (
                   <a
                     href={`mailto:${settings.contractInfo.email}`}
-                    className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-paper rounded-lg hover:bg-navy-soft transition group"
+                    className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-paper rounded-md hover:bg-navy-soft transition group"
                   >
                     <div className="w-10 h-10 sm:w-12 sm:h-12 bg-navy-soft rounded-full flex items-center justify-center group-hover:bg-hairline transition flex-shrink-0">
                       <FaEnvelope className="text-navy text-lg sm:text-xl" />
@@ -151,10 +151,10 @@ export default function Contact() {
           {/* Right Column */}
           <div className="space-y-4 sm:space-y-6">
             {/* Inquiry Types */}
-            <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 md:p-8 h-full flex flex-col">
+            <section className="border border-hairline bg-white rounded-lg shadow-none p-5 sm:p-6 h-full flex flex-col">
               <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
                 <FaQuestionCircle className="text-2xl sm:text-3xl text-burgundy" />
-                <h2 className="text-xl sm:text-2xl font-bold ibm-plex-sans text-navy">
+                <h2 className="text-xl sm:text-2xl font-semibold font-serif text-navy">
                   Types of Inquiries
                 </h2>
               </div>

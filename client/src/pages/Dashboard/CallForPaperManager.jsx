@@ -97,10 +97,10 @@ export default function CallForPaperManager() {
 
   return (
     <>
-      <div className="p-6">
+      <div className="p-5 sm:p-6">
         <div className="flex items-center gap-3 mb-6">
           <FaFilePdf className="text-2xl text-navy" />
-          <h1 className="text-2xl font-bold ibm-plex-sans text-navy">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">
             Call for Paper PDFs
           </h1>
         </div>
@@ -115,11 +115,11 @@ export default function CallForPaperManager() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSearch();
               }}
-              className="flex-1 px-4 py-2.5 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
+              className="flex-1 px-4 py-2.5 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent outline-none transition"
             />
             <button
               onClick={handleSearch}
-              className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg font-medium transition"
+              className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
             >
               Search
             </button>
@@ -131,7 +131,7 @@ export default function CallForPaperManager() {
             <FaSpinner className="text-3xl text-navy animate-spin" />
           </div>
         ) : cfpList.length === 0 ? (
-          <div className="bg-white border border-hairline rounded-lg p-6 text-muted">
+          <div className="bg-white border border-hairline rounded-lg p-5 sm:p-6 text-muted">
             No Call for Paper PDFs found.
           </div>
         ) : (
@@ -159,7 +159,7 @@ export default function CallForPaperManager() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setPreviewPdf(item)}
-                        className="p-2 text-navy hover:bg-navy-soft rounded-lg transition"
+                        className="p-2 text-navy hover:bg-navy-soft rounded-md transition"
                         aria-label="Preview PDF"
                       >
                         <FaEye />
@@ -167,7 +167,7 @@ export default function CallForPaperManager() {
                       {isAdmin && item._id && (
                         <button
                           onClick={() => handleDelete(item)}
-                          className="p-2 text-burgundy hover:bg-burgundy-soft rounded-lg transition"
+                          className="p-2 text-burgundy hover:bg-burgundy-soft rounded-md transition"
                           aria-label="Delete PDF"
                         >
                           <FaTrashAlt />
@@ -186,7 +186,7 @@ export default function CallForPaperManager() {
                   <button
                     onClick={() => setPage((p) => Math.max(p - 1, 1))}
                     disabled={page === 1}
-                    className="px-3 py-2 rounded-lg border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
+                    className="px-3 py-2 rounded-md border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
                   >
                     Previous
                   </button>
@@ -195,7 +195,7 @@ export default function CallForPaperManager() {
                       setPage((p) => Math.min(p + 1, pagination.pages))
                     }
                     disabled={page === pagination.pages}
-                    className="px-3 py-2 rounded-lg border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
+                    className="px-3 py-2 rounded-md border border-line text-ink bg-white hover:bg-navy-soft disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -219,7 +219,7 @@ export default function CallForPaperManager() {
                 href={getCallForPaperPdfUrl(previewPdf.path)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-lg font-medium transition"
+                className="px-4 py-2 bg-navy hover:bg-navy-hover text-white rounded-md font-medium transition"
               >
                 Open in New Tab
               </a>
@@ -234,7 +234,7 @@ export default function CallForPaperManager() {
             className="w-full h-[75vh]"
           />
         ) : (
-          <div className="p-6 text-muted">No PDF selected</div>
+          <div className="p-5 sm:p-6 text-muted">No PDF selected</div>
         )}
       </BaseModal>
 

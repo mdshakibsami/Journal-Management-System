@@ -190,7 +190,7 @@ export default function MyArticlesList({ refresh }) {
                         handleArticleDetails(article._id);
                       }}
                       title="View details"
-                      className="p-2 text-muted/70 hover:text-burgundy hover:bg-navy-soft rounded-lg transition"
+                      className="p-2 text-muted/70 hover:text-burgundy hover:bg-navy-soft rounded-md transition"
                     >
                       <FaEye className="w-4 h-4" />
                     </button>
@@ -201,7 +201,7 @@ export default function MyArticlesList({ refresh }) {
                       <button
                         onClick={() => handleEditArticle(article._id)}
                         title="Edit article"
-                        className="p-2 text-muted/70 hover:text-burgundy hover:bg-navy-soft rounded-lg transition"
+                        className="p-2 text-muted/70 hover:text-burgundy hover:bg-navy-soft rounded-md transition"
                       >
                         <FaEdit className="w-4 h-4" />
                       </button>
@@ -213,7 +213,7 @@ export default function MyArticlesList({ refresh }) {
                         handleDeleteArticle(article._id, article.title)
                       }
                       title="Delete article"
-                      className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-lg transition"
+                      className="p-2 text-muted/70 hover:text-burgundy hover:bg-burgundy-soft rounded-md transition"
                     >
                       <FaTrash className="w-4 h-4" />
                     </button>

@@ -1,9 +1,9 @@
 import { getApiErrorMessage } from "../../../utils/apiResponse.js";
 import { useState } from "react";
-import { FaTimes } from "react-icons/fa";
 import { submitArticle } from "../../../api/article.api";
 import ArticleFormFields from "./ArticleFormFields";
 import AlertModal from "../../Shared/AlertModal";
+import BaseModal from "../../Shared/BaseModal";
 import { useAlert } from "../../../hooks/useModals";
 
 export default function AddArticle({ isOpen, onClose }) {
@@ -246,22 +246,33 @@ export default function AddArticle({ isOpen, onClose }) {
 
   return (
     <>
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-navy/40 flex items-center justify-center p-4">
-        <div className="border border-hairline bg-white rounded-lg shadow-none max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-          {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b">
-          <h2 className="text-2xl font-bold ibm-plex-sans text-navy">Submit New Article</h2>
-          <button
-            onClick={onClose}
-            className="text-muted/70 hover:text-navy transition"
-          >
-            <FaTimes className="w-6 h-6" />
-          </button>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6">
-
+      <BaseModal
+        isOpen={isOpen}
+        onClose={onClose}
+        title="Submit New Article"
+        size="xxl"
+        footer={
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2 border border-line bg-white rounded-md text-ink hover:bg-navy-soft transition"
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="add-article-form"
+              disabled={isSubmitting}
+              className="px-5 py-2 bg-navy text-white rounded-md hover:bg-navy-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? "Submitting..." : "Submit Article"}
+            </button>
+          </div>
+        }
+      >
+        <form id="add-article-form" onSubmit={handleSubmit} className="space-y-4">
           <ArticleFormFields
             formData={formData}
             errors={errors}
@@ -274,42 +285,21 @@ export default function AddArticle({ isOpen, onClose }) {
             removeAuthor={removeAuthor}
           />
         </form>
+      </BaseModal>
 
-        {/* Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t bg-paper">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-6 py-2 border border-line rounded-lg text-ink hover:bg-navy-soft transition"
-            disabled={isSubmitting}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="px-6 py-2 bg-navy text-white rounded-lg hover:bg-navy-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? "Submitting..." : "Submit Article"}
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <AlertModal
-      isOpen={alertState.isOpen}
-      onClose={() => {
-        closeAlert();
-        if (pendingClose) {
-          setPendingClose(false);
-          onClose();
-        }
-      }}
-      type={alertState.type}
-      title={alertState.title}
-      message={alertState.message}
-    />
-  </>
+      <AlertModal
+        isOpen={alertState.isOpen}
+        onClose={() => {
+          closeAlert();
+          if (pendingClose) {
+            setPendingClose(false);
+            onClose();
+          }
+        }}
+        type={alertState.type}
+        title={alertState.title}
+        message={alertState.message}
+      />
+    </>
   );
 }

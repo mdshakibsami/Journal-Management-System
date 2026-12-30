@@ -63,12 +63,12 @@ export default function ReviewArticles() {
 
   return (
     <>
-      <div className="p-8">
+      <div className="p-5 sm:p-6">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <FaFileAlt className="text-2xl text-navy" />
-          <h1 className="text-3xl font-bold ibm-plex-sans text-navy">My Review Articles</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">My Review Articles</h1>
         </div>
         <p className="text-muted">
           Articles assigned to you for review
@@ -89,11 +89,11 @@ export default function ReviewArticles() {
           {articles.map((article) => (
             <div
               key={article._id}
-              className="bg-white border border-hairline rounded-lg p-6 hover:shadow-none transition"
+              className="bg-white border border-hairline rounded-lg p-5 sm:p-6 hover:shadow-none transition"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h3 className="text-xl font-bold text-navy mb-3 line-clamp-2">
+                  <h3 className="text-xl font-semibold text-navy mb-3 line-clamp-2">
                     {article.title}
                   </h3>
 
@@ -128,7 +128,7 @@ export default function ReviewArticles() {
               <div className="flex gap-3 pt-4 border-t border-hairline">
                 <button
                   onClick={() => navigate(`/dashboard/review-article-details/${article._id}`)}
-                  className="flex items-center gap-2 bg-navy hover:bg-navy-hover text-white px-4 py-2 rounded-lg font-medium transition"
+                  className="flex items-center gap-2 bg-navy hover:bg-navy-hover text-white px-4 py-2 rounded-md font-medium transition"
                 >
                   <FaEye />
                   See Details
@@ -141,21 +141,21 @@ export default function ReviewArticles() {
 
       {/* Stats Footer */}
       {!loading && articles.length > 0 && (
-        <div className="mt-8 bg-navy-soft rounded-lg p-6 border border-hairline">
+        <div className="mt-8 bg-navy-soft rounded-lg p-5 sm:p-6 border border-hairline">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <p className="text-sm text-muted font-medium">Total Assigned</p>
-              <p className="text-3xl font-bold text-navy">{articles.length}</p>
+              <p className="text-3xl font-semibold text-navy">{articles.length}</p>
             </div>
             <div>
               <p className="text-sm text-muted font-medium">Pending Reviews</p>
-              <p className="text-3xl font-bold text-warning">
+              <p className="text-3xl font-semibold text-warning">
                 {articles.filter((a) => a.myReviewStatus === "pending").length}
               </p>
             </div>
             <div>
               <p className="text-sm text-muted font-medium">Completed Reviews</p>
-              <p className="text-3xl font-bold text-navy">
+              <p className="text-3xl font-semibold text-navy">
                 {articles.filter((a) => a.myReviewStatus === "completed").length}
               </p>
             </div>

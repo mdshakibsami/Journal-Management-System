@@ -29,7 +29,7 @@ export default function IssueCreateModal({
               placeholder="e.g., 1"
               required
               min="1"
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
             />
           </div>
 
@@ -45,7 +45,7 @@ export default function IssueCreateModal({
               placeholder="e.g., 1"
               required
               min="1"
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
             />
           </div>
 
@@ -61,7 +61,7 @@ export default function IssueCreateModal({
               required
               min="2000"
               max={new Date().getFullYear() + 1}
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
             />
           </div>
 
@@ -76,7 +76,7 @@ export default function IssueCreateModal({
               onChange={onInputChange}
               placeholder="e.g., Special Issue on AI"
               required
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
             />
           </div>
 
@@ -90,7 +90,7 @@ export default function IssueCreateModal({
               onChange={onInputChange}
               placeholder="Describe the issue..."
               rows="3"
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent resize-none"
             />
           </div>
 
@@ -103,7 +103,7 @@ export default function IssueCreateModal({
               name="publishedDate"
               value={formData.publishedDate}
               onChange={onInputChange}
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
             />
           </div>
 
@@ -111,14 +111,14 @@ export default function IssueCreateModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-line rounded-lg text-ink hover:bg-paper font-medium transition"
+              className="flex-1 px-4 py-2 border border-line rounded-md text-ink hover:bg-paper font-medium transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 px-4 py-2 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white rounded-lg font-medium transition flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white rounded-md font-medium transition flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>

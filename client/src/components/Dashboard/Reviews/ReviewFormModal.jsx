@@ -29,7 +29,7 @@ export default function ReviewFormModal({
               value={reviewData.recommendation}
               onChange={onInputChange}
               required
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
             >
               <option value="">Select recommendation...</option>
               <option value="accept">Accept</option>
@@ -49,7 +49,7 @@ export default function ReviewFormModal({
               onChange={onInputChange}
               placeholder="Private notes for the editor..."
               rows="4"
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent resize-none"
             />
           </div>
 
@@ -63,7 +63,7 @@ export default function ReviewFormModal({
               onChange={onInputChange}
               placeholder="Feedback for the author..."
               rows="4"
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent resize-none"
             />
           </div>
 
@@ -77,7 +77,7 @@ export default function ReviewFormModal({
               value={reviewData.reviewFile}
               onChange={onInputChange}
               placeholder="URL or path to review document..."
-              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20 focus:border-transparent"
+              className="w-full px-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20 focus:border-transparent"
             />
           </div>
 
@@ -85,7 +85,7 @@ export default function ReviewFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-line rounded-lg text-ink hover:bg-paper font-medium transition"
+              className="flex-1 px-4 py-2 border border-line rounded-md text-ink hover:bg-paper font-medium transition"
             >
               Cancel
             </button>
@@ -96,7 +96,7 @@ export default function ReviewFormModal({
                 isEditMode
                   ? "bg-burgundy hover:bg-burgundy-hover disabled:bg-hairline"
                   : "bg-navy hover:bg-navy-hover disabled:bg-hairline"
-              } text-white rounded-lg font-medium transition flex items-center justify-center gap-2`}
+              } text-white rounded-md font-medium transition flex items-center justify-center gap-2`}
             >
               {submitting ? (
                 <>

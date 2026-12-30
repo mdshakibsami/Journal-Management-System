@@ -151,13 +151,13 @@ export default function Issues() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-5 sm:p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
           <div className="flex items-center gap-3 mb-2">
             <FaBook className="text-2xl text-navy" />
-            <h1 className="text-3xl font-bold ibm-plex-sans text-navy">
+            <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">
               Journal Issues
             </h1>
           </div>
@@ -167,7 +167,7 @@ export default function Issues() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 bg-navy hover:bg-navy-hover text-white px-6 py-3 rounded-lg font-medium transition"
+          className="flex items-center gap-2 bg-navy hover:bg-navy-hover text-white px-6 py-3 rounded-md font-medium transition"
         >
           <FaPlus />
           Create New Issue
@@ -176,11 +176,11 @@ export default function Issues() {
 
       {/* Stats Footer */}
       {!loading && issues.length > 0 && (
-        <div className="my-8 bg-navy-soft rounded-lg p-6 border border-hairline">
+        <div className="my-8 bg-navy-soft rounded-lg p-5 sm:p-6 border border-hairline">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <p className="text-sm text-muted font-medium">Total Issues</p>
-              <p className="text-3xl font-bold text-navy">
+              <p className="text-3xl font-semibold text-navy">
                 {issues.length}
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function Issues() {
               <p className="text-sm text-muted font-medium">
                 Total Articles
               </p>
-              <p className="text-3xl font-bold text-success">
+              <p className="text-3xl font-semibold text-success">
                 {issues.reduce(
                   (sum, issue) => sum + (issue.articles?.length || 0),
                   0,
@@ -197,7 +197,7 @@ export default function Issues() {
             </div>
             <div>
               <p className="text-sm text-muted font-medium">Latest Issue</p>
-              <p className="text-3xl font-bold text-success">
+              <p className="text-3xl font-semibold text-success">
                 {Math.max(...issues.map((i) => i.year))}
               </p>
             </div>
@@ -212,7 +212,7 @@ export default function Issues() {
           placeholder="Search by year..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-navy/20  focus:border-transparent"
+          className="w-full pl-10 pr-4 py-2 border border-line rounded-md focus:ring-2 focus:ring-navy/20  focus:border-transparent"
         />
       </div>
 
@@ -264,7 +264,7 @@ export default function Issues() {
           {paginatedIssues.map((issue) => (
             <div
               key={issue._id}
-              className="bg-white border border-hairline rounded-lg p-6 hover:shadow-none transition"
+              className="bg-white border border-hairline rounded-lg p-5 sm:p-6 hover:shadow-none transition"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
@@ -272,7 +272,7 @@ export default function Issues() {
                     <FaBook className="w-3 h-3" />
                     Vol. {issue.volume}, No. {issue.number}
                   </div>
-                  <h3 className="text-lg font-bold text-navy line-clamp-2">
+                  <h3 className="text-lg font-semibold text-navy line-clamp-2">
                     {issue.title}
                   </h3>
                 </div>
@@ -307,7 +307,7 @@ export default function Issues() {
               <div className="pt-4 border-t border-hairline">
                 <button
                   onClick={() => handleViewDetails(issue)}
-                  className="w-full px-4 py-2 text-navy hover:bg-navy-soft rounded-lg font-medium transition"
+                  className="w-full px-4 py-2 text-navy hover:bg-navy-soft rounded-md font-medium transition"
                 >
                   View Details
                 </button>
@@ -322,7 +322,7 @@ export default function Issues() {
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="px-3 py-2 rounded-lg border border-line text-ink hover:bg-paper disabled:opacity-50 disabled:cursor-not-allowed transition"
+              className="px-3 py-2 rounded-md border border-line text-ink hover:bg-paper disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               Previous
             </button>
@@ -332,7 +332,7 @@ export default function Issues() {
                   <button
                     key={page}
                     onClick={() => handlePageChange(page)}
-                    className={`px-3 py-2 rounded-lg transition ${
+                    className={`px-3 py-2 rounded-md transition ${
                       currentPage === page
                         ? "bg-navy text-white"
                         : "border border-line text-ink hover:bg-paper"
@@ -346,7 +346,7 @@ export default function Issues() {
             <button
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="px-3 py-2 rounded-lg border border-line text-ink hover:bg-paper disabled:opacity-50 disabled:cursor-not-allowed transition"
+              className="px-3 py-2 rounded-md border border-line text-ink hover:bg-paper disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               Next
             </button>

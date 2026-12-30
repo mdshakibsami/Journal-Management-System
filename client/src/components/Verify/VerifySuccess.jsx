@@ -13,7 +13,7 @@ export default function VerifySuccess() {
     <div className="min-h-screen bg-paper flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         {/* Icon Section */}
-        <div className="hidden md:flex flex-col items-center justify-center space-y-8 p-8">
+        <div className="hidden md:flex flex-col items-center justify-center space-y-8 p-5 sm:p-6">
           <div className="relative">
             <div className="h-48 w-48 rounded-full bg-navy-soft flex items-center justify-center">
               <FaCheckCircle className="text-9xl text-navy" />
@@ -39,7 +39,7 @@ export default function VerifySuccess() {
         </div>
 
         {/* Content Section */}
-        <div className="bg-white rounded-lg shadow-none border border-hairline p-8 md:p-10">
+        <div className="bg-white rounded-lg shadow-none border border-hairline p-5 sm:p-6">
           {/* Success Icon */}
           <div className="flex justify-center mb-6">
             <div className="h-20 w-20 rounded-full bg-navy-soft flex items-center justify-center">
@@ -48,7 +48,7 @@ export default function VerifySuccess() {
           </div>
 
           {/* Title */}
-          <h1 className="text-3xl md:text-4xl font-bold ibm-plex-sans text-navy mb-3 text-center">
+          <h1 className="text-3xl md:text-4xl font-semibold font-serif text-navy mb-3 text-center">
             Verification Successful!
           </h1>
 

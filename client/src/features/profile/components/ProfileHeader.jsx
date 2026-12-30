@@ -55,7 +55,7 @@ export default function ProfileHeader({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-navy-soft text-navy text-4xl md:text-5xl font-bold">
+                  <div className="w-full h-full flex items-center justify-center bg-navy-soft text-navy text-4xl md:text-5xl font-semibold">
                     {profile.name?.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -76,7 +76,7 @@ export default function ProfileHeader({
               />
             </div>
             <div className="text-center sm:text-left sm:pb-2">
-              <h1 className="text-2xl mt-20 md:text-3xl font-bold ibm-plex-sans text-navy flex items-center gap-2 justify-center sm:justify-start flex-wrap">
+              <h1 className="text-2xl mt-20 md:text-3xl font-semibold font-serif text-navy flex items-center gap-2 justify-center sm:justify-start flex-wrap">
                 {profile.name}
                 {profile.isVerified && (
                   <span className="inline-flex mt-1 items-center gap-1 px-2.5 py-1 rounded-full bg-navy-soft text-navy text-sm font-medium whitespace-nowrap">

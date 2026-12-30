@@ -11,20 +11,20 @@ export default function CallForPapersSection({
 
         <div className="flex items-center gap-3 my-10 mb-8">
           <FaFileAlt className="text-4xl text-navy" />
-          <h2 className="text-3xl font-bold ibm-plex-sans text-navy">
+          <h2 className="text-3xl font-semibold font-serif text-navy">
             Call for Papers
           </h2>
         </div>
 
         <section
           id="call-for-papers"
-          className="border border-hairline bg-white rounded-lg my-10   shadow-none p-5 sm:p-6 md:p-8 mb-8"
+          className="border border-hairline bg-white rounded-lg my-10   shadow-none p-5 sm:p-6 mb-8"
         >
           <div className="flex flex-col lg:flex-row  gap-6">
             {/* Download Section */}
             <div className="flex flex-col justify-between w-full lg:w-64">
               <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-navy mb-4">
+                <h3 className="text-xl sm:text-2xl font-semibold text-navy mb-4">
                   Download Call for Papers
                 </h3>
                 <p className="text-sm sm:text-base text-ink mb-6">
@@ -37,7 +37,7 @@ export default function CallForPapersSection({
               <button
                 onClick={onDownloadPDF}
                 disabled={!latestCfp?.path}
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white rounded-lg font-medium transition w-full text-sm sm:text-base"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-navy hover:bg-navy-hover disabled:bg-hairline text-white rounded-md font-medium transition w-full text-sm sm:text-base"
               >
                 <FaDownload />
                 Download PDF

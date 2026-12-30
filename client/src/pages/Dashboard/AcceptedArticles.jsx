@@ -74,9 +74,9 @@ export default function AcceptedArticles() {
 
   return (
     <>
-      <div className="p-6">
+      <div className="p-5 sm:p-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold ibm-plex-sans text-navy">Accepted Articles</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold font-serif text-navy">Accepted Articles</h1>
           <div className="text-sm text-muted">
             Total: <span className="font-semibold">{articles.length}</span>
           </div>

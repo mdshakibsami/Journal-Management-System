@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FaEye, FaEyeSlash, FaTimes } from "react-icons/fa";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import BaseModal from "../../../components/Shared/BaseModal";
 
 const initialPasswords = {
   currentPassword: "",
@@ -65,74 +66,66 @@ export default function ChangePasswordModal({
   ];
 
   return (
-    <div className="fixed inset-0 bg-navy/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="border border-hairline bg-white rounded-lg shadow-none w-full max-w-xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b">
-          <h3 className="text-xl font-semibold text-navy">
-            Change Password
-          </h3>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-navy-soft rounded-lg"
-          >
-            <FaTimes className="w-5 h-5 text-muted" />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {fields.map(({ key, label }) => (
-            <div key={key} className="space-y-2">
-              <label className="text-sm font-medium text-ink">
-                {label}
-              </label>
-              <div className="relative">
-                <input
-                  type={showPasswords[key] ? "text" : "password"}
-                  value={passwordForm[key]}
-                  onChange={updateField(key)}
-                  className="input input-bordered w-full pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => toggleVisibility(key)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted hover:text-navy"
-                >
-                  {showPasswords[key] ? (
-                    <FaEyeSlash className="w-4 h-4" />
-                  ) : (
-                    <FaEye className="w-4 h-4" />
+    <BaseModal
+      isOpen
+      onClose={onClose}
+      title="Change Password"
+      size="lg"
+    >
+          <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+            {fields.map(({ key, label }) => (
+              <div key={key} className="space-y-2">
+                <label className="text-sm font-medium text-ink">
+                  {label}
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPasswords[key] ? "text" : "password"}
+                    value={passwordForm[key]}
+                    onChange={updateField(key)}
+                    className="input input-bordered w-full pr-10"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleVisibility(key)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted hover:text-navy"
+                  >
+                    {showPasswords[key] ? (
+                      <FaEyeSlash className="w-4 h-4" />
+                    ) : (
+                      <FaEye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+                {key === "confirmPassword" &&
+                  passwordForm.confirmPassword &&
+                  passwordForm.newPassword !==
+                    passwordForm.confirmPassword && (
+                    <p className="text-xs text-burgundy">
+                      Passwords do not match
+                    </p>
                   )}
-                </button>
               </div>
-              {key === "confirmPassword" &&
-                passwordForm.confirmPassword &&
-                passwordForm.newPassword !==
-                  passwordForm.confirmPassword && (
-                  <p className="text-xs text-burgundy">
-                    Passwords do not match
-                  </p>
-                )}
+            ))}
+            <div className="flex justify-end gap-3 pt-2">
+              <button type="button" onClick={onClose} className="btn btn-outline">
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn bg-navy hover:bg-navy-hover text-white border-none"
+                disabled={
+                  passwordForm.newPassword !== passwordForm.confirmPassword
+                }
+              >
+                Update Password
+              </button>
             </div>
-          ))}
-          <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="btn btn-outline">
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn bg-navy hover:bg-navy-hover text-white border-none"
-              disabled={
-                passwordForm.newPassword !== passwordForm.confirmPassword
-              }
-            >
-              Update Password
-            </button>
-          </div>
-          <p className="text-xs text-muted">
-            Use at least 8 characters with upper, lower, and a number.
-          </p>
-        </form>
-      </div>
-    </div>
+            <p className="text-xs text-muted">
+              Use at least 8 characters with upper, lower, and a number.
+            </p>
+          </form>
+    </BaseModal>
   );
 }
