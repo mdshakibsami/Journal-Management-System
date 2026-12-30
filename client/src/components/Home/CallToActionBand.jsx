@@ -99,13 +99,6 @@ export default function CallToActionBand() {
                 </p>
               )}
             </div>
-
-            <Link
-              to="/call-for-paper"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-navy transition-colors hover:text-burgundy"
-            >
-              View Call for Papers <FiArrowRight className="h-4 w-4" />
-            </Link>
           </div>
 
           <div className="flex flex-col justify-center p-7 md:p-10">
@@ -113,11 +106,11 @@ export default function CallToActionBand() {
               Publish with Us
             </p>
             <h2 className="max-w-lg font-serif text-3xl font-semibold leading-tight text-navy">
-              Submit your manuscript or join our reviewer community.
+              Submit your manuscript to the journal.
             </h2>
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted">
-              Use the editorial workspace to prepare a submission, follow peer
-              review, or contribute your expertise as a reviewer.
+              Use the editorial workspace to prepare a submission and follow
+              peer review.
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -127,12 +120,6 @@ export default function CallToActionBand() {
               >
                 Submit Manuscript
                 <FiArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center rounded-md border border-navy px-6 py-3 text-sm font-semibold text-navy transition-colors hover:bg-navy-soft"
-              >
-                Join as Reviewer
               </Link>
             </div>
 

@@ -31,7 +31,7 @@ export const verifyEmailTemplate = ({ appName, userEmail, verifyUrl }) => {
           <!-- Body -->
           <tr>
             <td style="padding:32px; color:#111827;">
-              <h2 style="margin-top:0;">Welcome 🎉</h2>
+              <h2 style="margin-top:0;">Welcome</h2>
 
               <p style="font-size:16px; line-height:1.6;">
                 Thanks for registering with <strong>${appName}</strong>.

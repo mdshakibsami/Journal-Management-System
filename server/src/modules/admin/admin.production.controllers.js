@@ -15,7 +15,7 @@ import {
 } from "../../constants/articleStatus.js";
 
 const createIssueController = asyncHandler(async (req, res) => {
-  const { volume, number, year, description } = req.body;
+  const { volume, number, year, title, description } = req.body;
 
   if (!volume || !number || !year) {
     throw new ApiError(400, "Volume, issue number, and year are required");
@@ -34,6 +34,7 @@ const createIssueController = asyncHandler(async (req, res) => {
     volume,
     number,
     year,
+    title: title || "",
     description: description || "",
     articles: [],
   });
@@ -46,7 +47,7 @@ const createIssueController = asyncHandler(async (req, res) => {
 // get all the issues
 const getAllIssueIdsController = asyncHandler(async (req, res) => {
   const issues = await Issue.find()
-    .select("_id volume number year publishedDate description articles")
+    .select("_id volume number year title publishedDate description articles")
     .populate({
       path: "articles",
       match: { status: ARTICLE_STATUS.PUBLISHED },

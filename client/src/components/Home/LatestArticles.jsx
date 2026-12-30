@@ -267,13 +267,6 @@ export default function LatestArticles() {
                     Visit the Call for Papers page for submission information.
                   </p>
                 )}
-
-                <Link
-                  to="/call-for-paper"
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-burgundy"
-                >
-                  View Call for Papers <FiArrowRight className="h-3.5 w-3.5" />
-                </Link>
               </div>
             </div>
           </aside>

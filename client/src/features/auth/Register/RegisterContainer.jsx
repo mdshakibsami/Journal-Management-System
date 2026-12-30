@@ -33,7 +33,7 @@ export default function RegisterContainer() {
         return;
       }
 
-      /* 🛡️ Check password match */
+      // Check password match
       if (formData.password !== formData.confirmPassword) {
         showAlert({
           type: "error",

@@ -13,6 +13,25 @@ const getInitials = (name = "") =>
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
 
+const localPortraits = {
+  "Prof. Dr. A. K. M. Rahman": "/editorial-board/editor-in-chief.jpg",
+  "Dr. Farhana Yasmin": "/editorial-board/editor-farhana-yasmin.jpg",
+  "Dr. Md. Tanvir Hasan": "/editorial-board/editor-tanvir-hasan.jpg",
+  "Dr. Nusrat Jahan": "/editorial-board/editor-nusrat-jahan.jpg",
+};
+
+const fallbackPortraits = [
+  "/editorial-board/editor-in-chief.jpg",
+  "/editorial-board/editor-farhana-yasmin.jpg",
+  "/editorial-board/editor-tanvir-hasan.jpg",
+  "/editorial-board/editor-nusrat-jahan.jpg",
+];
+
+const getPortrait = (member, index) =>
+  localPortraits[member.name] ||
+  fallbackPortraits[index] ||
+  (member.profileImage ? getFileUrl(member.profileImage) : "");
+
 export default function EditorialBoardPreview() {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -109,15 +128,17 @@ export default function EditorialBoardPreview() {
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {members.map((member) => (
+            {members.map((member, index) => {
+              const portrait = getPortrait(member, index);
+              return (
               <article
                 key={member._id || member.name}
                 className="rounded-lg border border-hairline bg-white p-6 text-center"
               >
                 <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-hairline bg-paper">
-                  {member.profileImage ? (
+                  {portrait ? (
                     <img
-                      src={getFileUrl(member.profileImage)}
+                      src={portrait}
                       alt={member.name}
                       className="h-full w-full object-cover"
                     />
@@ -138,7 +159,8 @@ export default function EditorialBoardPreview() {
                   {member.organization || "Affiliation not listed"}
                 </p>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

@@ -1,4 +1,5 @@
 import {
+  FaArrowRight,
   FaCalendar,
   FaUser,
   FaFileAlt,
@@ -283,9 +284,9 @@ export default function MyArticleDetailsBody({
                                     onClick={() =>
                                       onSelectComment(editorComment)
                                     }
-                                    className="mt-3 text-navy hover:text-burgundy font-medium text-sm transition"
+                                    className="mt-3 inline-flex items-center gap-1.5 text-navy hover:text-burgundy font-medium text-sm transition"
                                   >
-                                    See More →
+                                    See More <FaArrowRight className="w-3 h-3" />
                                   </button>
                                 )}
                               </div>

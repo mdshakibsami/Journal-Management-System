@@ -22,7 +22,7 @@ export const articleRevisedReviewerEmail = ({
 
 export const articleAcceptedEmail = ({ authorName, articleTitle }) => `
   <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.5;">
-    <h2 style="color: #22c55e;">🎉 Congratulations, ${authorName}!</h2>
+    <h2 style="color: #22c55e;">Congratulations, ${authorName}!</h2>
     <p>We are delighted to inform you that your article <strong>"${articleTitle}"</strong> has been <strong>accepted for publication</strong>!</p>
     <div style="margin: 20px 0; padding: 15px; background: #dcfce7; border-left: 4px solid #22c55e;">
       <p><strong>Next Steps:</strong></p>
@@ -76,7 +76,7 @@ export const publicationContractEmail = ({
       <p><strong>Date:</strong> _____________________</p>
     </div>
     <div style="margin: 20px 0; padding: 15px; background: #fef3c7; border-left: 4px solid #f59e0b;">
-      <p><strong>⚠️ Important:</strong></p>
+      <p><strong>Important:</strong></p>
       <ul style="margin: 10px 0; padding-left: 20px;">
         <li>Print and sign this contract, or sign it digitally if available</li>
         <li>Return the signed contract along with your proof copy</li>

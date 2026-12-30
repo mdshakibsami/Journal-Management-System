@@ -8,7 +8,10 @@ export const captchaMiddleware = async (req, _res, next) => {
     return next(new ApiError(400, "Captcha is required"));
   }
 
-  if (process.env.NODE_ENV === "test") {
+  if (
+    process.env.NODE_ENV === "test" ||
+    process.env.E2E_BYPASS_CAPTCHA === "true"
+  ) {
     return next();
   }
 

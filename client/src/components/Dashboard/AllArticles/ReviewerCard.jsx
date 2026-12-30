@@ -2,8 +2,10 @@ import {
   FaCalendar,
   FaCheckCircle,
   FaClock,
+  FaCommentAlt,
   FaDownload,
   FaFileAlt,
+  FaLock,
   FaTimes,
   FaTrash,
   FaUser,
@@ -137,8 +139,9 @@ function ReviewContent({ review }) {
 
         {review.commentsToAuthor && (
           <div>
-            <p className="text-sm font-semibold text-navy mb-2">
-              📝 Comments to Author:
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-navy">
+              <FaCommentAlt className="w-3.5 h-3.5 flex-shrink-0" />
+              Comments to Author:
             </p>
             <div className="text-sm text-ink bg-white p-3 rounded border border-hairline">
               {review.commentsToAuthor}
@@ -148,8 +151,9 @@ function ReviewContent({ review }) {
 
         {review.commentsToEditor && (
           <div>
-            <p className="text-sm font-semibold text-navy mb-2">
-              🔒 Private Comments to Editor:
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-navy">
+              <FaLock className="w-3.5 h-3.5 flex-shrink-0" />
+              Private Comments to Editor:
             </p>
             <div className="text-sm text-ink bg-white p-3 rounded border border-hairline">
               {review.commentsToEditor}

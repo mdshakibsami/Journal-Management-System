@@ -55,7 +55,7 @@ const getPublishedArticleDetailController = asyncHandler(async (req, res) => {
 
 const getAllIssuesController = asyncHandler(async (req, res) => {
   const issues = await Issue.find()
-    .select("volume number year publishedDate description")
+    .select("volume number year title publishedDate description")
     .sort({ year: -1, volume: -1, number: -1 });
 
   // Group issues by year
@@ -107,7 +107,7 @@ const getLatestIssuesForHomeController = asyncHandler(async (req, res) => {
   const latestIssues = await Issue.find()
     .sort({ year: -1, volume: -1, number: -1 })
     .limit(3)
-    .select("volume number year publishedDate description");
+    .select("volume number year title publishedDate description");
 
   return res
     .status(200)
@@ -176,10 +176,14 @@ const getPublishedArticleByIssueController = asyncHandler(async (req, res) => {
   const article = await Article.findOne({
     _id: articleId,
     status: ARTICLE_STATUS.PUBLISHED,
-  }).populate([
-    { path: "issue", select: "volume number year coverImage description" },
-    { path: "authors.userId", select: "_id name affiliation ORCID email" },
-  ]);
+  })
+    .select(
+      "title abstract keywords doi authors publishedDate issue manuscriptFile proofCopyFile",
+    )
+    .populate([
+      { path: "issue", select: "volume number year coverImage description" },
+      { path: "authors.userId", select: "_id name affiliation ORCID email" },
+    ]);
 
   if (!article) {
     throw new ApiError(404, "Published article not found");

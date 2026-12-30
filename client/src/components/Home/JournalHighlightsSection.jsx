@@ -28,22 +28,10 @@ export default function JournalHighlightsSection() {
     };
   }, []);
 
-  const aiScore = settings?.aiScore;
-  const plagiarismScore = settings?.plagiarismScore;
   const formatting = settings?.formatting || {};
 
-  const hasAiScore = hasValue(aiScore);
-  const hasPlagiarismScore = hasValue(plagiarismScore);
-
-  let integritySummary =
+  const integritySummary =
     "Manuscripts are screened for plagiarism and AI-assisted content before entering the peer-review process.";
-  if (hasAiScore && hasPlagiarismScore) {
-    integritySummary = `Manuscripts are screened with an AI-content threshold of ${aiScore}% and a plagiarism similarity threshold of ${plagiarismScore}%.`;
-  } else if (hasPlagiarismScore) {
-    integritySummary = `Manuscripts are screened with a plagiarism similarity threshold of ${plagiarismScore}% before peer review.`;
-  } else if (hasAiScore) {
-    integritySummary = `Manuscripts are screened with an AI-content threshold of ${aiScore}% before peer review.`;
-  }
 
   const formattingParts = [
     hasValue(formatting.font) ? formatting.font : null,
@@ -72,15 +60,6 @@ export default function JournalHighlightsSection() {
       icon: FaBalanceScale,
       title: "Editorial Integrity",
       description: integritySummary,
-      metrics:
-        hasAiScore || hasPlagiarismScore
-          ? [
-              hasAiScore ? `AI threshold: ${aiScore}%` : null,
-              hasPlagiarismScore
-                ? `Plagiarism threshold: ${plagiarismScore}%`
-                : null,
-            ].filter(Boolean)
-          : [],
       linkLabel: "Editorial policies",
       linkTo: "/about-journal#plagiarism-policy",
     },
@@ -125,19 +104,6 @@ export default function JournalHighlightsSection() {
                 <p className="mt-2.5 text-sm leading-relaxed text-muted">
                   {item.description}
                 </p>
-
-                {item.metrics?.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {item.metrics.map((metric) => (
-                      <span
-                        key={metric}
-                        className="inline-flex items-center rounded-full border border-info-line bg-info-soft px-2.5 py-1 text-[11px] font-semibold text-info tabular-nums"
-                      >
-                        {metric}
-                      </span>
-                    ))}
-                  </div>
-                )}
 
                 <Link
                   to={item.linkTo}

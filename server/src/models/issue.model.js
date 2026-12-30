@@ -5,6 +5,7 @@ const IssueSchema = new mongoose.Schema(
     volume: { type: Number, required: true },
     number: { type: Number, required: true },
     year: { type: Number, required: true },
+    title: { type: String, trim: true, default: "" },
 
     publishedDate: Date,
 

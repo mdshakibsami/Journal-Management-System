@@ -65,6 +65,19 @@ export const uploadProfileCloudinary = multer({
   limits: { fileSize: FILE_SIZE_LIMITS.PROFILE_IMAGE },
 });
 
+export const CLOUDINARY_ROOT_FOLDER =
+  (process.env.CLOUDINARY_FOLDER || "JMS").trim().replace(/^\/+|\/+$/g, "") ||
+  "JMS";
+
+const resolveFolder = (folder) => {
+  const normalized = String(folder || "").trim().replace(/^\/+|\/+$/g, "");
+  if (!normalized || normalized === "JMS") return CLOUDINARY_ROOT_FOLDER;
+  if (normalized.startsWith("JMS/")) {
+    return `${CLOUDINARY_ROOT_FOLDER}/${normalized.slice(4)}`;
+  }
+  return normalized;
+};
+
 export const uploadFileToCloudinary = async (
   file,
   folder,
@@ -74,11 +87,13 @@ export const uploadFileToCloudinary = async (
     throw new Error("No file provided");
   }
 
+  const resolvedFolder = resolveFolder(folder);
+
   if (process.env.NODE_ENV === "test") {
     const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     return {
-      url: `https://test.cloudinary.local/${folder}/${suffix}-${file.originalname}`,
-      publicId: `test/${folder}/${suffix}`,
+      url: `https://test.cloudinary.local/${resolvedFolder}/${suffix}-${file.originalname}`,
+      publicId: `test/${resolvedFolder}/${suffix}`,
       originalName: file.originalname,
       size: file.size,
       mimeType: file.mimetype,
@@ -92,13 +107,16 @@ export const uploadFileToCloudinary = async (
   );
 
   if (!hasCloudinaryConfig) {
+    const relativeFolder = String(folder || "")
+      .replace(/^JMS\/?/, "")
+      .replace(/^\/+|\/+$/g, "");
     const localDirectories = {
-      "JMS/articles/manuscripts": "uploads/article",
-      "JMS/articles/proofCopies": "uploads/article",
-      "JMS/profiles": "uploads/profile",
-      "JMS/cfp": "uploads/cfp",
+      "articles/manuscripts": "uploads/article",
+      "articles/proofCopies": "uploads/article",
+      profiles: "uploads/profile",
+      cfp: "uploads/cfp",
     };
-    const subdirectory = localDirectories[folder] || "uploads";
+    const subdirectory = localDirectories[relativeFolder] || "uploads";
     const safeName = path
       .basename(file.originalname || "upload")
       .replace(/[^a-zA-Z0-9._-]+/g, "-")
@@ -124,7 +142,7 @@ export const uploadFileToCloudinary = async (
     const result = await uploadToCloudinary(
       file.buffer,
       file.originalname,
-      folder,
+      resolvedFolder,
       resourceType,
     );
 

@@ -65,6 +65,7 @@ export function monitorPage(
     const text = message.text();
     const url = message.location().url || "";
     if (allowAuthProbes && isExpectedAuthProbe(text, url)) return;
+    if (/fonts\.(googleapis|gstatic)\.com/.test(text)) return;
     if (allowConsolePatterns.some((pattern) => pattern.test(text))) return;
     consoleMessages.push(`${type}: ${text}${url ? ` @ ${url}` : ""}`);
   });
