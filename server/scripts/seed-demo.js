@@ -33,17 +33,6 @@ const hasCloudinaryConfig = Boolean(
 );
 const rootFolder = CLOUDINARY_ROOT_FOLDER || "JMS";
 
-function extractFullPublicIdFromUrl(url) {
-  if (!url || typeof url !== "string") return null;
-  const marker = "/upload/";
-  const index = url.indexOf(marker);
-  if (index === -1) return null;
-  let rest = url.slice(index + marker.length);
-  rest = rest.split("?")[0].replace(/^v\d+\//, "");
-  // Raw URLs include the asset extension in the public_id.
-  return decodeURIComponent(rest);
-}
-
 async function uploadPortraitIfNeeded(localFile, relativePublicId) {
   if (!hasCloudinaryConfig) return "";
   const result = await cloudinary.uploader.upload(
@@ -65,7 +54,7 @@ async function ensureDemoUser(spec) {
   const profileImage = spec.portraitFile
     ? await uploadPortraitIfNeeded(
         spec.portraitFile,
-        `demo/profiles/${path.parse(spec.portraitFile).name}`,
+        `profiles/${path.parse(spec.portraitFile).name}`,
       )
     : "";
 
@@ -447,45 +436,6 @@ async function cleanupOldDemoContent() {
     })),
   };
 
-  const publicIdsToDelete = new Set();
-  for (const article of oldArticles) {
-    for (const url of [article.manuscriptFile, article.proofCopyFile]) {
-      const publicId = extractFullPublicIdFromUrl(url);
-      if (
-        publicId &&
-        publicId.startsWith(`${rootFolder}/demo/`) &&
-        !publicId.startsWith(`${rootFolder}/demo/ieee/`) &&
-        !publicId.startsWith(`${rootFolder}/demo/profiles/`)
-      ) {
-        publicIdsToDelete.add(publicId);
-      }
-    }
-  }
-
-  if (hasCloudinaryConfig) {
-    const listed = await cloudinary.api.resources({
-      type: "upload",
-      resource_type: "raw",
-      prefix: `${rootFolder}/demo/`,
-      max_results: 500,
-    });
-    for (const resource of listed.resources || []) {
-      const publicId = resource.public_id;
-      if (
-        publicId.startsWith(`${rootFolder}/demo/`) &&
-        !publicId.startsWith(`${rootFolder}/demo/ieee/`) &&
-        !publicId.startsWith(`${rootFolder}/demo/profiles/`)
-      ) {
-        publicIdsToDelete.add(publicId);
-      }
-    }
-    for (const publicId of publicIdsToDelete) {
-      await cloudinary.uploader
-        .destroy(publicId, { resource_type: "raw", invalidate: true })
-        .catch(() => {});
-    }
-  }
-
   const reviewDelete = await Review.deleteMany({
     articleId: { $in: oldArticleIds },
   });
@@ -500,7 +450,6 @@ async function cleanupOldDemoContent() {
     removedArticles: articleDelete.deletedCount || 0,
     removedReviews: reviewDelete.deletedCount || 0,
     removedIssues: issueDelete.deletedCount || 0,
-    removedCloudinaryAssets: publicIdsToDelete.size,
   };
 }
 
@@ -518,7 +467,7 @@ async function getOrUploadIeeePdfs() {
   const listed = await cloudinary.api.resources({
     type: "upload",
     resource_type: "raw",
-    prefix: `${rootFolder}/demo/ieee/`,
+    prefix: `${rootFolder}/articles/manuscripts/`,
     max_results: 100,
   });
   const existing = listed.resources || [];
@@ -527,7 +476,7 @@ async function getOrUploadIeeePdfs() {
   for (let i = 1; i <= 10; i += 1) {
     const number = String(i).padStart(2, "0");
     const localFile = localFiles[i - 1];
-    const publicIdBase = `${rootFolder}/demo/ieee/ieee-paper-${number}`;
+    const publicIdBase = `${rootFolder}/articles/manuscripts/ieee-paper-${number}`;
     if (localFile) {
       const result = await cloudinary.uploader.upload(
         path.join(ieeePdfDir, localFile),
